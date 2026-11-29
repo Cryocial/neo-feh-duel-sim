@@ -117,9 +117,9 @@ def _evaluate_visible_stat_check(params: dict) -> Callable:
 
     Used by start-of-turn grants, which are evaluated eagerly outside the
     timing system (see CombatEngine._start_of_turn_conditions_pass, which
-    calls cond.func directly). Reads through CombatantState.visible_stat so a conditional
-    grant sees the results of unconditional grants applied earlier in the
-    same start-of-turn pass.
+    calls cond.func directly). Reads through CombatantState.visible_stat, so a
+    check made during combat sees the start-of-turn grants. A start-of-turn
+    check runs before any grant lands, so it sees none of them.
     """
     stat = params.get("stat", "res")
     margin = params.get("margin", 0)

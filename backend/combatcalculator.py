@@ -304,8 +304,9 @@ class CombatEngine:
     def _initialize(self):
         """Grants visible stats and statuses at start of turn (Hone, Ploy, etc.).
 
-        Two passes so stat-dependent grants (Ploy reads visible Res) see the
-        results of unconditional grants applied first. Grants are written
+        Start-of-turn skills activate simultaneously, so every condition is
+        checked before any grant lands: Ploy compares Res without the Res
+        buffs or penalties granted on the same turn. Grants are written
         per-combat onto CombatantState, never mutating the Unit, so repeated
         simulate() calls stay isolated.
         """
@@ -327,18 +328,18 @@ class CombatEngine:
                     tgt = state if target == "self" else foe
                     tgt.effects_start_of_turn.append(effect)
 
-        for conditional in (False, True):
-            for role, foe_role in (("attacker", "defender"), ("defender", "attacker")):
-                state = self.combatant_states[role]
-                foe = self.combatant_states[foe_role]
-                for effect in state.effects_start_of_turn:
-                    if bool(effect.conditions) != conditional:
-                        continue
-                    owner = foe if effect.applied_by == "foe" else state
-                    opponent = state if effect.applied_by == "foe" else foe
-                    if not self._start_of_turn_conditions_pass(effect, owner, opponent):
-                        continue
-                    self._apply_grant(effect, state)
+        activated = []
+        for role, foe_role in (("attacker", "defender"), ("defender", "attacker")):
+            state = self.combatant_states[role]
+            foe = self.combatant_states[foe_role]
+            for effect in state.effects_start_of_turn:
+                owner = foe if effect.applied_by == "foe" else state
+                opponent = state if effect.applied_by == "foe" else foe
+                if self._start_of_turn_conditions_pass(effect, owner, opponent):
+                    activated.append((effect, state))
+
+        for effect, state in activated:
+            self._apply_grant(effect, state)
 
     def _start_of_turn_conditions_pass(self, effect, owner, opponent) -> bool:
         """Evaluates a start-of-turn effect's conditions (all must hold).
