@@ -66,6 +66,29 @@ def atk_ploy_skill():
     )
 
 
+def self_hone_skill(stats, slot="c_slot"):
+    """A 'Self Hone': unconditionally grants the given visible stats to the
+    unit at start of turn."""
+    return Skill(
+        name="Self Hone",
+        slot=slot,
+        might=0,
+        slaying=0,
+        cooldown=0,
+        visible_stats=StatBlock(),
+        effects=[
+            {
+                "effect": "GRANT_VISIBLE_BUFF",
+                "target": "self",
+                "params": {"stats": stats},
+                "conditions": [],
+            }
+        ],
+        allowed_movement_types=[],
+        allowed_weapon_types=[],
+    )
+
+
 def run(attacker, defender):
     eng = CombatEngine(attacker, defender)
     eng.simulate()
@@ -104,14 +127,18 @@ def test_ploy_debuff_counts_as_penalty():
 
 
 def test_ploy_no_debuff_when_res_loses():
-    # attacker Res 15 vs defender Res 20 -> Ploy condition fails
+    # attacker Res 15 vs defender Res 20 -> Ploy condition fails. The Res+6
+    # the attacker grants itself on the same turn doesn't count: start-of-turn
+    # skills activate together, so Ploy compares 15, not 21.
     attacker = make_unit("A", res=15)
     attacker.c_slot = atk_ploy_skill()
+    attacker.a_slot = self_hone_skill({"res": 6}, slot="a_slot")
     defender = make_unit("D", res=20)
 
     eng = run(attacker, defender)
     def_state = eng.combatant_states["defender"]
 
+    assert eng.combatant_states["attacker"].visible_stat("res") == 21
     assert def_state.granted_visible_debuffs.atk == 0
     assert def_state.visible_stat("atk") == 30  # unchanged
     assert def_state.penalty_count == 0
@@ -134,24 +161,7 @@ def test_self_visible_grant():
     """A start-of-turn self buff lands in the unit's own granted_visible_buffs
     and shows through visible_stat."""
     attacker = make_unit("A")
-    attacker.c_slot = Skill(
-        name="Self Hone",
-        slot="c_slot",
-        might=0,
-        slaying=0,
-        cooldown=0,
-        visible_stats=StatBlock(),
-        effects=[
-            {
-                "effect": "GRANT_VISIBLE_BUFF",
-                "target": "self",
-                "params": {"stats": {"atk": 6, "spd": 6}},
-                "conditions": [],
-            }
-        ],
-        allowed_movement_types=[],
-        allowed_weapon_types=[],
-    )
+    attacker.c_slot = self_hone_skill({"atk": 6, "spd": 6})
     defender = make_unit("D")
 
     eng = run(attacker, defender)
