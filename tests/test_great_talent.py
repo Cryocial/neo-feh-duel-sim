@@ -3,8 +3,8 @@ Great Talent and the 99 visible-stat cap.
 
 Great Talent is a permanent per-game stat layer, entered per stat on the Unit
 like dragonflowers and raised by GRANT_GREAT_TALENT (start of turn, counts for
-this combat) or GRANT_GREAT_TALENT_POST_CBT (after combat, reported in the
-result only). Each stat is raised separately toward the effect's `max`, never
+this combat) or GRANT_GREAT_TALENT_POST_CBT (after combat, so it never affects
+this combat). Each stat is raised separately toward the effect's `max`, never
 lowered, never pushed past the cap. It is not a bonus: Lull can't see it.
 
 Visible Atk/Spd/Def/Res cap at 99 on the final sum, buffs and debuffs
@@ -68,6 +68,13 @@ def fight(attacker):
     return CombatEngine(attacker, make_unit("D", hp=100, atk=25)).simulate()
 
 
+def fight_and_get_talent(attacker):
+    """Runs the fight; returns its result and the attacker's Great Talent after it."""
+    engine = CombatEngine(attacker, make_unit("D", hp=100, atk=25))
+    result = engine.simulate()
+    return result, engine.combatant_states["attacker"].great_talent_total
+
+
 def dealt(result):
     return 100 - result["defender_final_hp"]
 
@@ -84,20 +91,20 @@ def test_start_of_turn_grant_counts_for_this_combat_and_stops_at_the_cap():
     attacker = make_unit("A", great_talent={"atk": 18})
     attacker.c_slot = grant("GRANT_GREAT_TALENT", {"atk": 4}, cap=20)
 
-    result = fight(attacker)
+    result, talent = fight_and_get_talent(attacker)
 
     assert dealt(result) == 40
-    assert result["attacker_great_talent"]["atk"] == 20
+    assert talent.atk == 20
 
 
 def test_grant_never_lowers_a_unit_already_past_its_cap():
     attacker = make_unit("A", great_talent={"atk": 25})
     attacker.c_slot = grant("GRANT_GREAT_TALENT", {"atk": 2}, cap=20)
 
-    result = fight(attacker)
+    result, talent = fight_and_get_talent(attacker)
 
     assert dealt(result) == 45
-    assert result["attacker_great_talent"]["atk"] == 25
+    assert talent.atk == 25
 
 
 def test_grant_without_max_is_uncapped():
@@ -111,28 +118,28 @@ def test_each_stat_is_capped_on_its_own():
     attacker = make_unit("A", great_talent={"atk": 19, "spd": 1})
     attacker.c_slot = grant("GRANT_GREAT_TALENT", {"atk": 3, "spd": 3}, cap=20)
 
-    talent = fight(attacker)["attacker_great_talent"]
+    _, talent = fight_and_get_talent(attacker)
 
-    assert talent == {"atk": 20, "spd": 4, "defense": 0, "res": 0}
+    assert talent == StatBlock(atk=20, spd=4)
 
 
-def test_post_combat_grant_shows_in_the_result_but_not_in_this_fight():
+def test_post_combat_grant_raises_the_total_but_not_this_fight():
     attacker = make_unit("A")
     attacker.c_slot = grant("GRANT_GREAT_TALENT_POST_CBT", {"atk": 2}, cap=20)
 
-    result = fight(attacker)
+    result, talent = fight_and_get_talent(attacker)
 
     assert dealt(result) == 20
-    assert result["attacker_great_talent"]["atk"] == 2
+    assert talent.atk == 2
 
 
 def test_the_unit_itself_is_never_mutated():
     attacker = make_unit("A", great_talent={"atk": 5})
     attacker.c_slot = grant("GRANT_GREAT_TALENT", {"atk": 2}, cap=20)
 
-    result = fight(attacker)
+    _, talent = fight_and_get_talent(attacker)
 
-    assert result["attacker_great_talent"]["atk"] == 7
+    assert talent.atk == 7
     assert attacker.great_talent.atk == 5
 
 

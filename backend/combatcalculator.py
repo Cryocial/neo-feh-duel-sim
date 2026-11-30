@@ -187,10 +187,6 @@ def _distribute_effects(attacker: CombatantState, defender: CombatantState) -> N
             target = defender if is_self else attacker
             _add_to_bucket(target, effect)
 
-def _great_talent_dict(total: StatBlock) -> dict[str, int]:
-    return {stat: getattr(total, stat) for stat in COMBAT_STATS}
-
-
 def _add_to_bucket(state: CombatantState, effect: Effect) -> None:
     list_name = EFFECT_LIST_MAP.get(effect.type)
     if list_name is None:
@@ -290,13 +286,9 @@ class CombatEngine:
 
         self._resolve_after_combat()
 
-        attacker = self.combatant_states["attacker"]
-        defender = self.combatant_states["defender"]
         return {
-            "attacker_final_hp": attacker.current_hp,
-            "defender_final_hp": defender.current_hp,
-            "attacker_great_talent": _great_talent_dict(attacker.great_talent_total),
-            "defender_great_talent": _great_talent_dict(defender.great_talent_total),
+            "attacker_final_hp": self.combatant_states["attacker"].current_hp,
+            "defender_final_hp": self.combatant_states["defender"].current_hp,
         }
 
     # ── Start of turn ────────────────────────────────────────────────────────────
