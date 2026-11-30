@@ -20,8 +20,10 @@ Setup: one strike each. The attacker (40 Atk unless stated) hits a 20 Def foe;
 the foe (25 Atk unless stated) counters the 20 Def attacker.
 """
 
+import pytest
+
 from backend.build import Unit, Skill, StatBlock, Status
-from backend.constants import MovementType, WeaponType, Color
+from backend.constants import COMBAT_STATS, MovementType, WeaponType, Color
 from backend.combatcalculator import CombatEngine
 from backend.jsonbootupstuff import BONUS_DATABASE, PENALTY_DATABASE, SKILL_DATABASE
 
@@ -40,9 +42,9 @@ def make_unit(name, hp=50, atk=40, spd=10, defense=20, res=20):
     )
 
 
-def flag(effect, target="self"):
+def flag(effect, target="self", stats=COMBAT_STATS):
     return Status(name=effect, type="bonus", effects=[{
-        "effect": effect, "target": target, "params": {}, "conditions": [],
+        "effect": effect, "target": target, "params": {"stats": list(stats)}, "conditions": [],
     }])
 
 
@@ -105,11 +107,13 @@ def test_bonus_doubler_still_reads_a_buff_the_cap_wasted():
     assert dealt(fight(attacker)) == 85
 
 
-def test_bonus_doubler_is_inert_when_the_foes_lull_neutralizes_bonuses():
+@pytest.mark.parametrize("lulled,expected", [(["atk"], 20), (["spd", "res"], 32)])
+def test_bonus_doubler_is_inert_on_the_stats_the_foes_lull_neutralizes(lulled, expected):
+    """A Lull on Atk zeroes the +6 Atk; a Lull on Spd/Res leaves it: 40 + 6 + 6."""
     foe = make_unit("D", hp=100, atk=25)
-    foe.active_statuses.append(flag("BONUS_NEUT"))
+    foe.active_statuses.append(flag("BONUS_NEUT", stats=lulled))
 
-    assert dealt(fight(buffed_attacker(6, flag("BONUS_DOUBLER")), foe)) == 20
+    assert dealt(fight(buffed_attacker(6, flag("BONUS_DOUBLER")), foe)) == expected
 
 
 def test_bonus_doubler_reads_the_highest_of_own_and_granted_buff():

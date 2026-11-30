@@ -73,5 +73,4 @@ def test_own_and_granted_buffs_merge_per_stat():
     engine = CombatEngine(attacker, make_unit("D", hp=100))
     engine.simulate()
 
-    state = engine.combatant_states["attacker"]
-    assert (state.visible_buff("atk"), state.visible_buff("spd")) == (6, 6)
+    assert engine.combatant_states["attacker"].visible_buffs == StatBlock(atk=6, spd=6)
