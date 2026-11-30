@@ -183,11 +183,13 @@ def test_lull_removes_a_whole_buff_that_is_fully_in_use():
     assert dealt(CombatEngine(attacker, foe).simulate()) == 70
 
 
-def test_debuff_and_buff_past_the_cap_still_show_99():
-    """99 + 6 - 5 is not 94: the cap sits on the final sum."""
-    attacker = make_unit("A", atk=99)
-    attacker.visible_buffs = StatBlock(atk=6)
-    attacker.visible_debuffs = StatBlock(atk=5)
+@pytest.mark.parametrize("atk,talent,buff,debuff", [(99, 0, 6, 5), (98, 20, 1, 7)])
+def test_debuff_and_buff_past_the_cap_still_show_99(atk, talent, buff, debuff):
+    """99 + 6 - 5 is not 94, and 98 + GT 20 + 1 - 7 is not 92: the cap sits on
+    the final sum."""
+    attacker = make_unit("A", atk=atk, great_talent={"atk": talent})
+    attacker.visible_buffs = StatBlock(atk=buff)
+    attacker.visible_debuffs = StatBlock(atk=debuff)
 
     assert dealt(fight(attacker)) == 79
 
