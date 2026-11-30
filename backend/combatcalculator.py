@@ -67,18 +67,21 @@ class CombatantState:
 
     def visible_stat(self, name: str, effective: bool = False) -> int:
         """Stat-screen value with this combat's grants, capped. With effective,
-        neutralized buffs and debuffs are left out."""
-        if effective:
-            buffs, debuffs = self.visible_buffs_eff, self.visible_debuffs_eff
-        else:
-            buffs, debuffs = self.visible_buffs, self.visible_debuffs
-        value = (
+        neutralized buffs and debuffs then come off that capped value in full,
+        even the part the cap hid."""
+        buff = getattr(self.visible_buffs, name)
+        debuff = getattr(self.visible_debuffs, name)
+        value = cap_visible_stat(
+            name,
             self.unit.stat_before_bonuses(name)
             + getattr(self.granted_great_talent, name)
-            + getattr(buffs, name)
-            - getattr(debuffs, name)
+            + buff
+            - debuff,
         )
-        return cap_visible_stat(name, value)
+        if effective:
+            value -= buff - getattr(self.visible_buffs_eff, name)
+            value += debuff - getattr(self.visible_debuffs_eff, name)
+        return value
 
     @property
     def great_talent_total(self) -> StatBlock:
