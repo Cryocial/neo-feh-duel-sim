@@ -409,7 +409,7 @@ class CombatEngine:
         for role in ("attacker", "defender"):
             state = self.combatant_states[role]
             bonuses = penalties = 0
-            for stat in ("atk", "spd", "defense", "res"):
+            for stat in COMBAT_STATS:
                 if getattr(state.granted_visible_buffs, stat) > 0:
                     bonuses += 1
                 if getattr(state.granted_visible_debuffs, stat) > 0:
@@ -1583,7 +1583,7 @@ class CombatEngine:
                         unit_state.unit.visible_buffs + unit_state.granted_visible_buffs
                     )
                     variable = sum(
-                        max(0, getattr(vb, s)) for s in ("atk", "spd", "defense", "res")
+                        max(0, getattr(vb, s)) for s in COMBAT_STATS
                     )
                 case "sum_foe_visible_debuffs":
                     vd = (
@@ -1591,7 +1591,7 @@ class CombatEngine:
                         + foe_state.granted_visible_debuffs
                     )
                     variable = sum(
-                        max(0, getattr(vd, s)) for s in ("atk", "spd", "defense", "res")
+                        max(0, getattr(vd, s)) for s in COMBAT_STATS
                     )
                 case "unit_max_hp":
                     variable = unit_state.unit.max_hp
