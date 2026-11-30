@@ -159,10 +159,8 @@ def _evaluate_cbt_stat_check(params: dict) -> Callable:
             unit_stat = unit.cbt_stat_with_phantom(stat)
             foe_stat = foe.cbt_stat_with_phantom(stat)
         else:
-            unit_stat = getattr(
-                unit.combat_stats, stat, unit.unit.get_visible_stat(stat)
-            )
-            foe_stat = getattr(foe.combat_stats, stat, foe.unit.get_visible_stat(stat))
+            unit_stat = getattr(unit.combat_stats, stat)
+            foe_stat = getattr(foe.combat_stats, stat)
         threshold = foe_stat + margin
         if comparison == "lesser_than":
             return unit_stat < threshold
