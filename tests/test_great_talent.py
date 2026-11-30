@@ -8,11 +8,11 @@ this combat). Each stat is raised separately toward the effect's `max`, never
 lowered, never pushed past the cap. It is not a bonus: Lull can't see it.
 
 Visible Atk/Spd/Def/Res cap at 99 on the final sum, buffs and debuffs
-included. A buff past the cap is "useless" for the stat but still exists as
-a bonus; a Lull only removes the part of a buff actually in use, and
-Neutralize Penalties only gives back the part of a debuff that was actually
-lowering the stat. HP is deliberately not capped here so fixtures can use
-big round numbers.
+included. A buff past the cap is "useless" for the stat but still counts in
+full: a Lull takes the whole buff off the capped stat, so 99 Atk with a +6
+that shows nothing fights at 93. Neutralize Penalties likewise gives back
+the whole debuff. HP is deliberately not capped here so fixtures can use big
+round numbers.
 
 Setup: one strike each. The attacker (40 Atk unless stated) hits a 20 Def
 foe; the 25 Atk foe counters the 20 Def attacker for 5.
@@ -152,35 +152,20 @@ def test_visible_stats_cap_at_99():
     assert dealt(fight(make_unit("A", atk=95, great_talent={"atk": 10}))) == 79
 
 
-def test_a_buff_past_the_cap_is_useless_and_lull_finds_nothing_to_remove():
-    attacker = make_unit("A", atk=95, great_talent={"atk": 10})
+@pytest.mark.parametrize("atk,talent,shown,lulled", [
+    (95, 10, 79, 73),  # 99 from Great Talent alone, the +6 shows nothing
+    (96, 0, 79, 73),   # only 3 of the +6 shows
+    (90, 0, 76, 70),   # all of the +6 shows
+])
+def test_lull_takes_the_whole_buff_off_even_past_the_cap(atk, talent, shown, lulled):
+    """A useless buff still hurts: 99 Atk with +6 fights at 93 under Lull."""
+    attacker = make_unit("A", atk=atk, great_talent={"atk": talent})
     attacker.visible_buffs = StatBlock(atk=6)
     foe = make_unit("D", hp=100, atk=25)
     foe.active_statuses.append(lull())
 
-    assert dealt(fight(attacker)) == 79
-    assert dealt(CombatEngine(attacker, foe).simulate()) == 79
-
-
-def test_lull_removes_only_the_part_of_a_buff_in_use():
-    """96 + 6 shows as 99, so only 3 of the buff is in use; Lull drops to 96."""
-    attacker = make_unit("A", atk=96)
-    attacker.visible_buffs = StatBlock(atk=6)
-    foe = make_unit("D", hp=100, atk=25)
-    foe.active_statuses.append(lull())
-
-    assert dealt(fight(attacker)) == 79
-    assert dealt(CombatEngine(attacker, foe).simulate()) == 76
-
-
-def test_lull_removes_a_whole_buff_that_is_fully_in_use():
-    attacker = make_unit("A", atk=90)
-    attacker.visible_buffs = StatBlock(atk=6)
-    foe = make_unit("D", hp=100, atk=25)
-    foe.active_statuses.append(lull())
-
-    assert dealt(fight(attacker)) == 76
-    assert dealt(CombatEngine(attacker, foe).simulate()) == 70
+    assert dealt(fight(attacker)) == shown
+    assert dealt(CombatEngine(attacker, foe).simulate()) == lulled
 
 
 @pytest.mark.parametrize("atk,talent,buff,debuff", [(99, 0, 6, 5), (98, 20, 1, 7)])
@@ -194,34 +179,22 @@ def test_debuff_and_buff_past_the_cap_still_show_99(atk, talent, buff, debuff):
     assert dealt(fight(attacker)) == 79
 
 
-def test_neutralize_penalties_gives_nothing_when_the_debuff_did_nothing():
-    attacker = make_unit("A", atk=99)
-    attacker.visible_buffs = StatBlock(atk=6)
-    attacker.visible_debuffs = StatBlock(atk=5)
-    attacker.active_statuses.append(neutralize_penalties())
-
-    assert dealt(fight(attacker)) == 79
-
-
-def test_neutralize_penalties_restores_only_the_part_of_a_debuff_in_use():
-    """97 + 6 - 5 shows 98, so the debuff only cost 1; neutralizing it gives
-    back 1, not 5."""
-    attacker = make_unit("A", atk=97)
-    attacker.visible_buffs = StatBlock(atk=6)
+@pytest.mark.parametrize("atk,buff,shown,neutralized", [
+    (99, 6, 79, 84),  # 99 + 6 - 5 shows 99, the -5 shows nothing
+    (97, 6, 78, 83),  # 97 + 6 - 5 shows 98, only 1 of the -5 shows
+    (90, 0, 65, 70),  # all of the -5 shows
+])
+def test_neutralize_penalties_gives_back_the_whole_debuff_even_past_the_cap(
+    atk, buff, shown, neutralized
+):
+    """99 + 6 - 5 shows 99; neutralizing the -5 gives back all 5, so 104."""
+    attacker = make_unit("A", atk=atk)
+    attacker.visible_buffs = StatBlock(atk=buff)
     attacker.visible_debuffs = StatBlock(atk=5)
 
-    assert dealt(fight(attacker)) == 78
+    assert dealt(fight(attacker)) == shown
     attacker.active_statuses.append(neutralize_penalties())
-    assert dealt(fight(attacker)) == 79
-
-
-def test_neutralize_penalties_restores_a_debuff_that_was_fully_in_use():
-    attacker = make_unit("A", atk=90)
-    attacker.visible_debuffs = StatBlock(atk=5)
-
-    assert dealt(fight(attacker)) == 65
-    attacker.active_statuses.append(neutralize_penalties())
-    assert dealt(fight(attacker)) == 70
+    assert dealt(fight(attacker)) == neutralized
 
 
 # ── validation ───────────────────────────────────────────────────────────────
