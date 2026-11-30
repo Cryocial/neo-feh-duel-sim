@@ -163,9 +163,6 @@ class Unit:
         self.allies_within_2_spaces = 0
         self.allies_within_3_spaces = 0
         self.allies_within_3_rows_cols = 0
-        # Highest visible bonus / penalty per stat among allies within 2 spaces,
-        # entered by the user for Fringe Bonus / Sabotage. Only read while
-        # allies_within_2_spaces > 0.
         self.ally_bonuses_within_2_spaces = StatBlock()
         self.ally_penalties_within_2_spaces = StatBlock()
         # APPLY PROGRESSION STATS
@@ -300,8 +297,7 @@ class Unit:
         ]
 
     def stat_before_bonuses(self, name: str) -> int:
-        """base + Great Talent + skill stats: everything that isn't a buff or a
-        debuff. Per-combat layers are added on top of this and capped once."""
+        """base + Great Talent + skill stats, without buffs or debuffs."""
         return (
             getattr(self.base_stats, name)
             + getattr(self.great_talent, name)
@@ -311,9 +307,7 @@ class Unit:
     def get_visible_stat(
         self, name: str, ignore_buffs: bool = False, ignore_debuffs: bool = False
     ) -> int:
-        """The stat-screen value with the unit's own visible buffs and debuffs,
-        capped at VISIBLE_STAT_CAP. Inside a simulation read
-        CombatantState.visible_stat instead: it also sees the granted layers."""
+        """The stat-screen value with the unit's own visible buffs and debuffs, capped."""
         val = self.stat_before_bonuses(name)
         if not ignore_buffs:
             val += getattr(self.visible_buffs, name)
