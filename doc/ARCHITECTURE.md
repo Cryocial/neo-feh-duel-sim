@@ -383,6 +383,7 @@ class Unit:
     base_stats:       StatBlock
     dragonflower:     int
     merges:           int
+    great_talent:     StatBlock   # accumulated over the game, entered per stat like dragonflowers
     boon:             str | None
     bane:             str | None
     floret:           str | None
@@ -435,7 +436,7 @@ class CombatantState:
     effects_on_strike:       list[Effect] = field(default_factory=list)
     effects_after_combat:    list[Effect] = field(default_factory=list)
 ```
-`effects_start_of_turn` : for effects that grant visible stats or statuses at the start of the turn, i.e. of type `EffectType.GRANT_VISIBLE_STAT` and `EffectType.GRANT_STATUS`.
+`effects_start_of_turn` : for effects that grant visible stats or statuses at the start of the turn, i.e. of type `EffectType.GRANT_VISIBLE_BUFF`, `EffectType.INFLICT_VISIBLE_DEBUFF` and `EffectType.GRANT_STATUS`.
 `effects_AoE` : for effects related to AoE, for example effects of type `EffectType.TRIGGER_AOE`, `EffectType.HEXBLADE_AOE`, `EffectType.PULSE_AOE`, `EffectType.FLAT_DR_AOE`, etc.
 
 `effects_combat_stats` : for effects that impact in-combat stats, i.e. of type `EffectType.STAT_BOOST` and `EffectType.STAT_DAUNT`.
@@ -725,7 +726,7 @@ step that consumes it reads it.
 
 1. Build `self.combatant_states` for both units.
 
-2. Call `_initialize`: processes `effects_start_of_turn`, granting visible stats and statuses (two passes: unconditional, then conditional). Its conditions are evaluated eagerly by `_start_of_turn_conditions_pass`, outside the timing system.
+2. Call `_initialize`: processes `effects_start_of_turn`, granting visible stats and statuses (every condition is checked before any grant is applied). Its conditions are evaluated eagerly by `_start_of_turn_conditions_pass`, outside the timing system.
 
 3. Call `_compute_counts`: tallies `bonus_count` / `penalty_count` from the resulting buffs, debuffs, and statuses.
 
@@ -760,12 +761,14 @@ step that consumes it reads it.
 ---
 #### `effects_start_of_turn`
 
-Processed by `_initialize` before combat begins. These grant visible stats and statuses to a unit (or foe) at the start of the turn. Grants are written per-combat onto the `CombatantState` (`granted_visible_buffs` / `granted_visible_debuffs` / `granted_statuses`), never mutating the `Unit`, so repeated simulations stay isolated. Evaluated in two passes: unconditional grants first, then conditional grants (e.g. Ploy) so their conditions see the results of the earlier grants.
+Processed by `_initialize` before combat begins. These grant visible stats and statuses to a unit (or foe) at the start of the turn. Grants are written per-combat onto the `CombatantState` (`granted_visible_buffs` / `granted_visible_debuffs` / `granted_great_talent` / `granted_statuses`), never mutating the `Unit`, so repeated simulations stay isolated.
 
 | Effect | FEH accurate Description | Details | `params`|
 |---|---|---|---|
-| `GRANT_VISIBLE_STAT` | Grants visible stats to unit at start of turn | **Granted/inflicted to unit**, even if it is a debuff. Positive values become visible buffs, negative values become visible debuffs. Feeds `CombatantState.visible_stat()` and the bonus/penalty counts. (only the stats being changed need be listed) | `{ stats: { atk: int, spd: int, defense: int, res: int } }` |
+| `GRANT_VISIBLE_BUFF` | Grants visible stat bonuses to unit at start of turn | **Granted to unit**. Magnitudes (must be ≥ 0; a negative value fails at load) added to that unit's `granted_visible_buffs`. Feeds `CombatantState.visible_stat()` and the bonus count. Only the stats being changed need be listed. | `{ stats: { atk: int, spd: int, defense: int, res: int } }` |
+| `INFLICT_VISIBLE_DEBUFF` | Inflicts visible stat penalties on unit at start of turn | **Inflicted on unit**. Magnitudes (must be ≥ 0) added to that unit's `granted_visible_debuffs`. Feeds `CombatantState.visible_stat()` and the penalty count. A Ploy is `target: "foe"` with this effect. | `{ stats: { atk: int, spd: int, defense: int, res: int } }` |
 | `GRANT_STATUS` | Grants a named status to unit at start of turn | **Granted/inflicted to unit**, even if it is a penalty. Status looked up by name in `BONUS_DATABASE` / `PENALTY_DATABASE` and appended to `granted_statuses`. Skipped if the target already has a status of that name (in `active_statuses` or `granted_statuses`), so statuses aren't duplicated. Ignored if status name isn't found in the databases .| `{ status: str }` |
+| `GRANT_GREAT_TALENT` | Grants Great Talent+X to unit's stats at start of turn, up to a cap | **Granted to unit**, before this combat's stats are read. Each listed stat is raised separately toward `max`: never lowered, never pushed past `max` by this effect, so a unit already above it from a more generous source is left alone. No `max` = uncapped. Stats must be among Atk/Spd/Def/Res. Grants that happen outside combat (Instruct-style assists) are entered directly in `Unit.great_talent`. | `{ stats: { atk: int, spd: int, defense: int, res: int }, max: int }` |
 
 #### `effects_AoE`
 
@@ -856,6 +859,7 @@ Processed by `_initialize` before combat begins. These grant visible stats and s
 | Effect | FEH accurate Description | Details | `params`|
 |---|---|---|---|
 | `HEAL_POST_CBT` | Restores X HP to unit after combat | **Applied to unit**. Sources add up, the heal goes through the post-combat \[Deep Wounds] check and caps at max HP. | `{ formula: str, multiplier: float, flat: int, min: int, max: int }` |
+| `GRANT_GREAT_TALENT_POST_CBT` | Grants Great Talent+X to unit's stats after combat, up to a cap | **Granted to unit** once the fight is over, so it never affects this combat. Same per-stat cap rule as `GRANT_GREAT_TALENT`. | `{ stats: { atk: int, spd: int, defense: int, res: int }, max: int }` |
 | `DAMAGE_POST_CBT` | After combat, deals X damage to unit | **Applied to unit**. | `{ formula: str, multiplier: float, flat: int, min: int, max: int }` |
 | `DEEP_WOUNDS_POST_CBT` | Unit cannot be healed after combat | **Applied to unit**. Blocks post-combat healing only; `DEEP_WOUNDS_IN_CBT` is checked on its own list and neither gates the other. | `{}` |
 | `NEUT_DEEP_WOUNDS_POST_CBT` | Neutralizes effects that prevent unit from healing after combat | **Applied to unit**. Presence flag, lifts the post-combat block entirely. | `{}` |
