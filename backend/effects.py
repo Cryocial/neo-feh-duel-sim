@@ -110,13 +110,6 @@ REQUIRED_PARAMS: dict[EffectType, frozenset[str]] = {
     EffectType.GRANT_GREAT_TALENT_POST_CBT: frozenset({"stats"}),
 }
 
-# One effect per phase Great Talent can be granted in; a new way of granting it
-# is a new member here, a list-map entry, and one call to _grant_great_talent.
-GREAT_TALENT_TYPES = frozenset({
-    EffectType.GRANT_GREAT_TALENT,
-    EffectType.GRANT_GREAT_TALENT_POST_CBT,
-})
-
 def _formula_names(params: dict):
     """Every formula name in a param block, a nested flat block included."""
     yield params.get("formula", "")
@@ -152,13 +145,14 @@ def validate_effect_desc(desc: dict) -> list[str]:
             "so only BURN_HEAL can read it"
         )
     magnitude_types = {EffectType.GRANT_VISIBLE_BUFF, EffectType.INFLICT_VISIBLE_DEBUFF}
-    if effect_type in magnitude_types | GREAT_TALENT_TYPES:
+    great_talent_types = {EffectType.GRANT_GREAT_TALENT, EffectType.GRANT_GREAT_TALENT_POST_CBT}
+    if effect_type in magnitude_types | great_talent_types:
         negative = {k: v for k, v in params.get("stats", {}).items() if v < 0}
         if negative:
             problems.append(
                 f"{effect_type.value} stats are magnitudes and must be >= 0, got {negative}"
             )
-    if effect_type in GREAT_TALENT_TYPES:
+    if effect_type in great_talent_types:
         unknown = sorted(set(params.get("stats", {})) - set(COMBAT_STATS))
         if unknown:
             problems.append(f"{effect_type.value} stats must be among {COMBAT_STATS}, got {unknown}")
