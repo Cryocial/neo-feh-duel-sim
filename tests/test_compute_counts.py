@@ -3,15 +3,11 @@ Tests for CombatEngine._compute_counts — the fix for the bug where
 bonus_count / penalty_count were never assigned (always 0), so every
 counting skill (Change of Fate, Empathy, Dominance) computed against zero.
 
-_compute_counts tallies, per unit:
-  +1 bonus  for each stat with a positive granted_visible_buff
-  +1 bonus  for each stat with a positive unit.visible_buff
-  +1 penalty for each stat with a positive granted_visible_debuff
-  +1 penalty for each stat with a positive unit.visible_debuff
-  +1 bonus/penalty per active_status (by status.type)
+_compute_counts tallies, per unit, +1 bonus/penalty per active_status (by
+status.type). Visible buffs and debuffs are not statuses and never count.
 
-These tests drive counts through the full simulate() path and via the
-visible-buff layers, then assert bonus_count / penalty_count land correctly.
+These tests drive counts through the full simulate() path, then assert
+bonus_count / penalty_count land correctly.
 
 NOTE: _compute_counts iterates unit.active_statuses but NOT granted_statuses,
 so statuses granted at start of turn are not yet counted. test_granted_status_
@@ -63,34 +59,32 @@ def test_no_buffs_counts_zero():
 # ── visible buffs on the unit ─────────────────────────────────────────────────
 
 
-def test_visible_buffs_counted():
+def test_visible_buffs_not_counted():
     a = make_unit("A")
-    # two buffed stats -> 2 bonuses
     a.visible_buffs = StatBlock(atk=6, spd=6)
     d = make_unit("D")
     eng = engine_after_counts(a, d)
-    assert eng.combatant_states["attacker"].bonus_count == 2
+    assert eng.combatant_states["attacker"].bonus_count == 0
     assert eng.combatant_states["attacker"].penalty_count == 0
 
 
-def test_visible_debuffs_counted():
+def test_visible_debuffs_not_counted():
     a = make_unit("A")
     d = make_unit("D")
-    # one debuffed stat on the defender -> 1 penalty
     d.visible_debuffs = StatBlock(atk=5)
     eng = engine_after_counts(a, d)
-    assert eng.combatant_states["defender"].penalty_count == 1
+    assert eng.combatant_states["defender"].penalty_count == 0
     assert eng.combatant_states["defender"].bonus_count == 0
 
 
-def test_buffs_and_debuffs_mixed():
+def test_buffs_and_debuffs_mixed_not_counted():
     a = make_unit("A")
-    a.visible_buffs = StatBlock(atk=6, defense=6, res=6)  # 3 bonuses
-    a.visible_debuffs = StatBlock(spd=4)  # 1 penalty
+    a.visible_buffs = StatBlock(atk=6, defense=6, res=6)
+    a.visible_debuffs = StatBlock(spd=4)
     d = make_unit("D")
     eng = engine_after_counts(a, d)
-    assert eng.combatant_states["attacker"].bonus_count == 3
-    assert eng.combatant_states["attacker"].penalty_count == 1
+    assert eng.combatant_states["attacker"].bonus_count == 0
+    assert eng.combatant_states["attacker"].penalty_count == 0
 
 
 # ── active statuses ───────────────────────────────────────────────────────────
@@ -114,12 +108,12 @@ def test_penalty_status_counted():
 
 def test_statuses_and_visible_combine():
     a = make_unit("A")
-    a.visible_buffs = StatBlock(atk=6)  # 1 bonus
+    a.visible_buffs = StatBlock(atk=6)  # not counted
     a.active_statuses.append(Status(name="B", type="bonus", effects=[]))  # +1 bonus
     a.active_statuses.append(Status(name="P", type="penalty", effects=[]))  # +1 penalty
     d = make_unit("D")
     eng = engine_after_counts(a, d)
-    assert eng.combatant_states["attacker"].bonus_count == 2
+    assert eng.combatant_states["attacker"].bonus_count == 1
     assert eng.combatant_states["attacker"].penalty_count == 1
 
 

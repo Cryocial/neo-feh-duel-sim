@@ -420,18 +420,11 @@ class CombatEngine:
             state.granted_great_talent = replace(state.granted_great_talent, **updates)
 
     def _compute_counts(self):
-        """Tallies bonus_count / penalty_count from final visible buffs/debuffs and
-        active statuses. Previously never computed -> counting skills saw 0.
-
-        """
+        """Counts the bonus and penalty statuses on each unit. Visible buffs and
+        debuffs are not statuses and don't count."""
         for role in ("attacker", "defender"):
             state = self.combatant_states[role]
             bonuses = penalties = 0
-            for stat in COMBAT_STATS:
-                if state.visible_buff(stat) > 0:
-                    bonuses += 1
-                if state.visible_debuff(stat) > 0:
-                    penalties += 1
             for status in state.unit.active_statuses:
                 if status.type == "bonus":
                     bonuses += 1

@@ -9,7 +9,7 @@ whole chain:
   - a visible_stat_check condition gating it
   - the grant landing in the foe's granted_visible_debuffs (per-combat)
   - CombatantState.visible_stat() reflecting the debuff
-  - _compute_counts tallying it as a penalty on the foe
+  - _compute_counts not tallying it: it is a debuff, not a penalty status
 
 Requires (must be present in source):
   - EffectType.GRANT_VISIBLE_BUFF / EffectType.INFLICT_VISIBLE_DEBUFF
@@ -113,14 +113,14 @@ def test_ploy_inflicts_debuff_when_res_wins():
     assert def_state.visible_stat("atk") == 25
 
 
-def test_ploy_debuff_counts_as_penalty():
+def test_ploy_debuff_is_not_a_penalty_status():
     attacker = make_unit("A", res=30)
     attacker.c_slot = atk_ploy_skill()
     defender = make_unit("D", res=20)
 
     eng = run(attacker, defender)
-    # the inflicted debuff should register in the foe's penalty_count
-    assert eng.combatant_states["defender"].penalty_count == 1
+    # penalty_count counts penalty statuses only, not visible debuffs
+    assert eng.combatant_states["defender"].penalty_count == 0
 
 
 # ── Ploy does NOT trigger (unit's Res loses) ──────────────────────────────────
@@ -169,5 +169,5 @@ def test_self_visible_grant():
     assert atk_state.granted_visible_buffs.atk == 6
     assert atk_state.granted_visible_buffs.spd == 6
     assert atk_state.visible_stat("atk") == 36  # 30 + 6
-    # two buffed stats -> 2 bonuses
-    assert atk_state.bonus_count == 2
+    # visible buffs are not bonus statuses
+    assert atk_state.bonus_count == 0

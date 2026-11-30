@@ -422,8 +422,8 @@ class CombatantState:
     defensive_stat:          Literal["defense", "res"] | None = None
     burn_taken:              int = 0                   # HP that BURN_DAMAGE actually took this combat (burn_taken formula)
     reflect_bucket: int = 0                            # damage REFLEX / BRIAR add to the unit's next strike
-    bonus_count:             int = 0                   # number of active bonuses
-    penalty_count:           int = 0                   # number of active penalties
+    bonus_count:             int = 0                   # number of bonus statuses (visible buffs don't count)
+    penalty_count:           int = 0                   # number of penalty statuses (visible debuffs don't count)
     special_use_count:       int = 0                   # times the Special was used this combat
     strike_count:            int = 0                   # times the unit has struck this combat
     has_entered_combat:      bool = False              # whether the unit already entered combat this turn
@@ -730,7 +730,7 @@ step that consumes it reads it.
 
 2. Call `_initialize`: processes `effects_start_of_turn`, granting visible stats and statuses (every condition is checked before any grant is applied). Its conditions are evaluated eagerly by `_start_of_turn_conditions_pass`, outside the timing system.
 
-3. Call `_compute_counts`: tallies `bonus_count` / `penalty_count` from the resulting buffs, debuffs, and statuses.
+3. Call `_compute_counts`: tallies `bonus_count` / `penalty_count` from the bonus and penalty statuses. Visible buffs and debuffs don't count.
 
 4. Call `_distribute_effects`: parses both units' skills, statuses and Divine Veins to create `Effect` objects and distribute them into the 7 lists.
 
@@ -909,7 +909,7 @@ Formula names resolve to raw game quantities; skill-specific offsets and caps li
 | Value | Resolves to | Extra params |
 |---|---|---|
 | `""` (empty) | `0` — only the `flat` component applies | — |
-| `bonus_count` | Unit's active bonus count | — |
+| `bonus_count` | Number of bonus statuses on the unit | — |
 | `all_bonus_penalty_both` | Sum of bonus + penalty counts on **both** unit and foe (Empathy) | — |
 | `spaces_moved` | Spaces the unit moved before combat (Incited / Truly Incited) | — |
 | `sum_visible_buffs` | Sum of unit's raw visible bonuses per stat (highest of own and granted, including any part the 99 cap wasted); 0 while the foe's `BONUS_NEUT` neutralizes the unit's bonuses (Treachery) | — |
@@ -917,7 +917,7 @@ Formula names resolve to raw game quantities; skill-specific offsets and caps li
 | `unit_max_hp` | Unit's max HP (percent heals: pair with `multiplier`) | — |
 | `burn_taken` | HP that `BURN_DAMAGE` actually took from the unit this combat, after the 1-HP floor; never AoE damage. Only known once burn has landed, so only `BURN_HEAL` may read it (checked at load) | — |
 | `phantom_spd_diff` | `unit_spd - foe_spd`, in-combat, **including Phantom Spd**, floored at 0 (Dodge: pair with `multiplier`/`max` for the cap). Distinct from the plain `spd_diff` locals used by the follow-up check and `potent_spd_check`, which deliberately exclude Phantom. | — |
-| `foe_penalty_count` | Foe's active penalty count (Creation Pulse: pair with `max` for the cap) | — |
+| `foe_penalty_count` | Number of penalty statuses on the foe (Creation Pulse: pair with `max` for the cap) | — |
 | `unit_cbt_atk` | Unit's in-combat Atk | — |
 | `unit_cbt_spd` | Unit's in-combat Spd | — |
 | `unit_cbt_def` | Unit's in-combat Def | — |

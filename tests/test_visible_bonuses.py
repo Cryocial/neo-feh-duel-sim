@@ -1,8 +1,7 @@
 """
 Visible bonuses and penalties don't stack: on each stat, the highest source
 wins, whether it is the unit's own visible buff, a start-of-turn grant, or
-two grants to the same stat. A stat with any bonus on it counts once toward
-bonus_count.
+two grants to the same stat.
 
 Setup: one strike each, 40 Atk vs 20 Def deals 20, the foe counters the
 20 Def attacker for atk - 20.
@@ -66,7 +65,7 @@ def test_own_debuff_and_inflicted_debuff_take_the_highest():
     assert CombatEngine(attacker, foe).simulate()["attacker_final_hp"] == 40
 
 
-def test_a_stat_with_two_bonus_sources_counts_once():
+def test_own_and_granted_buffs_merge_per_stat():
     attacker = make_unit("A")
     attacker.visible_buffs = StatBlock(atk=4)
     attacker.c_slot = grant("GRANT_VISIBLE_BUFF", "c", {"atk": 6, "spd": 6})
@@ -74,4 +73,5 @@ def test_a_stat_with_two_bonus_sources_counts_once():
     engine = CombatEngine(attacker, make_unit("D", hp=100))
     engine.simulate()
 
-    assert engine.combatant_states["attacker"].bonus_count == 2
+    state = engine.combatant_states["attacker"]
+    assert (state.visible_buff("atk"), state.visible_buff("spd")) == (6, 6)
