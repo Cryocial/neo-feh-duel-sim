@@ -66,19 +66,19 @@ class CombatantState:
         self.visible_buffs = self.unit.visible_buffs
         self.visible_debuffs = self.unit.visible_debuffs
 
-    def visible_stat(self, name: str) -> int:
-        """Stat-screen value with this combat's grants, capped."""
-        return cap_visible_stat(
-            name,
-            self.unit.stat_before_bonuses(name)
-            + getattr(self.granted_great_talent, name)
-            + getattr(self.visible_buffs, name)
-            - getattr(self.visible_debuffs, name),
-        )
-
     def fill_visible_stats(self) -> None:
+        """Stores the stat-screen values with this combat's grants, capped."""
         self.visible_stats = StatBlock(
-            **{stat: self.visible_stat(stat) for stat in ("hp", *COMBAT_STATS)}
+            **{
+                stat: cap_visible_stat(
+                    stat,
+                    self.unit.stat_before_bonuses(stat)
+                    + getattr(self.granted_great_talent, stat)
+                    + getattr(self.visible_buffs, stat)
+                    - getattr(self.visible_debuffs, stat),
+                )
+                for stat in ("hp", *COMBAT_STATS)
+            }
         )
 
     @property

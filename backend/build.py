@@ -180,7 +180,7 @@ class Unit:
     @property
     def max_hp(self) -> int:
         """Full HP including visible +HP from equipped skills (HP+5 etc.)."""
-        return self.get_visible_stat("hp")
+        return self.stat_before_bonuses("hp")
 
     @property
     def current_hp(self) -> int:
@@ -303,17 +303,6 @@ class Unit:
             + getattr(self.great_talent, name)
             + sum(getattr(item.visible_stats, name) for item in self.equipped_items)
         )
-
-    def get_visible_stat(
-        self, name: str, ignore_buffs: bool = False, ignore_debuffs: bool = False
-    ) -> int:
-        """The stat-screen value with the unit's own visible buffs and debuffs, capped."""
-        val = self.stat_before_bonuses(name)
-        if not ignore_buffs:
-            val += getattr(self.visible_buffs, name)
-        if not ignore_debuffs:
-            val -= getattr(self.visible_debuffs, name)
-        return cap_visible_stat(name, val)
 
     def is_physical(self) -> bool:
         """Returns True if the unit's weapon type is physical (not magic/staff/beast)."""
