@@ -47,8 +47,11 @@ class CombatantState:
     style_enabled: bool = False
     nb_styles: int = 0
     active_ally_divine_vein: DivineVein | None = None
-    granted_visible_buffs: StatBlock = field(default_factory=StatBlock)
-    granted_visible_debuffs: StatBlock = field(default_factory=StatBlock)
+    visible_buffs: StatBlock = field(init=False)
+    visible_debuffs: StatBlock = field(init=False)
+    visible_stats: StatBlock = field(default_factory=StatBlock)
+    visible_buffs_eff: StatBlock | None = None
+    visible_debuffs_eff: StatBlock | None = None
     granted_great_talent: StatBlock = field(default_factory=StatBlock)
     effects_start_of_turn: list[Effect] = field(default_factory=list)
     granted_statuses: list = field(default_factory=list)
@@ -59,23 +62,24 @@ class CombatantState:
     effects_on_strike: list[Effect] = field(default_factory=list)
     effects_after_combat: list[Effect] = field(default_factory=list)
 
-    def visible_stat(
-        self, name: str, ignore_buffs: bool = False, ignore_debuffs: bool = False
-    ) -> int:
-        """Visible stat INCLUDING per-combat start-of-turn grants.
+    def __post_init__(self):
+        self.visible_buffs = self.unit.visible_buffs
+        self.visible_debuffs = self.unit.visible_debuffs
 
-        Start-of-turn grants (Hone, Ploy, etc.) are stored per-combat on this
-        CombatantState rather than mutating the Unit, so anything reading visible
-        stats during/after start-of-turn must go through here, not
-        unit.get_visible_stat directly, or it won't see the grants.
-        """
-        value = self.unit.visible_stat_uncapped(name, ignore_buffs, ignore_debuffs)
-        value += getattr(self.granted_great_talent, name)
-        if not ignore_buffs:
-            value += getattr(self.granted_visible_buffs, name)
-        if not ignore_debuffs:
-            value -= getattr(self.granted_visible_debuffs, name)
-        return cap_visible_stat(name, value)
+    def fill_visible_stats(self) -> None:
+        """Stores the stat-screen values with this combat's grants, capped."""
+        self.visible_stats = StatBlock(
+            **{
+                stat: cap_visible_stat(
+                    stat,
+                    self.unit.stat_before_bonuses(stat)
+                    + getattr(self.granted_great_talent, stat)
+                    + getattr(self.visible_buffs, stat)
+                    - getattr(self.visible_debuffs, stat),
+                )
+                for stat in ("hp", *COMBAT_STATS)
+            }
+        )
 
     @property
     def great_talent_total(self) -> StatBlock:
@@ -320,6 +324,9 @@ class CombatEngine:
                     tgt = state if target == "self" else foe
                     tgt.effects_start_of_turn.append(effect)
 
+        for state in self.combatant_states.values():
+            state.fill_visible_stats()
+
         activated = []
         for role, foe_role in (("attacker", "defender"), ("defender", "attacker")):
             state = self.combatant_states[role]
@@ -333,6 +340,9 @@ class CombatEngine:
         for effect, state in activated:
             self._apply_grant(effect, state)
 
+        for state in self.combatant_states.values():
+            state.fill_visible_stats()
+
     def _start_of_turn_conditions_pass(self, effect, owner, opponent) -> bool:
         """Evaluates a start-of-turn effect's conditions (all must hold).
         Handles only flat atomic conditions; AnyOf/AllOf on grants not yet supported."""
@@ -342,20 +352,21 @@ class CombatEngine:
         return True
 
     def _apply_grant(self, effect, target_state):
-        """Applies a single start-of-turn effect to the target's per-combat layers."""
+        """Applies a single start-of-turn effect to the target. Visible buffs and
+        debuffs don't stack: the highest wins per stat."""
         if effect.type == EffectType.GRANT_VISIBLE_BUFF:
-            target_state.granted_visible_buffs = replace(
-                target_state.granted_visible_buffs,
+            target_state.visible_buffs = replace(
+                target_state.visible_buffs,
                 **{
-                    stat: getattr(target_state.granted_visible_buffs, stat) + amount
+                    stat: max(getattr(target_state.visible_buffs, stat), amount)
                     for stat, amount in effect.params["stats"].items()
                 },
             )
         elif effect.type == EffectType.INFLICT_VISIBLE_DEBUFF:
-            target_state.granted_visible_debuffs = replace(
-                target_state.granted_visible_debuffs,
+            target_state.visible_debuffs = replace(
+                target_state.visible_debuffs,
                 **{
-                    stat: getattr(target_state.granted_visible_debuffs, stat) + amount
+                    stat: max(getattr(target_state.visible_debuffs, stat), amount)
                     for stat, amount in effect.params["stats"].items()
                 },
             )
@@ -394,22 +405,11 @@ class CombatEngine:
             state.granted_great_talent = replace(state.granted_great_talent, **updates)
 
     def _compute_counts(self):
-        """Tallies bonus_count / penalty_count from final visible buffs/debuffs and
-        active statuses. Previously never computed -> counting skills saw 0.
-
-        """
+        """Counts the bonus and penalty statuses on each unit. Visible buffs and
+        debuffs are not statuses and don't count."""
         for role in ("attacker", "defender"):
             state = self.combatant_states[role]
             bonuses = penalties = 0
-            for stat in COMBAT_STATS:
-                if getattr(state.granted_visible_buffs, stat) > 0:
-                    bonuses += 1
-                if getattr(state.granted_visible_debuffs, stat) > 0:
-                    penalties += 1
-                if getattr(state.unit.visible_buffs, stat) > 0:
-                    bonuses += 1
-                if getattr(state.unit.visible_debuffs, stat) > 0:
-                    penalties += 1
             for status in state.unit.active_statuses:
                 if status.type == "bonus":
                     bonuses += 1
@@ -498,18 +498,18 @@ class CombatEngine:
         )
         if has_hexblade_aoe:
             visible_def = min(
-                foe_state.visible_stat("defense"),
-                foe_state.visible_stat("res"),
+                foe_state.visible_stats.defense,
+                foe_state.visible_stats.res,
             )
         else:
             visible_def = (
-                foe_state.visible_stat("defense")
+                foe_state.visible_stats.defense
                 if state.unit.is_physical()
-                else foe_state.visible_stat("res")
+                else foe_state.visible_stats.res
             )
 
         coefficient = trigger.params["coefficient"]
-        visible_atk = state.visible_stat("atk")
+        visible_atk = state.visible_stats.atk
         damage = max(0, math.floor(coefficient * (visible_atk - visible_def)))
 
         for e in state.effects_AoE:
@@ -542,34 +542,37 @@ class CombatEngine:
         atk_state = self.combatant_states["attacker"]
         def_state = self.combatant_states["defender"]
 
-        atk_ignore_debuffs = any(
-            e.type == EffectType.PENALTY_NEUT for e in atk_state.effects_combat_stats
-        )
-        def_ignore_debuffs = any(
-            e.type == EffectType.PENALTY_NEUT for e in def_state.effects_combat_stats
-        )
-        atk_ignore_buffs = any(
-            e.type == EffectType.BONUS_NEUT for e in def_state.effects_combat_stats
-        )
-        def_ignore_buffs = any(
-            e.type == EffectType.BONUS_NEUT for e in atk_state.effects_combat_stats
-        )
-
-        atk_vals = {
-            stat: atk_state.visible_stat(
-                stat, ignore_buffs=atk_ignore_buffs, ignore_debuffs=atk_ignore_debuffs
+        for state, foe in ((atk_state, def_state), (def_state, atk_state)):
+            bonuses_neutralized = {
+                stat
+                for e in foe.effects_combat_stats
+                if e.type is EffectType.BONUS_NEUT
+                for stat in e.params["stats"]
+            }
+            penalties_neutralized = {
+                stat
+                for e in state.effects_combat_stats
+                if e.type is EffectType.PENALTY_NEUT
+                for stat in e.params["stats"]
+            }
+            state.visible_buffs_eff = replace(
+                state.visible_buffs, **dict.fromkeys(bonuses_neutralized, 0)
             )
-            for stat in ["hp", "atk", "spd", "defense", "res"]
-        }
-        def_vals = {
-            stat: def_state.visible_stat(
-                stat, ignore_buffs=def_ignore_buffs, ignore_debuffs=def_ignore_debuffs
+            state.visible_debuffs_eff = replace(
+                state.visible_debuffs, **dict.fromkeys(penalties_neutralized, 0)
             )
-            for stat in ["hp", "atk", "spd", "defense", "res"]
-        }
-
-        atk_state.combat_stats = StatBlock(**atk_vals)
-        def_state.combat_stats = StatBlock(**def_vals)
+            # Lull and Neutralize Penalties are in-combat swings: buff - buff_eff
+            # is the neutralized part (6 - 0 = 6 under Lull, 6 - 6 = 0 without),
+            # taken in full even where the 99 cap hid it on the stat screen.
+            state.combat_stats = replace(
+                state.visible_stats,
+                **{
+                    stat: getattr(state.visible_stats, stat)
+                    - (getattr(state.visible_buffs, stat) - getattr(state.visible_buffs_eff, stat))
+                    + (getattr(state.visible_debuffs, stat) - getattr(state.visible_debuffs_eff, stat))
+                    for stat in COMBAT_STATS
+                },
+            )
 
         # Apply in-combat STAT_BOOST / STAT_DAUNT effects.
         # These live in effects_combat_stats and were previously never applied.
@@ -592,6 +595,14 @@ class CombatEngine:
                 stats = effect.params["stats"]
                 updates = {s: getattr(state.combat_stats, s) + magnitude for s in stats}
                 state.combat_stats = replace(state.combat_stats, **updates)
+
+        for state in (atk_state, def_state):
+            deltas = self._doubler_deltas(state)
+            state.combat_stats = replace(
+                state.combat_stats,
+                **{s: getattr(state.combat_stats, s) + d for s, d in deltas.items() if d},
+            )
+
         # Apply PHANTOM_STAT effects. These accumulate into phantom_bonus
         # instead of combat_stats, so it wont apply to normal follow ups and etc.
         for state, foe in ((atk_state, def_state), (def_state, atk_state)):
@@ -612,6 +623,31 @@ class CombatEngine:
                 state.phantom_bonus = replace(state.phantom_bonus, **updates)
 
     # ── Strike sequence calculation ──────────────────────────────────────────────
+
+    def _doubler_deltas(self, state: CombatantState) -> dict[str, int]:
+        """Per-stat combat-stat change from BONUS_DOUBLER, FRINGE_BONUS,
+        PENALTY_DOUBLER and SABOTAGE."""
+        unit = state.unit
+        has_allies = unit.allies_within_2_spaces > 0
+        deltas = {s: 0 for s in COMBAT_STATS}
+        buffs, debuffs = state.visible_buffs_eff, state.visible_debuffs_eff
+        for effect in state.effects_combat_stats:
+            stats = effect.params.get("stats", COMBAT_STATS)
+            if effect.type is EffectType.BONUS_DOUBLER:
+                for s in stats:
+                    deltas[s] += getattr(buffs, s)
+            elif effect.type is EffectType.FRINGE_BONUS:
+                for s in stats:
+                    ally = getattr(unit.ally_bonuses_within_2_spaces, s) if has_allies else 0
+                    deltas[s] += max(getattr(buffs, s), ally)
+            elif effect.type is EffectType.PENALTY_DOUBLER:
+                for s in stats:
+                    deltas[s] -= getattr(debuffs, s)
+            elif effect.type is EffectType.SABOTAGE:
+                for s in stats:
+                    ally = getattr(unit.ally_penalties_within_2_spaces, s) if has_allies else 0
+                    deltas[s] -= max(getattr(debuffs, s), ally)
+        return deltas
 
     def _determine_strike_sequence(self) -> list[Strike]:
         """Calculates the combat sequence using effects_strike_sequence instead of keywords."""
@@ -1571,20 +1607,11 @@ class CombatEngine:
                 case "spaces_moved":
                     variable = unit_state.spaces_moved
                 case "sum_visible_buffs":
-                    vb = (
-                        unit_state.unit.visible_buffs + unit_state.granted_visible_buffs
-                    )
-                    variable = sum(
-                        max(0, getattr(vb, s)) for s in COMBAT_STATS
-                    )
+                    buffs = unit_state.visible_buffs_eff or unit_state.visible_buffs
+                    variable = sum(getattr(buffs, s) for s in COMBAT_STATS)
                 case "sum_foe_visible_debuffs":
-                    vd = (
-                        foe_state.unit.visible_debuffs
-                        + foe_state.granted_visible_debuffs
-                    )
-                    variable = sum(
-                        max(0, getattr(vd, s)) for s in COMBAT_STATS
-                    )
+                    debuffs = foe_state.visible_debuffs_eff or foe_state.visible_debuffs
+                    variable = sum(getattr(debuffs, s) for s in COMBAT_STATS)
                 case "unit_max_hp":
                     variable = unit_state.unit.max_hp
                 case "burn_taken":
@@ -1601,13 +1628,13 @@ class CombatEngine:
                 case "foe_penalty_count":
                     variable = foe_state.penalty_count
                 case "unit_cbt_atk":
-                    variable = cs.atk if cs else unit_state.visible_stat("atk")
+                    variable = cs.atk if cs else unit_state.visible_stats.atk
                 case "unit_cbt_spd":
-                    variable = cs.spd if cs else unit_state.visible_stat("spd")
+                    variable = cs.spd if cs else unit_state.visible_stats.spd
                 case "unit_cbt_def":
-                    variable = cs.defense if cs else unit_state.visible_stat("defense")
+                    variable = cs.defense if cs else unit_state.visible_stats.defense
                 case "unit_cbt_res":
-                    variable = cs.res if cs else unit_state.visible_stat("res")
+                    variable = cs.res if cs else unit_state.visible_stats.res
                 case "max_cooldown":
                     variable = unit_state.unit.max_cooldown
                 case "num_bonus_and_penalties_on_unit":
