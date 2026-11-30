@@ -21,7 +21,7 @@ foe; the 25 Atk foe counters the 20 Def attacker for 5.
 import pytest
 
 from backend.build import Unit, Skill, StatBlock, Status
-from backend.constants import MovementType, WeaponType, Color
+from backend.constants import COMBAT_STATS, MovementType, WeaponType, Color
 from backend.combatcalculator import CombatEngine
 from backend.effects import build_effect
 
@@ -54,13 +54,15 @@ def grant(effect, stats, cap=None):
 
 def lull():
     return Status(name="Lull", type="bonus", effects=[{
-        "effect": "BONUS_NEUT", "target": "self", "params": {}, "conditions": [],
+        "effect": "BONUS_NEUT", "target": "self", "params": {"stats": list(COMBAT_STATS)},
+        "conditions": [],
     }])
 
 
 def neutralize_penalties():
     return Status(name="Neut Pen", type="bonus", effects=[{
-        "effect": "PENALTY_NEUT", "target": "self", "params": {}, "conditions": [],
+        "effect": "PENALTY_NEUT", "target": "self", "params": {"stats": list(COMBAT_STATS)},
+        "conditions": [],
     }])
 
 

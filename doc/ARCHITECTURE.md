@@ -66,7 +66,7 @@ In the skill and status JSON files, each effect is encoded as a dictionary that 
 
 - `"effect"` to describe the effect type
 - `"target"` : `"self"` or `"foe"`. Used **only during construction** of `Effect` objects at simulation startup: it indicates which unit's `CombatantState` should receive the effect. Once distributed, `"target"` is no longer retained — it is not a field of the `Effect` class. (For example, if conditions are met, both the "Foe cannot make a follow-up attack" effect and the "Lancebreaker 3" skill distribute the `EffectType.FU_DENY` effect into the foe's `CombatantState`, while "Windsweep 3" distributes it into the unit's own `CombatantState`.)
-- `"params"` are parameters specific to the effect type. For example, an `EffectType.PENALTY_NEUT` effect has no parameters so `params = {}` — the simulator will compute the stat penalties to neutralize on its own. An effect like `EffectType.PERC_DR_STRIKE`, however, must specify the reduction percentage and which strikes it applies to. If the effect comes from "Remote Sparrow" then `params = { "formula": "", "multiplier": 0, "flat": 30, "min": 30, "max": 30, "strike": "every_strike", "piercable": True }`, but if it comes from "Guard Echo" then `params = { "formula": "", "multiplier": 0, "flat": 20, "min": 20, "max": 20, "strike": "every_strike", "piercable": True }`
+- `"params"` are parameters specific to the effect type. For example, an `EffectType.PENALTY_NEUT` effect only lists the stats it neutralizes, `params = { "stats": ["atk", "defense"] }`. An effect like `EffectType.PERC_DR_STRIKE`, however, must specify the reduction percentage and which strikes it applies to. If the effect comes from "Remote Sparrow" then `params = { "formula": "", "multiplier": 0, "flat": 30, "min": 30, "max": 30, "strike": "every_strike", "piercable": True }`, but if it comes from "Guard Echo" then `params = { "formula": "", "multiplier": 0, "flat": 20, "min": 20, "max": 20, "strike": "every_strike", "piercable": True }`
 - `"conditions"` describes the activation conditions for the effect (see the [Condition System](#condition-system) section)
 
 At simulation start, the `effects` lists of the equipped `Skill` and `Status` objects are iterated and each dictionary is transformed into an `Effect` instance:
@@ -430,6 +430,10 @@ class CombatantState:
     is_initiator:            bool = False              # whether this unit initiated combat
     triggers_brave:          bool = False              # set during strike-sequence determination; read by triggers_brave condition
     spaces_moved:            int = 0                   # spaces moved before combat (clash conditions)
+    visible_buffs:           StatBlock                 # the Unit's visible buffs merged with start-of-turn grants, highest per stat
+    visible_debuffs:         StatBlock                 # same for debuffs
+    visible_buffs_eff:       StatBlock | None = None   # visible_buffs minus the stats a foe's BONUS_NEUT neutralizes; set in _combat_stat_calculations
+    visible_debuffs_eff:     StatBlock | None = None   # visible_debuffs minus the stats the unit's PENALTY_NEUT neutralizes
     effects_start_of_turn:   list[Effect] = field(default_factory=list)
     effects_AoE:             list[Effect] = field(default_factory=list)
     effects_combat_stats:    list[Effect] = field(default_factory=list)
@@ -742,7 +746,7 @@ step that consumes it reads it.
 
 8. Call `_evaluate_conditions("post_aoe")`: HP percentages, now that AoE damage has landed.
 
-9. Call `_combat_stat_calculations`: processes `effects_combat_stats` and computes the in-combat stats for both units.
+9. Call `_combat_stat_calculations`: fills `visible_buffs_eff` / `visible_debuffs_eff` (the visible buffs and debuffs left after `BONUS_NEUT` / `PENALTY_NEUT`), then processes `effects_combat_stats` and computes the in-combat stats for both units. Everything after this step reads the `_eff` fields; earlier steps (start of turn, AoE) read `visible_buffs` / `visible_debuffs`.
 
 10. Call `_evaluate_conditions("post_combat_stats")`: in-combat stat comparisons.
 
@@ -763,7 +767,7 @@ step that consumes it reads it.
 ---
 #### `effects_start_of_turn`
 
-Processed by `_initialize` before combat begins. These grant visible stats and statuses to a unit (or foe) at the start of the turn. Grants are written per-combat onto the `CombatantState` (`granted_visible_buffs` / `granted_visible_debuffs` / `granted_great_talent` / `granted_statuses`), never mutating the `Unit`, so repeated simulations stay isolated.
+Processed by `_initialize` before combat begins. These grant visible stats and statuses to a unit (or foe) at the start of the turn. Grants are written per-combat onto the `CombatantState` (`visible_buffs` / `visible_debuffs` / `granted_great_talent` / `granted_statuses`), never mutating the `Unit`, so repeated simulations stay isolated.
 
 | Effect | FEH accurate Description | Details | `params`|
 |---|---|---|---|
@@ -789,12 +793,12 @@ Processed by `_initialize` before combat begins. These grant visible stats and s
 |---|---|---|---|
 | `STAT_BOOST` | Grants +X to specific stats to unit | **Granted to unit** during combat, on top of its visible stats. | `{ stats: list[str] } + { formula: str, multiplier: float, flat: int, min: int, max: int }` |
 | `STAT_DAUNT` | Inflicts -X to specific stats to unit | **Inflicted to unit**. The resolved magnitude is negated, so a positive `flat` still lowers the stat. | `{ stats: list[str] } + { formula: str, multiplier: float, flat: int, min: int, max: int }` |
-| `BONUS_NEUT` | Neutralizes foe's bonuses to specific stats | **Applied to foe** and read from the opposite state: it drops the foe's visible buffs. | `{}` |
-| `PENALTY_NEUT` | Neutralizes penalties to specific stats on unit | **Applied to unit** and read from its own state: it drops that unit's own visible penalties. | `{}` |
-| `BONUS_DOUBLER` | Grants bonus to Atk/Spd/Def/Res during combat = current bonus on each of unit's stats. Calculates each stat bonus independently. | **Applied to unit**. Reads the raw visible buff per stat (highest of own and granted), including any part the 99 cap wasted, and adds it to the uncapped combat stats. Inert while the foe's `BONUS_NEUT` neutralizes the unit's bonuses. Every source stacks. The [Bonus Doubler] status and the Bonus Doubler 3 skill are both this effect. | `{ stats: list[str] }` (optional, default all four) |
-| `FRINGE_BONUS` | Grants bonus to Atk/Spd/Def/Res+X to unit during combat (X = highest bonus on each stat between unit and allies within 2 spaces of unit; calculates each stat bonus independently). | **Applied to unit**. Per stat, the higher of the unit's raw visible buff and `Unit.ally_bonuses_within_2_spaces`, a per-stat block the user enters; it is only read while `allies_within_2_spaces > 0`. Stacks like `BONUS_DOUBLER`, but the foe's Lull only zeroes the unit's own half: as long as an ally within 2 spaces supplies a bonus, Fringe keeps granting it. The [Fringe Bonus] status and the Bonus Doubler 4 skill are both this effect. | `{ stats: list[str] }` (optional, default all four) |
-| `PENALTY_DOUBLER` | Inflicts penalty on unit's Atk/Spd/Def/Res during combat = any current penalty on each of those stats. Calculates each stat penalty independently. | **Applied to unit**: the [Foe Penalty Doubler] status is this effect with `target: "self"` on the afflicted unit; a skill inflicting it on the foe uses `target: "foe"`. Reads the raw visible debuff per stat and subtracts it from combat stats. Inert if the unit has `PENALTY_NEUT`. Every source stacks. | `{ stats: list[str] }` (optional, default all four) |
-| `SABOTAGE` | Inflicts penalty on unit's Atk/Spd/Def/Res during combat = any current penalty on each of those stats between unit and allies within 2 spaces of unit. Calculates each stat penalty independently. | **Applied to unit** (the [Sabotage] status, `target: "self"`). Per stat, the higher of the unit's raw visible debuff and `Unit.ally_penalties_within_2_spaces`, user-entered and only read while `allies_within_2_spaces > 0`. Stacks like `PENALTY_DOUBLER`, but `PENALTY_NEUT` only zeroes the unit's own half: an ally's penalty within 2 spaces still lands. | `{ stats: list[str] }` (optional, default all four) |
+| `BONUS_NEUT` | Neutralizes foe's bonuses to specific stats | **Applied to foe** and read from the opposite state: zeroes the listed stats in the foe's `visible_buffs_eff`. | `{ stats: list[str] }` |
+| `PENALTY_NEUT` | Neutralizes penalties to specific stats on unit | **Applied to unit** and read from its own state: zeroes the listed stats in the unit's `visible_debuffs_eff`. | `{ stats: list[str] }` |
+| `BONUS_DOUBLER` | Grants bonus to Atk/Spd/Def/Res during combat = current bonus on each of unit's stats. Calculates each stat bonus independently. | **Applied to unit**. Reads `visible_buffs_eff` per stat, including any part the 99 cap wasted, and adds it to the uncapped combat stats. Inert on the stats the foe's `BONUS_NEUT` neutralizes. Every source stacks. The [Bonus Doubler] status and the Bonus Doubler 3 skill are both this effect. | `{ stats: list[str] }` (optional, default all four) |
+| `FRINGE_BONUS` | Grants bonus to Atk/Spd/Def/Res+X to unit during combat (X = highest bonus on each stat between unit and allies within 2 spaces of unit; calculates each stat bonus independently). | **Applied to unit**. Per stat, the higher of `visible_buffs_eff` and `Unit.ally_bonuses_within_2_spaces`, a per-stat block the user enters; it is only read while `allies_within_2_spaces > 0`. Stacks like `BONUS_DOUBLER`, but the foe's Lull only zeroes the unit's own half: as long as an ally within 2 spaces supplies a bonus, Fringe keeps granting it. The [Fringe Bonus] status and the Bonus Doubler 4 skill are both this effect. | `{ stats: list[str] }` (optional, default all four) |
+| `PENALTY_DOUBLER` | Inflicts penalty on unit's Atk/Spd/Def/Res during combat = any current penalty on each of those stats. Calculates each stat penalty independently. | **Applied to unit**: the [Foe Penalty Doubler] status is this effect with `target: "self"` on the afflicted unit; a skill inflicting it on the foe uses `target: "foe"`. Reads `visible_debuffs_eff` per stat and subtracts it from combat stats. Inert on the stats the unit's `PENALTY_NEUT` neutralizes. Every source stacks. | `{ stats: list[str] }` (optional, default all four) |
+| `SABOTAGE` | Inflicts penalty on unit's Atk/Spd/Def/Res during combat = any current penalty on each of those stats between unit and allies within 2 spaces of unit. Calculates each stat penalty independently. | **Applied to unit** (the [Sabotage] status, `target: "self"`). Per stat, the higher of `visible_debuffs_eff` and `Unit.ally_penalties_within_2_spaces`, user-entered and only read while `allies_within_2_spaces > 0`. Stacks like `PENALTY_DOUBLER`, but `PENALTY_NEUT` only zeroes the unit's own half: an ally's penalty within 2 spaces still lands. | `{ stats: list[str] }` (optional, default all four) |
 | `PHANTOM_STAT` | If a skill compare unit's stat to a foe's or ally's, treats unit's stat as if granted +X | **Applied to unit**, after `STAT_BOOST` / `STAT_DAUNT`. Accumulates into `phantom_bonus` instead of `combat_stats`, so it is only visible through `CombatantState.cbt_stat_with_phantom()` By calling the right key in the formula used, Dodge-style Spd-difference DR sees it while follow-up eligibility and Potent checks do not. | `{ stats: list[str] } + { formula: str, multiplier: float, flat: int, min: int, max: int }` |
 | `RANGE_EXTENSION` | Unit can attack foes within specific range | **Applied to unit**. Only the initiator's is read, since the initiator's engagement range sets the distance for the whole combat. `min == max` forces the value, otherwise `Unit.chosen_range` (the user's pick) is used. | `{ min: int, max: int }` |
 
@@ -912,8 +916,8 @@ Formula names resolve to raw game quantities; skill-specific offsets and caps li
 | `bonus_count` | Number of bonus statuses on the unit | — |
 | `all_bonus_penalty_both` | Sum of bonus + penalty counts on **both** unit and foe (Empathy) | — |
 | `spaces_moved` | Spaces the unit moved before combat (Incited / Truly Incited) | — |
-| `sum_visible_buffs` | Sum of unit's raw visible bonuses per stat (highest of own and granted, including any part the 99 cap wasted); 0 while the foe's `BONUS_NEUT` neutralizes the unit's bonuses (Treachery) | — |
-| `sum_foe_visible_debuffs` | Sum of foe's raw visible penalties per stat, cap-independent; 0 if the foe's own `PENALTY_NEUT` neutralizes them (Dominance) | — |
+| `sum_visible_buffs` | Sum of the unit's `visible_buffs_eff`, including any part the 99 cap wasted (Treachery). Before combat stats are computed, `visible_buffs` | — |
+| `sum_foe_visible_debuffs` | Sum of the foe's `visible_debuffs_eff`, cap-independent (Dominance). Before combat stats are computed, `visible_debuffs` | — |
 | `unit_max_hp` | Unit's max HP (percent heals: pair with `multiplier`) | — |
 | `burn_taken` | HP that `BURN_DAMAGE` actually took from the unit this combat, after the 1-HP floor; never AoE damage. Only known once burn has landed, so only `BURN_HEAL` may read it (checked at load) | — |
 | `phantom_spd_diff` | `unit_spd - foe_spd`, in-combat, **including Phantom Spd**, floored at 0 (Dodge: pair with `multiplier`/`max` for the cap). Distinct from the plain `spd_diff` locals used by the follow-up check and `potent_spd_check`, which deliberately exclude Phantom. | — |

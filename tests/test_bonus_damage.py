@@ -12,7 +12,7 @@ formula's true damage.
 """
 
 from backend.build import Unit, StatBlock, Status
-from backend.constants import MovementType, WeaponType, Color
+from backend.constants import COMBAT_STATS, MovementType, WeaponType, Color
 from backend.combatcalculator import CombatEngine
 from backend.jsonbootupstuff import BONUS_DATABASE
 
@@ -33,7 +33,8 @@ def make_unit(name, hp=50, atk=40, spd=10, defense=20, res=20):
 
 def flag(effect):
     return Status(name=effect, type="bonus", effects=[{
-        "effect": effect, "target": "self", "params": {}, "conditions": [],
+        "effect": effect, "target": "self", "params": {"stats": list(COMBAT_STATS)},
+        "conditions": [],
     }])
 
 

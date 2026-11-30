@@ -107,6 +107,8 @@ REQUIRED_PARAMS: dict[EffectType, frozenset[str]] = {
     EffectType.STAT_BOOST: frozenset({"stats"}),
     EffectType.STAT_DAUNT: frozenset({"stats"}),
     EffectType.PHANTOM_STAT: frozenset({"stats"}),
+    EffectType.BONUS_NEUT: frozenset({"stats"}),
+    EffectType.PENALTY_NEUT: frozenset({"stats"}),
     EffectType.GRANT_VISIBLE_BUFF: frozenset({"stats"}),
     EffectType.INFLICT_VISIBLE_DEBUFF: frozenset({"stats"}),
     EffectType.GRANT_STATUS: frozenset({"status"}),
