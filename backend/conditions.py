@@ -117,17 +117,18 @@ def _evaluate_visible_stat_check(params: dict) -> Callable:
 
     Used by start-of-turn grants, which are evaluated eagerly outside the
     timing system (see CombatEngine._start_of_turn_conditions_pass, which
-    calls cond.func directly). Reads through CombatantState.visible_stat, so a
-    check made during combat sees the start-of-turn grants. A start-of-turn
-    check runs before any grant lands, so it sees none of them.
+    calls cond.func directly). Reads CombatantState.visible_stats, which
+    _initialize fills before any start-of-turn grant lands and again after,
+    so a start-of-turn check sees none of them and a check during combat sees
+    them all.
     """
     stat = params.get("stat", "res")
     margin = params.get("margin", 0)
     comparison = params.get("comparison", "greater_or_equal")
 
     def evaluate(unit: "CombatantState", foe: "CombatantState") -> bool:
-        unit_stat = unit.visible_stat(stat)
-        foe_stat = foe.visible_stat(stat)
+        unit_stat = getattr(unit.visible_stats, stat)
+        foe_stat = getattr(foe.visible_stats, stat)
         threshold = foe_stat + margin
         if comparison == "lesser_than":
             return unit_stat < threshold
