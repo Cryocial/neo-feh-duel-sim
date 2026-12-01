@@ -70,17 +70,17 @@ def heal(amount, strike):
     }
 
 
-def denial_status(types):
+def denial_status(params, effect="SPECIAL_TRIGGER_NEUT"):
     """Granted by the opposing unit: target "foe" lands the effect in the
-    denied unit's own list, which is where _apply_special_denial reads it."""
+    denied unit's own list, which is where the engine reads it."""
     return Status(
         name="Test Denial",
         type="bonus",
         effects=[
             {
-                "effect": "SPECIAL_TRIGGER_NEUT",
+                "effect": effect,
                 "target": "foe",
-                "params": types,
+                "params": params,
                 "conditions": [],
             }
         ],
@@ -622,12 +622,12 @@ def test_denied_miracle_special_does_not_trigger():
 
 
 def test_denied_aoe_special_does_not_fire_before_combat():
-    """AoE denial resolves before _resolve_aoe, so no AoE damage lands."""
+    """TRIGGER_AOE_NEUT is checked before the AoE fires, so no AoE damage lands."""
     attacker = make_unit("A", atk=30, spd=30, defense=20)
     give_special(attacker, SpecialType.AOE, [trigger_aoe(0.5)])
     attacker.pre_charge = 1
     defender = make_unit("D", atk=25, spd=10, defense=20)
-    defender.active_statuses.append(denial_status({"aoe": True}))
+    defender.active_statuses.append(denial_status({}, effect="TRIGGER_AOE_NEUT"))
 
     engine = CombatEngine(attacker, defender)
     result = engine.simulate()
@@ -709,7 +709,7 @@ def test_aoe_denial_leaves_an_offensive_special_alone():
     attacker = make_unit("A", atk=30, spd=30, defense=20)
     give_special(attacker, SpecialType.OFF, [flat_damage(10, "unit_special_triggers")])
     defender = make_unit("D", atk=25, spd=10, defense=20)
-    defender.active_statuses.append(denial_status({"aoe": True}))
+    defender.active_statuses.append(denial_status({}, effect="TRIGGER_AOE_NEUT"))
 
     engine = CombatEngine(attacker, defender)
     result = engine.simulate()

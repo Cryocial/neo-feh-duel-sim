@@ -488,8 +488,6 @@ class CombatEngine:
 
     def _resolve_aoe(self):
         """Processes effects_AoE. Only the initiator can trigger an AoE special."""
-        self._apply_special_denial()
-
         state = self.combatant_states["attacker"]
         foe_state = self.combatant_states["defender"]
 
@@ -503,13 +501,19 @@ class CombatEngine:
         trigger = next(
             (e for e in state.effects_AoE if e.type == EffectType.TRIGGER_AOE), None
         )
-        if trigger is None or state.current_cooldown > 0 or state.special_denied:
+        if trigger is None:
+            return
+
+        state.special_denied = state.special_type == SpecialType.AOE and any(
+            e.type == EffectType.TRIGGER_AOE_NEUT for e in state.effects_AoE
+        )
+        if state.special_denied or state.current_cooldown > 0:
             return
 
         has_hexblade_aoe = any(
             e.type == EffectType.HEXBLADE_AOE for e in state.effects_AoE
         ) and not any(
-            e.type == EffectType.NEUT_HEXBLADE for e in foe_state.effects_pre_combat
+            e.type == EffectType.HEXBLADE_AOE_NEUT for e in foe_state.effects_AoE
         )
         if has_hexblade_aoe:
             visible_def = min(
@@ -1019,10 +1023,7 @@ class CombatEngine:
     def _apply_special_denial(self):
         """Deny a unit's special when a SPECIAL_TRIGGER_NEUT effect in its own
         list covers that special's type. The JSON key is the type's own name in
-        lowercase ("aoe", "off", "def").
-
-        AoE denial resolves before _resolve_aoe, the in-combat types before the
-        strike loop, hence the flag.
+        lowercase ("off", "def").
         """
         for state in self.combatant_states.values():
             for effect in state.effects_pre_combat:
@@ -1030,8 +1031,6 @@ class CombatEngine:
                     continue
                 state.special_denied = (
                     state.special_denied
-                    or state.special_type == SpecialType.AOE
-                    and effect.params.get("aoe", False)
                     or state.special_type == SpecialType.OFF
                     and effect.params.get("off", False)
                     or state.special_type == SpecialType.DEF
@@ -1049,7 +1048,7 @@ class CombatEngine:
             e.type == EffectType.HEXBLADE_STRIKE
             for e in striker_state.effects_pre_combat
         ) and not any(
-            e.type == EffectType.NEUT_HEXBLADE
+            e.type == EffectType.NEUT_HEXBLADE_STRIKE
             for e in target_state.effects_pre_combat
         )
 
