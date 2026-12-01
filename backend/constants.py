@@ -53,10 +53,12 @@ class SpecialType(Enum):
 class EffectType(str, Enum):
     # ── AoE ───────────────────────────────────────────────────────────────────
     TRIGGER_AOE = "TRIGGER_AOE"
+    TRIGGER_AOE_NEUT = "TRIGGER_AOE_NEUT"
     FLAT_DAMAGE_AOE = "FLAT_DAMAGE_AOE"
     FLAT_DR_AOE = "FLAT_DR_AOE"
     PERC_DR_AOE = "PERC_DR_AOE"
     HEXBLADE_AOE = "HEXBLADE_AOE"
+    HEXBLADE_AOE_NEUT = "HEXBLADE_AOE_NEUT"
     PULSE_AOE = "PULSE_AOE"
 
     # ── Start-of-combat effects ───────────────────────────────────────────────
@@ -102,7 +104,7 @@ class EffectType(str, Enum):
     # ── On-strike ─────────────────────────────────────────────────────────────
     DR_PIERCE = "DR_PIERCE"
     HEXBLADE_STRIKE = "HEXBLADE_STRIKE"
-    NEUT_HEXBLADE = "NEUT_HEXBLADE"
+    NEUT_HEXBLADE_STRIKE = "NEUT_HEXBLADE_STRIKE"
     EFFECTIVE = "EFFECTIVE"
     NEUT_EFFECTIVE = "NEUT_EFFECTIVE"
     SPECIAL_TRIGGER_NEUT = "SPECIAL_TRIGGER_NEUT"
