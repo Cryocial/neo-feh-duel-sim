@@ -6,7 +6,9 @@ from typing import Callable, Literal, TYPE_CHECKING
 if TYPE_CHECKING:
     from .combatcalculator import CombatantState
 
-Timing = Literal["static", "post_aoe", "post_combat_stats", "post_strike_sequence"]
+Timing = Literal[
+    "static", "post_aoe", "post_combat_stats", "post_strike_sequence", "post_combat"
+]
 
 # ── evaluator functions ──────────────────────────────────────────────────────
 
@@ -236,6 +238,16 @@ def _evaluate_triggers_brave(params: dict) -> Callable:
     return evaluate
 
 
+def _evaluate_unit_attacked(params: dict) -> Callable:
+    """Checks if the unit struck at least once this combat ("if unit
+    attacked"). It doesn't need to initiate, deal damage or survive."""
+
+    def evaluate(unit: "CombatantState", foe: "CombatantState") -> bool:
+        return unit.strike_count > 0
+
+    return evaluate
+
+
 def _evaluate_potent_spd_check(params: dict) -> Callable:
     """Standard Potent trigger. A normal follow-up needs spd_diff >= 5; Potent
     lowers that requirement by `spd_lower`, so it triggers when
@@ -324,6 +336,7 @@ CONDITION_REGISTRY: dict[str, tuple[Timing, Callable[[dict], Callable]]] = {
     "cbt_stat_sum_check": ("post_combat_stats", _evaluate_cbt_stat_sum_check),
     "potent_spd_check": ("post_combat_stats", _evaluate_potent_spd_check),
     "triggers_brave": ("post_strike_sequence", _evaluate_triggers_brave),
+    "unit_attacked": ("post_combat", _evaluate_unit_attacked),
 }
 
 # ── classes ─────────────────────────────────────────────────────────────────

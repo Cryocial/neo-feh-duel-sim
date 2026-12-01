@@ -264,6 +264,8 @@ class CombatEngine:
 
         self._resolve_combat(strike_sequence)
 
+        self._evaluate_conditions("post_combat")
+
         self._resolve_after_combat()
 
         return {
@@ -1068,6 +1070,7 @@ class CombatEngine:
         """Fully data-driven strike processing via effects_on_strike."""
         striker_state = self.combatant_states[strike.striker]
         target_state = self.combatant_states[strike.target]
+        striker_state.strike_count += 1
 
         initial_use_count = target_state.special_use_count
 

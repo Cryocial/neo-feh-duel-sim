@@ -466,7 +466,7 @@ class CombatantState:
 A condition is a tree made up of two node types:
 
 ```python
-Timing = Literal["static", "post_aoe", "post_combat_stats", "post_strike_sequence"]
+Timing = Literal["static", "post_aoe", "post_combat_stats", "post_strike_sequence", "post_combat"]
 
 @dataclass
 class AtomicCondition:
@@ -488,7 +488,7 @@ Condition = AtomicCondition | AnyOf | AllOf
 
 A **timing** is not a moment of the combat: it is the point at which a set of
 data becomes final. Each one is named after the step whose completion makes it
-so, which is why three of the four carry a `post_` prefix.
+so, which is why four of the five carry a `post_` prefix.
 
 The rule that follows is the one thing to remember when adding a condition:
 
@@ -514,6 +514,12 @@ Covers comparisons of in-combat stats.
 **`post_strike_sequence`** : evaluated once `_determine_strike_sequence` is
 done. Covers conditions depending on the resolved sequence, for example whether
 the foe triggers the "attacks twice" effect.
+
+**`post_combat`** : evaluated once the strike loop in `_resolve_combat` is done,
+so only `effects_after_combat` can be gated on it. Covers what actually
+happened in combat, which the planned sequence can't tell: whether the unit
+attacked ("if unit attacked") reads `strike_count`, since a unit killed before
+its turn never strikes.
 
 For an `Effect` `example`, `example.conditions` is a `list[Condition]`. The list is an implicit **AND** at the root level.
 
@@ -676,7 +682,7 @@ At startup, three JSON files are parsed to build the in-memory databases.
 
 **Conditions**: conditions are not compiled when `Skill` and `Status` objects are loaded. They are compiled into `AtomicCondition` objects (with `timing` and `func`) when `Effect` instances are created at the start of each simulation. At that point, `CONDITION_REGISTRY` provides both the timing and the function to produce `func`.
 
-**Validation**: `build_effect` checks each raw effect dict as it is compiled. The `effect` name must be an `EffectType` with an `EFFECT_LIST_MAP` entry, `target` must be `"self"` or `"foe"`, the keys listed for that type in `REQUIRED_PARAMS` (`effects.py`) must be present, and any `strike` / `formula` value must appear in `STRIKE_VALUES` / `FORMULA_NAMES` (`constants.py`; `STRIKE_VALUES` is derived from the `StrikeMatch` enum that `_strike_matches` switches on). Conditions must also resolve in time: each list is consumed right after a particular pass (`effects_start_of_turn` and `effects_AoE` after `static`, `effects_combat_stats` after `post_aoe`, `effects_strike_sequence` after `post_combat_stats`, the rest after `post_strike_sequence`; `RANGE_EXTENSION` and `NEUT_HEXBLADE` are read after `static` regardless of their list), and an effect gated on a condition with a later timing would be applied with the condition still pending, so it is rejected at load (`LATEST_TIMING_BY_LIST` / `LATEST_TIMING_OVERRIDES` in `effects.py`). A malformed entry raises a `ValueError` naming the effect rather than silently doing nothing. `tests/test_data_integrity.py` runs the same checks over every entry of every JSON file, so a broken skill fails CI before it is ever equipped.
+**Validation**: `build_effect` checks each raw effect dict as it is compiled. The `effect` name must be an `EffectType` with an `EFFECT_LIST_MAP` entry, `target` must be `"self"` or `"foe"`, the keys listed for that type in `REQUIRED_PARAMS` (`effects.py`) must be present, and any `strike` / `formula` value must appear in `STRIKE_VALUES` / `FORMULA_NAMES` (`constants.py`; `STRIKE_VALUES` is derived from the `StrikeMatch` enum that `_strike_matches` switches on). Conditions must also resolve in time: each list is consumed right after a particular pass (`effects_start_of_turn` and `effects_AoE` after `static`, `effects_combat_stats` after `post_aoe`, `effects_strike_sequence` after `post_combat_stats`, `effects_pre_combat` and `effects_on_strike` after `post_strike_sequence`, `effects_after_combat` after `post_combat`; `RANGE_EXTENSION` and `NEUT_HEXBLADE` are read after `static` regardless of their list), and an effect gated on a condition with a later timing would be applied with the condition still pending, so it is rejected at load (`LATEST_TIMING_BY_LIST` / `LATEST_TIMING_OVERRIDES` in `effects.py`). A malformed entry raises a `ValueError` naming the effect rather than silently doing nothing. `tests/test_data_integrity.py` runs the same checks over every entry of every JSON file, so a broken skill fails CI before it is ever equipped.
 
 ---
 
@@ -758,9 +764,11 @@ step that consumes it reads it.
 
 12. Call `_evaluate_conditions("post_strike_sequence")`: conditions reading the resolved sequence, e.g. whether the foe triggers the "attacks twice" effect.
 
-13. Call `_resolve_combat`: snapshots `cd_start_of_cbt`, runs `_resolve_pre_combat` (`effects_pre_combat`: Flared Sparrow, BoL, etc.), applies twin, special denial and the defensive stat, then loops over the strike sequence consulting `effects_on_strike`.
+13. Call `_resolve_combat`: snapshots `cd_start_of_cbt`, runs `_resolve_pre_combat` (`effects_pre_combat`: Flared Sparrow, BoL, etc.), applies twin, special denial and the defensive stat, then loops over the strike sequence consulting `effects_on_strike`. Each strike adds 1 to the striker's `strike_count`.
 
-14. Call `_resolve_after_combat`: processes `effects_after_combat`. The strike loop has already stopped at the first unit to reach 0 HP. That unit's HP is left as is, so overkill stays negative; it gets no after-combat effect, and the effects its side put on the survivor (`applied_by` `"foe"` / `"enemy"`) don't fire unless their params set `even_if_user_defeated: true`. The survivor's own still do.
+14. Call `_evaluate_conditions("post_combat")`: conditions reading what happened in combat, e.g. whether the unit attacked.
+
+15. Call `_resolve_after_combat`: processes `effects_after_combat`. The strike loop has already stopped at the first unit to reach 0 HP. That unit's HP is left as is, so overkill stays negative; it gets no after-combat effect, and the effects its side put on the survivor (`applied_by` `"foe"` / `"enemy"`) don't fire unless their params set `even_if_user_defeated: true`. The survivor's own still do.
 
 ---
 
@@ -871,7 +879,7 @@ Processed by `_initialize` before combat begins. These grant visible stats and s
 
 #### `effects_after_combat`
 
-Read by `_resolve_after_combat` once the strike loop is over (step 14). A unit at 0 HP or below gets none of them. The heal, damage and Great Talent effects a dead unit's side put on the survivor only fire when their params set `even_if_user_defeated: true` (optional, default false). That flag is the wiki's "if unit attacked" rule, where the user doesn't need to survive (Pain, Essence Drain); plain after-combat and "if unit initiates" effects need the user alive (Fury, Poison Strike). The Deep Wounds rows are checked by `_apply_healing` rather than fired, and the rule doesn't apply to them.
+Read by `_resolve_after_combat` once the strike loop is over (step 15). A unit at 0 HP or below gets none of them. The heal, damage and Great Talent effects a dead unit's side put on the survivor only fire when their params set `even_if_user_defeated: true` (optional, default false). That flag is the wiki's "if unit attacked" rule, where the user doesn't need to survive (Pain, Essence Drain), and such effects pair it with the `unit_attacked` condition; plain after-combat and "if unit initiates" effects need the user alive (Fury, Poison Strike). The Deep Wounds rows are checked by `_apply_healing` rather than fired, and the rule doesn't apply to them.
 
 | Effect | FEH accurate Description | Details | `params`|
 |---|---|---|---|
@@ -963,6 +971,7 @@ Formula names resolve to raw game quantities; skill-specific offsets and caps li
 | `cbt_stat_sum_check` | `post_combat_stats` | `{ "stats": list[str], "margin": int, "comparison": "greater_or_equal"\|"lesser_than" }` |
 | `potent_spd_check` | `post_combat_stats` | `{ "spd_lower": int }` |
 | `triggers_brave` | `post_strike_sequence` | `{ "target": "self"\|"foe" }` |
+| `unit_attacked` | `post_combat` | `{}` |
 
 
 
