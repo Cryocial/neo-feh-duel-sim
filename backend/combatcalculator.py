@@ -542,10 +542,10 @@ class CombatEngine:
         atk_state = self.combatant_states["attacker"]
         def_state = self.combatant_states["defender"]
 
-        for state, foe in ((atk_state, def_state), (def_state, atk_state)):
+        for state in (atk_state, def_state):
             bonuses_neutralized = {
                 stat
-                for e in foe.effects_combat_stats
+                for e in state.effects_combat_stats
                 if e.type is EffectType.BONUS_NEUT
                 for stat in e.params["stats"]
             }
