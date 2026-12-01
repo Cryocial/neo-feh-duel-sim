@@ -1553,29 +1553,55 @@ class CombatEngine:
     # ── After combat ─────────────────────────────────────────────────────────────
 
     def _resolve_after_combat(self):
-        """Processes effects_after_combat: post-combat healing/damage."""
+        """Processes effects_after_combat: post-combat healing, damage and
+        Great Talent.
+
+        A unit at 0 HP or below is dead and gets nothing after combat; its HP is
+        left as is, so overkill stays negative. The effects its side put on the
+        survivor (applied_by "foe" / "enemy") don't fire either, whatever their
+        type, unless flagged even_if_user_defeated ("if unit attacked" effects
+        such as Pain or Essence Drain), while the survivor's own still do.
+        DAMAGE_POST_CBT hits the unit holding it and floors at 1 HP.
+        """
         for role, foe_role in (("attacker", "defender"), ("defender", "attacker")):
             state = self.combatant_states[role]
             foe_state = self.combatant_states[foe_role]
+            if state.current_hp <= 0:
+                continue
+            effects = self._live_after_combat_effects(state, foe_state)
 
             heal = sum(
                 self._resolve_formula(e.params, state, foe_state)
-                for e in state.effects_after_combat
+                for e in effects
                 if e.type == EffectType.HEAL_POST_CBT
             )
             self._apply_healing(role, heal, phase="post_combat")
 
             dmg = sum(
                 self._resolve_formula(e.params, state, foe_state)
-                for e in state.effects_after_combat
+                for e in effects
                 if e.type == EffectType.DAMAGE_POST_CBT
             )
             if dmg > 0:
-                foe_state.current_hp = max(1, foe_state.current_hp - dmg)
+                state.current_hp = max(1, state.current_hp - dmg)
 
-            for e in state.effects_after_combat:
+            for e in effects:
                 if e.type == EffectType.GRANT_GREAT_TALENT_POST_CBT:
                     self._grant_great_talent(state, e.params)
+
+    def _live_after_combat_effects(
+        self, state: CombatantState, foe_state: CombatantState
+    ) -> list[Effect]:
+        """The unit's effects_after_combat, minus those a dead foe's side put on
+        it that aren't flagged even_if_user_defeated."""
+        if foe_state.current_hp > 0:
+            return state.effects_after_combat
+        return [
+            e
+            for e in state.effects_after_combat
+            if e.applied_by not in ("foe", "enemy")
+            or e.params.get("even_if_user_defeated", False)
+        ]
 
     # ── Utils ──────────────────────────────────────────────────────────────────
 
