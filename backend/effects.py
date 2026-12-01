@@ -118,7 +118,13 @@ REQUIRED_PARAMS: dict[EffectType, frozenset[str]] = {
     EffectType.GRANT_GREAT_TALENT_POST_CBT: frozenset({"stats"}),
 }
 
-TIMING_ORDER = ("static", "post_aoe", "post_combat_stats", "post_strike_sequence")
+TIMING_ORDER = (
+    "static",
+    "post_aoe",
+    "post_combat_stats",
+    "post_strike_sequence",
+    "post_combat",
+)
 
 # The last condition pass that runs before each list is consumed. A condition
 # with a later timing would still be pending when the effect is applied, and
@@ -130,7 +136,7 @@ LATEST_TIMING_BY_LIST: dict[str, str] = {
     "effects_strike_sequence": "post_combat_stats",
     "effects_pre_combat": "post_strike_sequence",
     "effects_on_strike": "post_strike_sequence",
-    "effects_after_combat": "post_strike_sequence",
+    "effects_after_combat": "post_combat",
 }
 
 # Effects read earlier than the rest of their list.
