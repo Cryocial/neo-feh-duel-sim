@@ -1,7 +1,7 @@
 """
 HEXBLADE_STRIKE / HEXBLADE_AOE make the striker target the lower of the foe's
-Def and Res. NEUT_HEXBLADE on the foe cancels both, restoring the stat the
-striker's weapon would normally hit.
+Def and Res. NEUT_HEXBLADE_STRIKE / HEXBLADE_AOE_NEUT on the foe cancel them
+respectively, restoring the stat the striker's weapon would normally hit.
 
 Setup: sword attacker (physical, so Def) at 40 Atk, Spd 30 so it strikes
 twice; defender at 30 Def / 10 Res, 100 HP, Spd 10. Per hit: 10 against Def,
@@ -69,11 +69,11 @@ def test_hexblade_strike_targets_the_lower_stat():
     assert damage_dealt(result) == 60            # 2 x (40 - 10)
 
 
-def test_neut_hexblade_restores_the_weapons_stat():
+def test_neut_hexblade_strike_restores_the_weapons_stat():
     attacker = make_unit("A", spd=30)
     attacker.active_statuses.append(flag("HEXBLADE_STRIKE"))
     defender = lopsided_defender()
-    defender.active_statuses.append(flag("NEUT_HEXBLADE"))
+    defender.active_statuses.append(flag("NEUT_HEXBLADE_STRIKE"))
 
     result = CombatEngine(attacker, defender).simulate()
 
@@ -91,13 +91,13 @@ def test_hexblade_aoe_targets_the_lower_stat():
     assert damage_dealt(result) == 30 + 20       # AoE 40 - 10, then 2 x (40 - 30)
 
 
-def test_neut_hexblade_also_covers_the_aoe():
+def test_hexblade_aoe_neut_restores_the_weapons_stat():
     attacker = make_unit("A", spd=30)
     attacker.special = aoe_special()
     attacker.pre_charge = 1
     attacker.active_statuses.append(flag("HEXBLADE_AOE"))
     defender = lopsided_defender()
-    defender.active_statuses.append(flag("NEUT_HEXBLADE"))
+    defender.active_statuses.append(flag("HEXBLADE_AOE_NEUT"))
 
     result = CombatEngine(attacker, defender).simulate()
 
