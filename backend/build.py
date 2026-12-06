@@ -1,6 +1,18 @@
 from dataclasses import dataclass, replace
 from typing import Literal
-from .constants import MovementType, WeaponType, Color, SpecialType
+from .constants import (
+    COMBAT_STATS,
+    VISIBLE_STAT_CAP,
+    Color,
+    MovementType,
+    SpecialType,
+    WeaponType,
+)
+
+
+def cap_visible_stat(name: str, value: int) -> int:
+    """Visible Atk/Spd/Def/Res never display above VISIBLE_STAT_CAP."""
+    return min(VISIBLE_STAT_CAP, value) if name in COMBAT_STATS else value
 
 
 @dataclass(frozen=True)
@@ -98,6 +110,7 @@ class Unit:
         res: int,
         dragonflower: int = 0,
         merges: int = 0,
+        great_talent: dict[str, int] | None = None,
         engage_ring_level: int = 0,
         superboon: list[str] | None = None,
         superbane: list[str] | None = None,
@@ -122,6 +135,10 @@ class Unit:
         )
         self.base_stats = StatBlock(hp, atk, spd, defense, res)
         self.dragonflower, self.merges = dragonflower, merges
+        # Accumulated over the game, entered per stat like dragonflowers. A
+        # permanent stat layer, not a bonus: nothing that neutralizes bonuses
+        # can see it.
+        self.great_talent = StatBlock.from_dict(great_talent or {})
         self.engage_ring_level = engage_ring_level
         self.is_engaged = is_engaged
         self.boon, self.bane, self.floret = boon, bane, floret
@@ -146,6 +163,8 @@ class Unit:
         self.allies_within_2_spaces = 0
         self.allies_within_3_spaces = 0
         self.allies_within_3_rows_cols = 0
+        self.ally_bonuses_within_2_spaces = StatBlock()
+        self.ally_penalties_within_2_spaces = StatBlock()
         # APPLY PROGRESSION STATS
 
         temp_max_flower_cap = 30
@@ -161,7 +180,7 @@ class Unit:
     @property
     def max_hp(self) -> int:
         """Full HP including visible +HP from equipped skills (HP+5 etc.)."""
-        return self.get_visible_stat("hp")
+        return self.stat_before_bonuses("hp")
 
     @property
     def current_hp(self) -> int:
@@ -277,19 +296,13 @@ class Unit:
             if s
         ]
 
-    def get_visible_stat(
-        self, name: str, ignore_buffs: bool = False, ignore_debuffs: bool = False
-    ) -> int:
-        """Calculates the 'stat-screen' value including buffs, debuffs, and visible skill stats."""
-        val = getattr(self.base_stats, name)
-        if not ignore_buffs:
-            val += getattr(self.visible_buffs, name)
-        if not ignore_debuffs:
-            val -= getattr(self.visible_debuffs, name)
-
-        for item in self.equipped_items:
-            val += getattr(item.visible_stats, name)
-        return val
+    def stat_before_bonuses(self, name: str) -> int:
+        """base + Great Talent + skill stats, without buffs or debuffs."""
+        return (
+            getattr(self.base_stats, name)
+            + getattr(self.great_talent, name)
+            + sum(getattr(item.visible_stats, name) for item in self.equipped_items)
+        )
 
     def is_physical(self) -> bool:
         """Returns True if the unit's weapon type is physical (not magic/staff/beast)."""

@@ -64,6 +64,10 @@ class EffectType(str, Enum):
     STAT_DAUNT = "STAT_DAUNT"
     BONUS_NEUT = "BONUS_NEUT"
     PENALTY_NEUT = "PENALTY_NEUT"
+    BONUS_DOUBLER = "BONUS_DOUBLER"
+    PENALTY_DOUBLER = "PENALTY_DOUBLER"
+    FRINGE_BONUS = "FRINGE_BONUS"
+    SABOTAGE = "SABOTAGE"
     PHANTOM_STAT = "PHANTOM_STAT"
     RANGE_EXTENSION = "RANGE_EXTENSION"
 
@@ -85,8 +89,10 @@ class EffectType(str, Enum):
     DEF_FROZEN = "DEF_FROZEN"
 
     # ── Start of turn ─────────────────────────────────────────────────────────
-    GRANT_VISIBLE_STAT = "GRANT_VISIBLE_STAT"
+    GRANT_VISIBLE_BUFF = "GRANT_VISIBLE_BUFF"
+    INFLICT_VISIBLE_DEBUFF = "INFLICT_VISIBLE_DEBUFF"
     GRANT_STATUS = "GRANT_STATUS"
+    GRANT_GREAT_TALENT = "GRANT_GREAT_TALENT"
 
     # ── Pre-combat ────────────────────────────────────────────────────────────
     BURN_DAMAGE = "BURN_DAMAGE"
@@ -95,6 +101,7 @@ class EffectType(str, Enum):
     # ── On-strike ─────────────────────────────────────────────────────────────
     DR_PIERCE = "DR_PIERCE"
     HEXBLADE_STRIKE = "HEXBLADE_STRIKE"
+    NEUT_HEXBLADE = "NEUT_HEXBLADE"
     EFFECTIVE = "EFFECTIVE"
     NEUT_EFFECTIVE = "NEUT_EFFECTIVE"
     SPECIAL_TRIGGER_NEUT = "SPECIAL_TRIGGER_NEUT"
@@ -102,6 +109,8 @@ class EffectType(str, Enum):
     PERC_DR_STRIKE = "PERC_DR_STRIKE"
     TWIN = "TWIN"
     FLAT_DAMAGE_STRIKE = "FLAT_DAMAGE_STRIKE"
+    REFLEX = "REFLEX"
+    BRIAR = "BRIAR"
     PULSE_STRIKE = "PULSE_STRIKE"
     SCOWL_STRIKE = "SCOWL_STRIKE"
     HEAL_STRIKE = "HEAL_STRIKE"
@@ -119,38 +128,41 @@ class EffectType(str, Enum):
     CANCEL_AFFINITY = "CANCEL_AFFINITY"
     STAFF_FULL_DAMAGE = "STAFF_FULL_DAMAGE"
     MIRACLE = "MIRACLE"
-    FATAL_SMOKE = "FATAL_SMOKE"
+    MIRACLE_NEUT = "MIRACLE_NEUT"
     # ── Post-combat ───────────────────────────────────────────────────────────
     HEAL_POST_CBT = "HEAL_POST_CBT"
+    GRANT_GREAT_TALENT_POST_CBT = "GRANT_GREAT_TALENT_POST_CBT"
     DAMAGE_POST_CBT = "DAMAGE_POST_CBT"
     DEEP_WOUNDS_POST_CBT = "DEEP_WOUNDS_POST_CBT"
     REDUCE_DEEP_WOUNDS_POST_CBT = "REDUCE_DEEP_WOUNDS_POST_CBT"
     NEUT_DEEP_WOUNDS_POST_CBT = "NEUT_DEEP_WOUNDS_POST_CBT"
 
 
-# Every value CombatEngine._strike_matches understands. build_effect validates a
-# params["strike"] against this at simulation start, so a typo fails loudly
-# instead of matching nothing. Keep in sync with Appendix B of ARCHITECTURE.md.
-STRIKE_VALUES: frozenset[str] = frozenset(
-    {
-        "every_strike",
-        "first_strike",
-        "first_attack",
-        "first_attack_brave",
-        "first_follow_up",
-        "follow_up",
-        "follow_up_brave",
-        "both_first_strikes",
-        "both_second_strikes",
-        "consecutive",
-        "unit_special_triggers",
-        "foe_special_triggers",
-        "unit_special_ready",
-        "foe_special_ready",
-        "any_special_ready",
-        "any_special_ready_or_triggered",
-    }
-)
+class StrikeMatch(str, Enum):
+    """Every params["strike"] value CombatEngine._strike_matches understands.
+    build_effect validates against STRIKE_VALUES at simulation start, so a typo
+    fails loudly instead of matching nothing. Keep in sync with Appendix B of
+    ARCHITECTURE.md."""
+
+    EVERY_STRIKE = "every_strike"
+    FIRST_STRIKE = "first_strike"
+    FIRST_ATTACK = "first_attack"
+    FIRST_ATTACK_BRAVE = "first_attack_brave"
+    FIRST_FOLLOW_UP = "first_follow_up"
+    FOLLOW_UP = "follow_up"
+    FOLLOW_UP_BRAVE = "follow_up_brave"
+    BOTH_FIRST_STRIKES = "both_first_strikes"
+    BOTH_SECOND_STRIKES = "both_second_strikes"
+    CONSECUTIVE = "consecutive"
+    UNIT_SPECIAL_TRIGGERS = "unit_special_triggers"
+    FOE_SPECIAL_TRIGGERS = "foe_special_triggers"
+    UNIT_SPECIAL_READY = "unit_special_ready"
+    FOE_SPECIAL_READY = "foe_special_ready"
+    ANY_SPECIAL_READY = "any_special_ready"
+    ANY_SPECIAL_READY_OR_TRIGGERED = "any_special_ready_or_triggered"
+
+
+STRIKE_VALUES: frozenset[str] = frozenset(m.value for m in StrikeMatch)
 
 # Every formula CombatEngine._resolve_formula understands ("" = flat only).
 # Keep in sync with Appendix C of ARCHITECTURE.md.
@@ -162,7 +174,6 @@ FORMULA_NAMES: frozenset[str] = frozenset(
         "spaces_moved",
         "sum_visible_buffs",
         "sum_foe_visible_debuffs",
-        "mitigated_bucket",
         "unit_max_hp",
         "burn_taken",
         "phantom_spd_diff",
@@ -175,3 +186,11 @@ FORMULA_NAMES: frozenset[str] = frozenset(
         "num_bonus_and_penalties_on_unit",
     }
 )
+
+# The four stats Great Talent can raise, and the only ones the visible cap
+# applies to (HP fixtures in the tests run past 99 on purpose).
+COMBAT_STATS = ("atk", "spd", "defense", "res")
+
+# A visible stat never displays above this, buffs included. Anything past it
+# is "useless" for the stat itself but still exists as a bonus value.
+VISIBLE_STAT_CAP = 99

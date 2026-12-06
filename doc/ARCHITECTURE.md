@@ -66,7 +66,7 @@ In the skill and status JSON files, each effect is encoded as a dictionary that 
 
 - `"effect"` to describe the effect type
 - `"target"` : `"self"` or `"foe"`. Used **only during construction** of `Effect` objects at simulation startup: it indicates which unit's `CombatantState` should receive the effect. Once distributed, `"target"` is no longer retained — it is not a field of the `Effect` class. (For example, if conditions are met, both the "Foe cannot make a follow-up attack" effect and the "Lancebreaker 3" skill distribute the `EffectType.FU_DENY` effect into the foe's `CombatantState`, while "Windsweep 3" distributes it into the unit's own `CombatantState`.)
-- `"params"` are parameters specific to the effect type. For example, an `EffectType.PENALTY_NEUT` effect has no parameters so `params = {}` — the simulator will compute the stat penalties to neutralize on its own. An effect like `EffectType.PERC_DR_STRIKE`, however, must specify the reduction percentage and which strikes it applies to. If the effect comes from "Remote Sparrow" then `params = { "formula": "", "multiplier": 0, "flat": 30, "min": 30, "max": 30, "strike": "every_strike", "piercable": True }`, but if it comes from "Guard Echo" then `params = { "formula": "", "multiplier": 0, "flat": 20, "min": 20, "max": 20, "strike": "every_strike", "piercable": True }`
+- `"params"` are parameters specific to the effect type. For example, an `EffectType.PENALTY_NEUT` effect only lists the stats it neutralizes, `params = { "stats": ["atk", "defense"] }`. An effect like `EffectType.PERC_DR_STRIKE`, however, must specify the reduction percentage and which strikes it applies to. If the effect comes from "Remote Sparrow" then `params = { "formula": "", "multiplier": 0, "flat": 30, "min": 30, "max": 30, "strike": "every_strike", "piercable": True }`, but if it comes from "Guard Echo" then `params = { "formula": "", "multiplier": 0, "flat": 20, "min": 20, "max": 20, "strike": "every_strike", "piercable": True }`
 - `"conditions"` describes the activation conditions for the effect (see the [Condition System](#condition-system) section)
 
 At simulation start, the `effects` lists of the equipped `Skill` and `Status` objects are iterated and each dictionary is transformed into an `Effect` instance:
@@ -383,6 +383,9 @@ class Unit:
     base_stats:       StatBlock
     dragonflower:     int
     merges:           int
+    great_talent:     StatBlock   # accumulated over the game, entered per stat like dragonflowers
+    ally_bonuses_within_2_spaces:   StatBlock   # highest bonus per stat among allies within 2 (Fringe Bonus)
+    ally_penalties_within_2_spaces: StatBlock   # highest penalty per stat among allies within 2 (Sabotage)
     boon:             str | None
     bane:             str | None
     floret:           str | None
@@ -417,16 +420,21 @@ class CombatantState:
     current_cooldown:        int                        # initialized to max_cooldown - pre_charge
     combat_stats:            StatBlock | None = None
     defensive_stat:          Literal["defense", "res"] | None = None
-    damage_mitigated_bucket: int = 0                   # cumulated mitigated damage (for reflex, etc.)
     burn_taken:              int = 0                   # HP that BURN_DAMAGE actually took this combat (burn_taken formula)
-    bonus_count:             int = 0                   # number of active bonuses
-    penalty_count:           int = 0                   # number of active penalties
+    reflect_bucket: int = 0                            # damage REFLEX / BRIAR add to the unit's next strike
+    bonus_count:             int = 0                   # number of bonus statuses (visible buffs don't count)
+    penalty_count:           int = 0                   # number of penalty statuses (visible debuffs don't count)
     special_use_count:       int = 0                   # times the Special was used this combat
     strike_count:            int = 0                   # times the unit has struck this combat
     has_entered_combat:      bool = False              # whether the unit already entered combat this turn
     is_initiator:            bool = False              # whether this unit initiated combat
     triggers_brave:          bool = False              # set during strike-sequence determination; read by triggers_brave condition
     spaces_moved:            int = 0                   # spaces moved before combat (clash conditions)
+    visible_buffs:           StatBlock                 # the Unit's visible buffs merged with start-of-turn grants, highest per stat
+    visible_debuffs:         StatBlock                 # same for debuffs
+    visible_stats:           StatBlock = field(default_factory=StatBlock)  # the stat screen (base + Great Talent + visible buffs - debuffs, capped at 99); filled by _initialize before and after the start-of-turn grants
+    visible_buffs_eff:       StatBlock | None = None   # visible_buffs minus the stats a BONUS_NEUT on the unit neutralizes; set in _combat_stat_calculations
+    visible_debuffs_eff:     StatBlock | None = None   # visible_debuffs minus the stats the unit's PENALTY_NEUT neutralizes
     effects_start_of_turn:   list[Effect] = field(default_factory=list)
     effects_AoE:             list[Effect] = field(default_factory=list)
     effects_combat_stats:    list[Effect] = field(default_factory=list)
@@ -435,7 +443,7 @@ class CombatantState:
     effects_on_strike:       list[Effect] = field(default_factory=list)
     effects_after_combat:    list[Effect] = field(default_factory=list)
 ```
-`effects_start_of_turn` : for effects that grant visible stats or statuses at the start of the turn, i.e. of type `EffectType.GRANT_VISIBLE_STAT` and `EffectType.GRANT_STATUS`.
+`effects_start_of_turn` : for effects that grant visible stats or statuses at the start of the turn, i.e. of type `EffectType.GRANT_VISIBLE_BUFF`, `EffectType.INFLICT_VISIBLE_DEBUFF` and `EffectType.GRANT_STATUS`.
 `effects_AoE` : for effects related to AoE, for example effects of type `EffectType.TRIGGER_AOE`, `EffectType.HEXBLADE_AOE`, `EffectType.PULSE_AOE`, `EffectType.FLAT_DR_AOE`, etc.
 
 `effects_combat_stats` : for effects that impact in-combat stats, i.e. of type `EffectType.STAT_BOOST` and `EffectType.STAT_DAUNT`.
@@ -665,7 +673,7 @@ At startup, three JSON files are parsed to build the in-memory databases.
 
 **Conditions**: conditions are not compiled when `Skill` and `Status` objects are loaded. They are compiled into `AtomicCondition` objects (with `timing` and `func`) when `Effect` instances are created at the start of each simulation. At that point, `CONDITION_REGISTRY` provides both the timing and the function to produce `func`.
 
-**Validation**: `build_effect` checks each raw effect dict as it is compiled. The `effect` name must be an `EffectType` with an `EFFECT_LIST_MAP` entry, `target` must be `"self"` or `"foe"`, the keys listed for that type in `REQUIRED_PARAMS` (`effects.py`) must be present, and any `strike` / `formula` value must appear in `STRIKE_VALUES` / `FORMULA_NAMES` (`constants.py`) — except where `EXTRA_STRIKE_VALUES` (`effects.py`) allows an effect to overload `strike` as a mode flag, currently only `MIRACLE`'s `on_unit_special`. A malformed entry raises a `ValueError` naming the effect rather than silently doing nothing. `tests/test_data_integrity.py` runs the same checks over every entry of every JSON file, so a broken skill fails CI before it is ever equipped.
+**Validation**: `build_effect` checks each raw effect dict as it is compiled. The `effect` name must be an `EffectType` with an `EFFECT_LIST_MAP` entry, `target` must be `"self"` or `"foe"`, the keys listed for that type in `REQUIRED_PARAMS` (`effects.py`) must be present, and any `strike` / `formula` value must appear in `STRIKE_VALUES` / `FORMULA_NAMES` (`constants.py`; `STRIKE_VALUES` is derived from the `StrikeMatch` enum that `_strike_matches` switches on). A malformed entry raises a `ValueError` naming the effect rather than silently doing nothing. `tests/test_data_integrity.py` runs the same checks over every entry of every JSON file, so a broken skill fails CI before it is ever equipped.
 
 ---
 
@@ -720,8 +728,10 @@ come after percent DR.
    Visible (stat-screen) values are used, since AoE resolves before in-combat
    stats exist.
 2. **Fixed damage** — `FLAT_DAMAGE_AOE` added on.
-3. **Flat damage reduction** — `FLAT_DR_AOE` subtracted, floored at 0.
-4. **Survival** — AoE damage cannot kill: the foe's HP floors at 1.
+3. **Percent damage reduction** — `PERC_DR_AOE` sources stack multiplicatively
+   and the surviving damage rounds UP. There is no AoE pierce.
+4. **Flat damage reduction** — `FLAT_DR_AOE` subtracted, floored at 0.
+5. **Survival** — AoE damage cannot kill: the foe's HP floors at 1.
 
 ## Simulation Timeline
 
@@ -730,9 +740,9 @@ step that consumes it reads it.
 
 1. Build `self.combatant_states` for both units.
 
-2. Call `_initialize`: processes `effects_start_of_turn`, granting visible stats and statuses (two passes: unconditional, then conditional). Its conditions are evaluated eagerly by `_start_of_turn_conditions_pass`, outside the timing system.
+2. Call `_initialize`: processes `effects_start_of_turn`, granting visible stats and statuses (every condition is checked before any grant is applied). It fills `visible_stats` before the checks, so they compare the stat screen without this turn's grants, and again once the grants have landed. Its conditions are evaluated eagerly by `_start_of_turn_conditions_pass`, outside the timing system.
 
-3. Call `_compute_counts`: tallies `bonus_count` / `penalty_count` from the resulting buffs, debuffs, and statuses.
+3. Call `_compute_counts`: tallies `bonus_count` / `penalty_count` from the bonus and penalty statuses. Visible buffs and debuffs don't count.
 
 4. Call `_distribute_effects`: parses both units' skills, statuses and Divine Veins to create `Effect` objects and distribute them into the 7 lists.
 
@@ -744,7 +754,7 @@ step that consumes it reads it.
 
 8. Call `_evaluate_conditions("post_aoe")`: HP percentages, now that AoE damage has landed.
 
-9. Call `_combat_stat_calculations`: processes `effects_combat_stats` and computes the in-combat stats for both units.
+9. Call `_combat_stat_calculations`: fills `visible_buffs_eff` / `visible_debuffs_eff` (the visible buffs and debuffs left after `BONUS_NEUT` / `PENALTY_NEUT`), starts the combat stats from `visible_stats` with the neutralized buffs taken off and the neutralized debuffs given back, then processes `effects_combat_stats` and computes the in-combat stats for both units. Everything after this step reads the `_eff` fields; earlier steps (start of turn, AoE) read `visible_buffs` / `visible_debuffs`.
 
 10. Call `_evaluate_conditions("post_combat_stats")`: in-combat stat comparisons.
 
@@ -765,12 +775,14 @@ step that consumes it reads it.
 ---
 #### `effects_start_of_turn`
 
-Processed by `_initialize` before combat begins. These grant visible stats and statuses to a unit (or foe) at the start of the turn. Grants are written per-combat onto the `CombatantState` (`granted_visible_buffs` / `granted_visible_debuffs` / `granted_statuses`), never mutating the `Unit`, so repeated simulations stay isolated. Evaluated in two passes: unconditional grants first, then conditional grants (e.g. Ploy) so their conditions see the results of the earlier grants.
+Processed by `_initialize` before combat begins. These grant visible stats and statuses to a unit (or foe) at the start of the turn. Grants are written per-combat onto the `CombatantState` (`visible_buffs` / `visible_debuffs` / `granted_great_talent` / `granted_statuses`), never mutating the `Unit`, so repeated simulations stay isolated.
 
 | Effect | FEH accurate Description | Details | `params`|
 |---|---|---|---|
-| `GRANT_VISIBLE_STAT` | Grants visible stats to unit at start of turn | **Granted/inflicted to unit**, even if it is a debuff. Positive values become visible buffs, negative values become visible debuffs. Feeds `CombatantState.visible_stat()` and the bonus/penalty counts. (only the stats being changed need be listed) | `{ stats: { atk: int, spd: int, defense: int, res: int } }` |
+| `GRANT_VISIBLE_BUFF` | Grants visible stat bonuses to unit at start of turn | **Granted to unit**. Magnitudes (must be ≥ 0; a negative value fails at load); per stat, the highest wins against other grants and against the unit's own visible buff — bonuses don't stack. Feeds `CombatantState.visible_stats`. Only the stats being changed need be listed. | `{ stats: { atk: int, spd: int, defense: int, res: int } }` |
+| `INFLICT_VISIBLE_DEBUFF` | Inflicts visible stat penalties on unit at start of turn | **Inflicted on unit**. Magnitudes (must be ≥ 0); per stat the highest wins, penalties don't stack either. Feeds `CombatantState.visible_stats`. A Ploy is `target: "foe"` with this effect. | `{ stats: { atk: int, spd: int, defense: int, res: int } }` |
 | `GRANT_STATUS` | Grants a named status to unit at start of turn | **Granted/inflicted to unit**, even if it is a penalty. Status looked up by name in `BONUS_DATABASE` / `PENALTY_DATABASE` and appended to `granted_statuses`. Skipped if the target already has a status of that name (in `active_statuses` or `granted_statuses`), so statuses aren't duplicated. Ignored if status name isn't found in the databases .| `{ status: str }` |
+| `GRANT_GREAT_TALENT` | Grants Great Talent+X to unit's stats at start of turn, up to a cap | **Granted to unit**, before this combat's stats are read. Each listed stat is raised separately toward `max`: never lowered, never pushed past `max` by this effect, so a unit already above it from a more generous source is left alone. No `max` = uncapped. Stats must be among Atk/Spd/Def/Res. Grants that happen outside combat (Instruct-style assists) are entered directly in `Unit.great_talent`. | `{ stats: { atk: int, spd: int, defense: int, res: int }, max: int }` |
 
 #### `effects_AoE`
 
@@ -778,8 +790,8 @@ Processed by `_initialize` before combat begins. These grant visible stats and s
 |---|---|---|---|
 | `TRIGGER_AOE` | Before combat foe takes damage | **When unit triggers an AoE special**, damage is inflicted to the foe and its base value is equal to the unit's attack minus foe's defensive's stat at that time of the combat multiplied by the coefficient. | `{ coefficient: float }` |
 | `FLAT_DAMAGE_AOE` | Unit deals +X damage when dealing damage with a Special triggered before combat | **When unit triggers an AoE special**, additional are damage added after base damage calculation. | `{ formula: str, multiplier: float, flat: int, min: int, max: int }` |
-| `FLAT_DR_AOE` | Reduce damage by X when foe deals damage with a Special triggered before combat | **When foe triggers an AoE special**, damage are reduced after all AoE damage calculation. | `{ formula: str, multiplier: float, flat: int, min: int, max: int }` |
-| `PERC_DR_AOE` | Reduce damage by X% when foe deals damage with a Special triggered before combat | **When foe triggers an AoE special**, then the pierced sources stack multiplicatively. Applied after `FLAT_DAMAGE_AOE` and before `FLAT_DR_AOE`; the surviving damage rounds UP. | `{ formula: str, multiplier: float, flat: int, min: int, max: int }` |
+| `FLAT_DR_AOE` | Reduce damage by X when foe deals damage with a Special triggered before combat | **When foe triggers an AoE special**, sources add up and are applied last, after `PERC_DR_AOE`: `damage = max(0, damage_after_PERC_DR_AOE − X)`. | `{ formula: str, multiplier: float, flat: int, min: int, max: int }` |
+| `PERC_DR_AOE` | Reduce damage by X% when foe deals damage with a Special triggered before combat | **When foe triggers an AoE special**, sources stack multiplicatively (two 40% sources give 64%, not 80%). Nothing pierces it: `DR_PIERCE` only weakens `PERC_DR_STRIKE`. Applied after `FLAT_DAMAGE_AOE` and before `FLAT_DR_AOE`; the surviving damage rounds UP. | `{ formula: str, multiplier: float, flat: int, min: int, max: int }` |
 | `HEXBLADE_AOE` | Calculates damage using the lower of foe's Def or Res when dealing damage with a Special triggered before combat | **When unit triggers an AoE special**, calculation uses the foe's lower defensive stat at that time of the combat | `{}` |
 | `PULSE_AOE` | Grants Special cooldown count -X to unit before Special triggers before combat | **Applies to unit**. Unit's special cooldown is reduced right before checking if the unit triggers an AoE special | `{ formula: str, multiplier: float, flat: int, min: int, max: int }` |
 
@@ -789,8 +801,12 @@ Processed by `_initialize` before combat begins. These grant visible stats and s
 |---|---|---|---|
 | `STAT_BOOST` | Grants +X to specific stats to unit | **Granted to unit** during combat, on top of its visible stats. | `{ stats: list[str] } + { formula: str, multiplier: float, flat: int, min: int, max: int }` |
 | `STAT_DAUNT` | Inflicts -X to specific stats to unit | **Inflicted to unit**. The resolved magnitude is negated, so a positive `flat` still lowers the stat. | `{ stats: list[str] } + { formula: str, multiplier: float, flat: int, min: int, max: int }` |
-| `BONUS_NEUT` | Neutralizes foe's bonuses to specific stats | **Applied to foe** and read from the opposite state: it drops the foe's visible buffs. | `{}` |
-| `PENALTY_NEUT` | Neutralizes penalties to specific stats on unit | **Applied to unit** and read from its own state: it drops that unit's own visible penalties. | `{}` |
+| `BONUS_NEUT` | Neutralizes bonuses to specific stats on unit | **Applied to unit** and read from its own state: zeroes the listed stats in the unit's `visible_buffs_eff`. A Lull-style skill uses `target: "foe"`. An in-combat swing: the unit's combat stat starts from its `visible_stats` minus the whole buff, including any part the 99 cap hid, so 99 Atk with a useless +6 fights at 93. | `{ stats: list[str] }` |
+| `PENALTY_NEUT` | Neutralizes penalties to specific stats on unit | **Applied to unit** and read from its own state: zeroes the listed stats in the unit's `visible_debuffs_eff`. An in-combat swing: the whole debuff is added back to `visible_stats`, even the part the 99 cap hid, so the combat stat can pass 99. | `{ stats: list[str] }` |
+| `BONUS_DOUBLER` | Grants bonus to Atk/Spd/Def/Res during combat = current bonus on each of unit's stats. Calculates each stat bonus independently. | **Applied to unit**. Reads `visible_buffs_eff` per stat, including any part the 99 cap wasted, and adds it to the uncapped combat stats. Inert on the stats a `BONUS_NEUT` on the unit neutralizes. Every source stacks. The [Bonus Doubler] status and the Bonus Doubler 3 skill are both this effect. | `{ stats: list[str] }` (optional, default all four) |
+| `FRINGE_BONUS` | Grants bonus to Atk/Spd/Def/Res+X to unit during combat (X = highest bonus on each stat between unit and allies within 2 spaces of unit; calculates each stat bonus independently). | **Applied to unit**. Per stat, the higher of `visible_buffs_eff` and `Unit.ally_bonuses_within_2_spaces`, a per-stat block the user enters; it is only read while `allies_within_2_spaces > 0`. Stacks like `BONUS_DOUBLER`, but the foe's Lull only zeroes the unit's own half: as long as an ally within 2 spaces supplies a bonus, Fringe keeps granting it. The [Fringe Bonus] status and the Bonus Doubler 4 skill are both this effect. | `{ stats: list[str] }` (optional, default all four) |
+| `PENALTY_DOUBLER` | Inflicts penalty on unit's Atk/Spd/Def/Res during combat = any current penalty on each of those stats. Calculates each stat penalty independently. | **Applied to unit**: the [Foe Penalty Doubler] status is this effect with `target: "self"` on the afflicted unit; a skill inflicting it on the foe uses `target: "foe"`. Reads `visible_debuffs_eff` per stat and subtracts it from combat stats. Inert on the stats the unit's `PENALTY_NEUT` neutralizes. Every source stacks. | `{ stats: list[str] }` (optional, default all four) |
+| `SABOTAGE` | Inflicts penalty on unit's Atk/Spd/Def/Res during combat = any current penalty on each of those stats between unit and allies within 2 spaces of unit. Calculates each stat penalty independently. | **Applied to unit** (the [Sabotage] status, `target: "self"`). Per stat, the higher of `visible_debuffs_eff` and `Unit.ally_penalties_within_2_spaces`, user-entered and only read while `allies_within_2_spaces > 0`. Stacks like `PENALTY_DOUBLER`, but `PENALTY_NEUT` only zeroes the unit's own half: an ally's penalty within 2 spaces still lands. | `{ stats: list[str] }` (optional, default all four) |
 | `PHANTOM_STAT` | If a skill compare unit's stat to a foe's or ally's, treats unit's stat as if granted +X | **Applied to unit**, after `STAT_BOOST` / `STAT_DAUNT`. Accumulates into `phantom_bonus` instead of `combat_stats`, so it is only visible through `CombatantState.cbt_stat_with_phantom()` By calling the right key in the formula used, Dodge-style Spd-difference DR sees it while follow-up eligibility and Potent checks do not. | `{ stats: list[str] } + { formula: str, multiplier: float, flat: int, min: int, max: int }` |
 | `RANGE_EXTENSION` | Unit can attack foes within specific range | **Applied to unit**. Only the initiator's is read, since the initiator's engagement range sets the distance for the whole combat. `min == max` forces the value, otherwise `Unit.chosen_range` (the user's pick) is used. | `{ min: int, max: int }` |
 
@@ -827,6 +843,7 @@ Processed by `_initialize` before combat begins. These grant visible stats and s
 |---|---|---|---|
 | `DR_PIERCE` | Reduces the percentage of foe's non-Special "reduces damage by X%" skill | **Applied to foe**. Held by the striking unit and strike-matched. `value` is a percentage; several sources multiply together into a single piercing multiplier. | `{ value: int, strike: str }` |
 | `HEXBLADE_STRIKE` | Calculates damage using the lower of foe's Def or Res | **Applied to unit**. Held by the striking unit. Presence flag, not strike-matched: `_determine_defensive_stat` targets the lower of the foe's two defensive stats for every strike. | `{}` |
+| `NEUT_HEXBLADE` | Neutralizes "calculates damage using the lower of Def or Res" | **Applied to unit**. Held by the unit being struck. Presence flag: cancels the foe's `HEXBLADE_STRIKE` and `HEXBLADE_AOE`, restoring the stat the foe's weapon normally targets. | `{}` |
 | `EFFECTIVE` | Effective against specific unit type | **Applied to unit**. Held by the striking unit and strike-matched. Multiplies raw Atk by 1.5 (truncated) before the Weapon Triangle. The type lists name the units the effect is meant for; the matching is expected to be resolved upstream, when the effect is built. | `{ movement_types: list[str], weapon_types: list[str] }` |
 | `NEUT_EFFECTIVE` | Neutralizes 'effective against specific unit type' | **Applied to unit**. Held by the unit being struck. Presence flag, not strike-matched; cancels the 1.5× outright. | `{ movement_types: list[str], weapon_types: list[str] }` |
 | `SPECIAL_TRIGGER_NEUT` | Unit cannot trigger Specials | **Applied to unit**, strike-matched. Only the flag matching that unit's `special_type` counts. The cooldown is held at 0 rather than spent, so the Special can still trigger on a later strike once the effect stops matching. | `{ aoe: bool, off: bool, def: bool, strike: str }` |
@@ -834,6 +851,8 @@ Processed by `_initialize` before combat begins. These grant visible stats and s
 | `PERC_DR_STRIKE` | Reduce damage from foe's attacks during combat by X% | **Applied to unit**. Held by the unit being struck and strike-matched. Sources stack multiplicatively and the surviving damage rounds UP. `piercable: false` implies its special DR. It is potentially trigger-capped: `max_triggers` (`-1` = unlimited) counted per effect in `special_dr_count`, raised by `TWIN`. | `{ formula: str, multiplier: float, flat: int, min: int, max: int, strike: str, piercable: bool, max_triggers: int }` |
 | `TWIN` | Any "reduces damage by X%" effect can be triggered a new max of times | **Applied to unit**. Held by the unit being struck. Raises the `max_triggers` cap of that unit's non-piercable DR sources; `value: -1` means unlimited. Highest value wins, sources do not stack. | `{ value: int }` |
 | `FLAT_DAMAGE_STRIKE` | Unit deals +X damage | **Applied to unit**. Held by the striking unit and strike-matched. Sources add up and land before any damage reduction. | `{ formula: str, multiplier: float, flat: int, min: int, max: int, strike: str }` |
+| `REFLEX` | Unit's next attack deals damage = total damage reduced from foe's first strike | **Applied to unit**. Held by the unit being struck. Not strike-matched: only the foe's first strike of the combat (the first strike of its first attack, never a brave second hit) is reflected. Adds the damage negated on that strike (percent and flat DR, after the staff halving) to `reflect_bucket`; the unit's very next strike spends the whole bucket as true damage, so the reflection lands once per combat. Sources stack: each Reflex adds the full amount. | `{}` |
+| `BRIAR` | Unit's next attack deals damage = X% of foe's first strike damage prior to reduction | **Applied to unit**. Held by the unit being struck. Not strike-matched: like `REFLEX`, it only reads the foe's first strike of the combat. Adds `floor(pre-reduction damage × X / 100)` to `reflect_bucket`, spent the same way as `REFLEX`. X is the resolved formula block (`flat` for a fixed percent); only the highest X among sources applies. | `{ formula: str, multiplier: float, flat: int, min: int, max: int }` |
 | `PULSE_STRIKE` | Grants Special count -X to unit | **Applied to unit**, strike-matched from that unit's own side. Resolved for both combatants at the top of the strike, before the Special-ready check. `cap_cd_start_of_cbt` caps the reduction at `cd_start_of_cbt`, the cooldown the unit had entering combat. | `{ formula: str, multiplier: float, flat: int, min: int, max: int, strike: str, cap_cd_start_of_cbt: bool }` |
 | `SCOWL_STRIKE` | Inflicts Special cooldown count + X on unit | **Applied to unit**. Summed and netted against `PULSE_STRIKE` in a single clamp, floored at 0. | `{ formula: str, multiplier: float, flat: int, min: int, max: int, strike: str }` |
 | `HEAL_STRIKE` | When unit deals damage to foe , restores X HP to unit| **Applied to unit**. Held by the striking unit and strike-matched. Sources add up, the heal caps at max HP. Resolved on every matching strike, including one that deals 0 damage. | `{ formula: str, multiplier: float, flat: int, min: int, max: int, strike: str }` |
@@ -850,14 +869,15 @@ Processed by `_initialize` before combat begins. These grant visible stats and s
 | `TRIANGLE_ADEPT` | If unit has weapon-triangle advantage, boosts Atk by 20% through its next action, and if unit has weapon-triangle disadvantage, reduces Atk by20% through its next action | **Applied to unit**, though read from either combatant's list. Amplifies an existing Weapon Triangle advantage to a larger magnitude. Never creates advantage where none exists. Highest source wins; empty `params` default to 40%. `flat` is the whole percent of Atk gained or lost in total, in place of the base 20, and is applied as step 1 of the damage pipeline describes. | `{ flat: int }` |
 | `CANCEL_AFFINITY` | If unit has weapon-triangle disadvantage, reverses weapon-triangle advantage granted by foe's skills | **Applied to unit**, though read from either combatant's list. Reverts the Weapon Triangle to its base ±20%. Presence flag. | `{}` |
 | `STAFF_FULL_DAMAGE` | Calculates damage from staff like other weapons | **Applied to unit**. Presence flag, read from the striker's own list in `_staff_full_damage`. | `{}` |
-| `MIRACLE` | If unit's HP > 1 and foe would reduce unit's HP to 0 during combat, unit survives with 1 HP | **Applied to unit**. `strike: "on_unit_special"` = special miracle: needs the special ready, unbypassable. Otherwise skill miracle: once per combat (`miracle_used`), bypassed by `FATAL_SMOKE` on the striker. | `{ strike, piercable }` |
-| `FATAL_SMOKE` | Neutralizes foe's non-Special "If unit's HP > 1 and foe would reduce unit's HP to 0 during combat, unit survives with 1 HP" effects | **Applied to foe**. Held by the striking unit. Affects skill miracle only, not special miracle. Presence flag. | `{}` |
+| `MIRACLE` | If unit's HP > 1 and foe would reduce unit's HP to 0 during combat, unit survives with 1 HP | **Applied to unit**. `special: true` = Special-grade miracle: needs the Special ready, cannot be neutralized. Otherwise skill miracle: once per combat (`miracle_used`), neutralized by `MIRACLE_NEUT` on the striker. | `{ special: bool }` |
+| `MIRACLE_NEUT` | Neutralizes foe's non-Special "If unit's HP > 1 and foe would reduce unit's HP to 0 during combat, unit survives with 1 HP" effects (Fatal Smoke) | **Applied to foe**. Held by the striking unit. Affects skill miracle only, not special miracle. Presence flag. | `{}` |
 
 #### `effects_after_combat`
 
 | Effect | FEH accurate Description | Details | `params`|
 |---|---|---|---|
 | `HEAL_POST_CBT` | Restores X HP to unit after combat | **Applied to unit**. Sources add up, the heal goes through the post-combat \[Deep Wounds] check and caps at max HP. | `{ formula: str, multiplier: float, flat: int, min: int, max: int }` |
+| `GRANT_GREAT_TALENT_POST_CBT` | Grants Great Talent+X to unit's stats after combat, up to a cap | **Granted to unit** once the fight is over, so it never affects this combat. Same per-stat cap rule as `GRANT_GREAT_TALENT`. | `{ stats: { atk: int, spd: int, defense: int, res: int }, max: int }` |
 | `DAMAGE_POST_CBT` | After combat, deals X damage to unit | **Applied to unit**. | `{ formula: str, multiplier: float, flat: int, min: int, max: int }` |
 | `DEEP_WOUNDS_POST_CBT` | Unit cannot be healed after combat | **Applied to unit**. Blocks post-combat healing only; `DEEP_WOUNDS_IN_CBT` is checked on its own list and neither gates the other. | `{}` |
 | `NEUT_DEEP_WOUNDS_POST_CBT` | Neutralizes effects that prevent unit from healing after combat | **Applied to unit**. Presence flag, lifts the post-combat block entirely. | `{}` |
@@ -901,16 +921,15 @@ Formula names resolve to raw game quantities; skill-specific offsets and caps li
 | Value | Resolves to | Extra params |
 |---|---|---|
 | `""` (empty) | `0` — only the `flat` component applies | — |
-| `bonus_count` | Unit's active bonus count | — |
+| `bonus_count` | Number of bonus statuses on the unit | — |
 | `all_bonus_penalty_both` | Sum of bonus + penalty counts on **both** unit and foe (Empathy) | — |
 | `spaces_moved` | Spaces the unit moved before combat (Incited / Truly Incited) | — |
-| `sum_visible_buffs` | Sum of unit's visible stat bonuses, each floored at 0 (Treachery) | — |
-| `sum_foe_visible_debuffs` | Sum of foe's visible stat penalties, each floored at 0 (Dominance) | — |
-| `mitigated_bucket` | Unit's accumulated mitigated-damage total (Reflex) | — |
+| `sum_visible_buffs` | Sum of the unit's `visible_buffs_eff`, including any part the 99 cap wasted (Treachery). Before combat stats are computed, `visible_buffs` | — |
+| `sum_foe_visible_debuffs` | Sum of the foe's `visible_debuffs_eff`, cap-independent (Dominance). Before combat stats are computed, `visible_debuffs` | — |
 | `unit_max_hp` | Unit's max HP (percent heals: pair with `multiplier`) | — |
 | `burn_taken` | HP that `BURN_DAMAGE` actually took from the unit this combat, after the 1-HP floor; never AoE damage. Only known once burn has landed, so only `BURN_HEAL` may read it (checked at load) | — |
 | `phantom_spd_diff` | `unit_spd - foe_spd`, in-combat, **including Phantom Spd**, floored at 0 (Dodge: pair with `multiplier`/`max` for the cap). Distinct from the plain `spd_diff` locals used by the follow-up check and `potent_spd_check`, which deliberately exclude Phantom. | — |
-| `foe_penalty_count` | Foe's active penalty count (Creation Pulse: pair with `max` for the cap) | — |
+| `foe_penalty_count` | Number of penalty statuses on the foe (Creation Pulse: pair with `max` for the cap) | — |
 | `unit_cbt_atk` | Unit's in-combat Atk | — |
 | `unit_cbt_spd` | Unit's in-combat Spd | — |
 | `unit_cbt_def` | Unit's in-combat Def | — |
