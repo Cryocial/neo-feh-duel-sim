@@ -111,7 +111,7 @@ def test_bonus_doubler_still_reads_a_buff_the_cap_wasted():
 def test_bonus_doubler_is_inert_on_the_stats_the_foes_lull_neutralizes(lulled, expected):
     """A Lull on Atk zeroes the +6 Atk; a Lull on Spd/Res leaves it: 40 + 6 + 6."""
     foe = make_unit("D", hp=100, atk=25)
-    foe.active_statuses.append(flag("BONUS_NEUT", stats=lulled))
+    foe.active_statuses.append(flag("BONUS_NEUT", target="foe", stats=lulled))
 
     assert dealt(fight(buffed_attacker(6, flag("BONUS_DOUBLER")), foe)) == expected
 
@@ -155,7 +155,7 @@ def test_fringe_bonus_still_grants_the_allies_bonus_under_lull():
     is not the unit's bonus: 40 + 6 in combat."""
     attacker = with_allies(buffed_attacker(4, flag("FRINGE_BONUS")), bonuses={"atk": 6})
     foe = make_unit("D", hp=100, atk=25)
-    foe.active_statuses.append(flag("BONUS_NEUT"))
+    foe.active_statuses.append(flag("BONUS_NEUT", target="foe"))
 
     assert dealt(fight(attacker, foe)) == 26
 
@@ -163,7 +163,7 @@ def test_fringe_bonus_still_grants_the_allies_bonus_under_lull():
 def test_fringe_bonus_under_lull_with_no_ally_grants_nothing():
     attacker = with_allies(buffed_attacker(4, flag("FRINGE_BONUS")), bonuses={"atk": 6}, count=0)
     foe = make_unit("D", hp=100, atk=25)
-    foe.active_statuses.append(flag("BONUS_NEUT"))
+    foe.active_statuses.append(flag("BONUS_NEUT", target="foe"))
 
     assert dealt(fight(attacker, foe)) == 20
 
