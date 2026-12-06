@@ -433,7 +433,7 @@ class CombatantState:
     visible_buffs:           StatBlock                 # the Unit's visible buffs merged with start-of-turn grants, highest per stat
     visible_debuffs:         StatBlock                 # same for debuffs
     visible_stats:           StatBlock = field(default_factory=StatBlock)  # the stat screen (base + Great Talent + visible buffs - debuffs, capped at 99); filled by _initialize before and after the start-of-turn grants
-    visible_buffs_eff:       StatBlock | None = None   # visible_buffs minus the stats a foe's BONUS_NEUT neutralizes; set in _combat_stat_calculations
+    visible_buffs_eff:       StatBlock | None = None   # visible_buffs minus the stats a BONUS_NEUT on the unit neutralizes; set in _combat_stat_calculations
     visible_debuffs_eff:     StatBlock | None = None   # visible_debuffs minus the stats the unit's PENALTY_NEUT neutralizes
     effects_start_of_turn:   list[Effect] = field(default_factory=list)
     effects_AoE:             list[Effect] = field(default_factory=list)
@@ -723,8 +723,10 @@ come after percent DR.
    Visible (stat-screen) values are used, since AoE resolves before in-combat
    stats exist.
 2. **Fixed damage** — `FLAT_DAMAGE_AOE` added on.
-3. **Flat damage reduction** — `FLAT_DR_AOE` subtracted, floored at 0.
-4. **Survival** — AoE damage cannot kill: the foe's HP floors at 1.
+3. **Percent damage reduction** — `PERC_DR_AOE` sources stack multiplicatively
+   and the surviving damage rounds UP. There is no AoE pierce.
+4. **Flat damage reduction** — `FLAT_DR_AOE` subtracted, floored at 0.
+5. **Survival** — AoE damage cannot kill: the foe's HP floors at 1.
 
 ## Simulation Timeline
 
@@ -783,8 +785,8 @@ Processed by `_initialize` before combat begins. These grant visible stats and s
 |---|---|---|---|
 | `TRIGGER_AOE` | Before combat foe takes damage | **When unit triggers an AoE special**, damage is inflicted to the foe and its base value is equal to the unit's attack minus foe's defensive's stat at that time of the combat multiplied by the coefficient. | `{ coefficient: float }` |
 | `FLAT_DAMAGE_AOE` | Unit deals +X damage when dealing damage with a Special triggered before combat | **When unit triggers an AoE special**, additional are damage added after base damage calculation. | `{ formula: str, multiplier: float, flat: int, min: int, max: int }` |
-| `FLAT_DR_AOE` | Reduce damage by X when foe deals damage with a Special triggered before combat | **When foe triggers an AoE special**, damage are reduced after all AoE damage calculation. | `{ formula: str, multiplier: float, flat: int, min: int, max: int }` |
-| `PERC_DR_AOE` | Reduce damage by X% when foe deals damage with a Special triggered before combat | **When foe triggers an AoE special**, then the pierced sources stack multiplicatively. Applied after `FLAT_DAMAGE_AOE` and before `FLAT_DR_AOE`; the surviving damage rounds UP. | `{ formula: str, multiplier: float, flat: int, min: int, max: int }` |
+| `FLAT_DR_AOE` | Reduce damage by X when foe deals damage with a Special triggered before combat | **When foe triggers an AoE special**, sources add up and are applied last, after `PERC_DR_AOE`: `damage = max(0, damage_after_PERC_DR_AOE − X)`. | `{ formula: str, multiplier: float, flat: int, min: int, max: int }` |
+| `PERC_DR_AOE` | Reduce damage by X% when foe deals damage with a Special triggered before combat | **When foe triggers an AoE special**, sources stack multiplicatively (two 40% sources give 64%, not 80%). Nothing pierces it: `DR_PIERCE` only weakens `PERC_DR_STRIKE`. Applied after `FLAT_DAMAGE_AOE` and before `FLAT_DR_AOE`; the surviving damage rounds UP. | `{ formula: str, multiplier: float, flat: int, min: int, max: int }` |
 | `HEXBLADE_AOE` | Calculates damage using the lower of foe's Def or Res when dealing damage with a Special triggered before combat | **When unit triggers an AoE special**, calculation uses the foe's lower defensive stat at that time of the combat | `{}` |
 | `PULSE_AOE` | Grants Special cooldown count -X to unit before Special triggers before combat | **Applies to unit**. Unit's special cooldown is reduced right before checking if the unit triggers an AoE special | `{ formula: str, multiplier: float, flat: int, min: int, max: int }` |
 
@@ -794,9 +796,9 @@ Processed by `_initialize` before combat begins. These grant visible stats and s
 |---|---|---|---|
 | `STAT_BOOST` | Grants +X to specific stats to unit | **Granted to unit** during combat, on top of its visible stats. | `{ stats: list[str] } + { formula: str, multiplier: float, flat: int, min: int, max: int }` |
 | `STAT_DAUNT` | Inflicts -X to specific stats to unit | **Inflicted to unit**. The resolved magnitude is negated, so a positive `flat` still lowers the stat. | `{ stats: list[str] } + { formula: str, multiplier: float, flat: int, min: int, max: int }` |
-| `BONUS_NEUT` | Neutralizes foe's bonuses to specific stats | **Applied to foe** and read from the opposite state: zeroes the listed stats in the foe's `visible_buffs_eff`. An in-combat swing: the foe's combat stat starts from its `visible_stats` minus the whole buff, including any part the 99 cap hid, so 99 Atk with a useless +6 fights at 93. | `{ stats: list[str] }` |
+| `BONUS_NEUT` | Neutralizes bonuses to specific stats on unit | **Applied to unit** and read from its own state: zeroes the listed stats in the unit's `visible_buffs_eff`. A Lull-style skill uses `target: "foe"`. An in-combat swing: the unit's combat stat starts from its `visible_stats` minus the whole buff, including any part the 99 cap hid, so 99 Atk with a useless +6 fights at 93. | `{ stats: list[str] }` |
 | `PENALTY_NEUT` | Neutralizes penalties to specific stats on unit | **Applied to unit** and read from its own state: zeroes the listed stats in the unit's `visible_debuffs_eff`. An in-combat swing: the whole debuff is added back to `visible_stats`, even the part the 99 cap hid, so the combat stat can pass 99. | `{ stats: list[str] }` |
-| `BONUS_DOUBLER` | Grants bonus to Atk/Spd/Def/Res during combat = current bonus on each of unit's stats. Calculates each stat bonus independently. | **Applied to unit**. Reads `visible_buffs_eff` per stat, including any part the 99 cap wasted, and adds it to the uncapped combat stats. Inert on the stats the foe's `BONUS_NEUT` neutralizes. Every source stacks. The [Bonus Doubler] status and the Bonus Doubler 3 skill are both this effect. | `{ stats: list[str] }` (optional, default all four) |
+| `BONUS_DOUBLER` | Grants bonus to Atk/Spd/Def/Res during combat = current bonus on each of unit's stats. Calculates each stat bonus independently. | **Applied to unit**. Reads `visible_buffs_eff` per stat, including any part the 99 cap wasted, and adds it to the uncapped combat stats. Inert on the stats a `BONUS_NEUT` on the unit neutralizes. Every source stacks. The [Bonus Doubler] status and the Bonus Doubler 3 skill are both this effect. | `{ stats: list[str] }` (optional, default all four) |
 | `FRINGE_BONUS` | Grants bonus to Atk/Spd/Def/Res+X to unit during combat (X = highest bonus on each stat between unit and allies within 2 spaces of unit; calculates each stat bonus independently). | **Applied to unit**. Per stat, the higher of `visible_buffs_eff` and `Unit.ally_bonuses_within_2_spaces`, a per-stat block the user enters; it is only read while `allies_within_2_spaces > 0`. Stacks like `BONUS_DOUBLER`, but the foe's Lull only zeroes the unit's own half: as long as an ally within 2 spaces supplies a bonus, Fringe keeps granting it. The [Fringe Bonus] status and the Bonus Doubler 4 skill are both this effect. | `{ stats: list[str] }` (optional, default all four) |
 | `PENALTY_DOUBLER` | Inflicts penalty on unit's Atk/Spd/Def/Res during combat = any current penalty on each of those stats. Calculates each stat penalty independently. | **Applied to unit**: the [Foe Penalty Doubler] status is this effect with `target: "self"` on the afflicted unit; a skill inflicting it on the foe uses `target: "foe"`. Reads `visible_debuffs_eff` per stat and subtracts it from combat stats. Inert on the stats the unit's `PENALTY_NEUT` neutralizes. Every source stacks. | `{ stats: list[str] }` (optional, default all four) |
 | `SABOTAGE` | Inflicts penalty on unit's Atk/Spd/Def/Res during combat = any current penalty on each of those stats between unit and allies within 2 spaces of unit. Calculates each stat penalty independently. | **Applied to unit** (the [Sabotage] status, `target: "self"`). Per stat, the higher of `visible_debuffs_eff` and `Unit.ally_penalties_within_2_spaces`, user-entered and only read while `allies_within_2_spaces > 0`. Stacks like `PENALTY_DOUBLER`, but `PENALTY_NEUT` only zeroes the unit's own half: an ally's penalty within 2 spaces still lands. | `{ stats: list[str] }` (optional, default all four) |
