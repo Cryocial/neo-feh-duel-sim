@@ -432,7 +432,7 @@ class CombatantState:
     spaces_moved:            int = 0                   # spaces moved before combat (clash conditions)
     visible_buffs:           StatBlock                 # the Unit's visible buffs merged with start-of-turn grants, highest per stat
     visible_debuffs:         StatBlock                 # same for debuffs
-    visible_stats:           StatBlock = field(default_factory=StatBlock)  # the stat screen (base + Great Talent + visible buffs - debuffs, capped at 99); filled by _initialize before and after the start-of-turn grants
+    visible_stats:           StatBlock = field(default_factory=StatBlock)  # the stat screen (base + Great Talent + skill stats + weapon Might + visible buffs - debuffs, capped at 99); filled by _initialize before and after the start-of-turn grants
     visible_buffs_eff:       StatBlock | None = None   # visible_buffs minus the stats a BONUS_NEUT on the unit neutralizes; set in _combat_stat_calculations
     visible_debuffs_eff:     StatBlock | None = None   # visible_debuffs minus the stats the unit's PENALTY_NEUT neutralizes
     granted_statuses:        list[Status] = field(default_factory=list)  # statuses granted at start of turn; the `statuses` property adds the Unit's active_statuses
