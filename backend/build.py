@@ -308,10 +308,9 @@ class Unit:
         )
 
     def is_physical(self) -> bool:
-        """Returns True if the unit's weapon type is physical (not magic/staff/beast)."""
+        """Returns True if the unit's weapon type is physical (not tome/staff/dragon)."""
         return self.weapon_type not in {
             WeaponType.TOME,
             WeaponType.STAFF,
             WeaponType.DRAGON,
-            WeaponType.BEAST,
         }
