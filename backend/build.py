@@ -308,18 +308,20 @@ class Unit:
         ]
 
     def stat_before_bonuses(self, name: str) -> int:
-        """base + Great Talent + skill stats, without buffs or debuffs."""
+        """base + Great Talent + skill stats + weapon Might (Atk only), without
+        buffs or debuffs."""
+        might = self.weapon.might if name == "atk" and self.weapon else 0
         return (
             getattr(self.base_stats, name)
             + getattr(self.great_talent, name)
             + sum(getattr(item.visible_stats, name) for item in self.equipped_items)
+            + might
         )
 
     def is_physical(self) -> bool:
-        """Returns True if the unit's weapon type is physical (not magic/staff/beast)."""
+        """Returns True if the unit's weapon type is physical (not tome/staff/dragon)."""
         return self.weapon_type not in {
             WeaponType.TOME,
             WeaponType.STAFF,
             WeaponType.DRAGON,
-            WeaponType.BEAST,
         }
