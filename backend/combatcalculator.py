@@ -1629,6 +1629,8 @@ class CombatEngine:
                     )
                 case "foe_penalty_count":
                     variable = foe_state.penalty_count
+                case "foes_within_3_rows_cols":
+                    variable = unit_state.unit.foes_within_3_rows_cols
                 case "unit_cbt_atk":
                     variable = cs.atk if cs else unit_state.visible_stats.atk
                 case "unit_cbt_spd":

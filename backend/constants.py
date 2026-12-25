@@ -178,6 +178,7 @@ FORMULA_NAMES: frozenset[str] = frozenset(
         "burn_taken",
         "phantom_spd_diff",
         "foe_penalty_count",
+        "foes_within_3_rows_cols",
         "unit_cbt_atk",
         "unit_cbt_spd",
         "unit_cbt_def",

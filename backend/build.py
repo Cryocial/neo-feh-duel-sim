@@ -163,6 +163,8 @@ class Unit:
         self.allies_within_2_spaces = 0
         self.allies_within_3_spaces = 0
         self.allies_within_3_rows_cols = 0
+        # The foe in combat is one of them.
+        self.foes_within_3_rows_cols = 1
         self.ally_bonuses_within_2_spaces = StatBlock()
         self.ally_penalties_within_2_spaces = StatBlock()
         # APPLY PROGRESSION STATS
