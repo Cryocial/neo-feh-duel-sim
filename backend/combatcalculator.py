@@ -168,16 +168,18 @@ def _distribute_from(descs, own, other, targets, source_color=None, giver=None):
             effect = build_effect(
                 desc, applied_by=target, source_color=source_color, giver=giver
             )
-            if giver is None or _in_range(desc.get("range"), giver.unit, holder.unit):
+            reach = desc.get("range", {})
+            measured_to = own if reach.get("to", target) == "ally" else other
+            if giver is None or _in_range(reach, giver.unit, measured_to.unit):
                 _add_to_bucket(holder, effect)
 
 
-def _in_range(reach: dict | None, giver: Unit, target: Unit) -> bool:
+def _in_range(reach: dict, giver: Unit, target: Unit) -> bool:
     """Whether an ally's effect reaches its target: "within 3 spaces of unit" is
     {"spaces": 3}, "within 3 rows or 3 columns centered on unit" {"rows_cols": 3},
     and some skills ask for both. No reach means anywhere on the map. A support the user added without placing
     both units counts as in range."""
-    if reach is None or giver.position is None or target.position is None:
+    if giver.position is None or target.position is None:
         return True
     columns = abs(giver.position[0] - target.position[0])
     rows = abs(giver.position[1] - target.position[1])
