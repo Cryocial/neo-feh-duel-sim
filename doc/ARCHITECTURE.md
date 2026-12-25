@@ -523,6 +523,8 @@ For an `Effect` `example`, `example.conditions` is a `list[Condition]`. The list
 - `{ "all_of": [...] }` for an explicit AND (useful nested inside an `any_of`)
 - Nodes are recursive and can be nested
 
+An effect from an ally's skill checks its conditions on the unit it supports: a Spd-based Drive compares the supported unit's Spd. When the skill text means the ally itself ("if foe's Res < unit's Res"), the condition carries `"unit": "giver"`: `{ "type": "visible_stat_check", "unit": "giver", "params": {"stat": "res", "margin": 1} }`. The giver isn't in combat, so only `static` and `post_aoe` conditions can check it.
+
 **Logical encoding example:**
 - `(A or B or C) and (D or E) and G` → `[AnyOf([A, B, C]), AnyOf([D, E]), G]`
 

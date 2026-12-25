@@ -139,23 +139,42 @@ def _distribute_effects(attacker: CombatantState, defender: CombatantState) -> N
         for source in sources:
             _distribute_from(source.effects, own, other, ("self", "foe"))
         for ally in own.unit.allies:
+            giver = _giver_state(ally)
             for item in ally.equipped_items:
-                _distribute_from(item.effects, own, other, ("ally", "enemy"), ally.color)
+                _distribute_from(
+                    item.effects, own, other, ("ally", "enemy"), ally.color, giver
+                )
         # Styles are a player-phase action: only the initiator's count.
         if own.is_initiator:
             own.nb_styles += sum(s.grants_style for s in own.unit.equipped_items)
             own.nb_styles += sum(s.grants_style for s in own.unit.active_statuses)
 
 
-def _distribute_from(descs, own, other, targets, source_color=None):
+def _distribute_from(descs, own, other, targets, source_color=None, giver=None):
     """Routes the effects whose target is in `targets`: "self" and "ally" into
     `own`'s lists, "foe" and "enemy" into `other`'s. A unit in combat applies
     its "self" / "foe" effects, an ally supporting it its "ally" / "enemy" ones."""
     for desc in descs:
         target = desc["target"]
         if target in targets:
-            effect = build_effect(desc, applied_by=target, source_color=source_color)
+            effect = build_effect(
+                desc, applied_by=target, source_color=source_color, giver=giver
+            )
             _add_to_bucket(own if target in ("self", "ally") else other, effect)
+
+
+def _giver_state(ally: Unit) -> CombatantState:
+    """A supporting ally as conditions see it: visible stats, HP and statuses.
+    It isn't fighting, so it has no combat stats."""
+    state = CombatantState(
+        unit=ally,
+        current_hp=ally.current_hp,
+        current_cooldown=ally.max_cooldown - ally.pre_charge,
+        bonus_count=sum(s.type == "bonus" for s in ally.active_statuses),
+        penalty_count=sum(s.type == "penalty" for s in ally.active_statuses),
+    )
+    state.fill_visible_stats()
+    return state
 
 
 def _owner_and_opponent(effect: Effect, holder: CombatantState, foe: CombatantState):
