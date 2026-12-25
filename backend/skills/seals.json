@@ -7,7 +7,8 @@
     "is_arcane": false,
     "is_prf": false,
     "effects": [
-      {"effect": "STAT_DAUNT", "target": "foe", "params": {"stats": ["atk", "defense"], "flat": 2}, "conditions": []}
+      {"effect": "STAT_DAUNT", "target": "foe", "params": {"stats": ["atk", "defense"], "flat": 2}, "conditions": []},
+      {"effect": "STAT_DAUNT", "target": "enemy", "range": {"spaces": 2}, "params": {"stats": ["atk", "defense"], "flat": 2}, "conditions": []}
     ]
   },
   "Atk/Def Rein 2": {
@@ -18,7 +19,8 @@
     "is_arcane": false,
     "is_prf": false,
     "effects": [
-      {"effect": "STAT_DAUNT", "target": "foe", "params": {"stats": ["atk", "defense"], "flat": 3}, "conditions": []}
+      {"effect": "STAT_DAUNT", "target": "foe", "params": {"stats": ["atk", "defense"], "flat": 3}, "conditions": []},
+      {"effect": "STAT_DAUNT", "target": "enemy", "range": {"spaces": 2}, "params": {"stats": ["atk", "defense"], "flat": 3}, "conditions": []}
     ]
   },
   "Atk/Def Rein 3": {
@@ -29,7 +31,8 @@
     "is_arcane": false,
     "is_prf": false,
     "effects": [
-      {"effect": "STAT_DAUNT", "target": "foe", "params": {"stats": ["atk", "defense"], "flat": 4}, "conditions": []}
+      {"effect": "STAT_DAUNT", "target": "foe", "params": {"stats": ["atk", "defense"], "flat": 4}, "conditions": []},
+      {"effect": "STAT_DAUNT", "target": "enemy", "range": {"spaces": 2}, "params": {"stats": ["atk", "defense"], "flat": 4}, "conditions": []}
     ]
   },
   "Atk/Def Snag 1": {

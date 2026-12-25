@@ -8,7 +8,8 @@
     "is_prf": false,
     "set_by_hand": ["buffs from Assist skills or a second action"],
     "effects": [
-      {"effect": "FLAT_DAMAGE_STRIKE", "target": "self", "params": {"flat": 10, "strike": "every_strike"}, "conditions": [{"type": "has_status", "params": {"status": "Empathy"}}]}
+      {"effect": "FLAT_DAMAGE_STRIKE", "target": "self", "params": {"flat": 10, "strike": "every_strike"}, "conditions": [{"type": "has_status", "params": {"status": "Empathy"}}]},
+      {"effect": "FLAT_DAMAGE_STRIKE", "target": "ally", "params": {"flat": 5, "strike": "every_strike"}, "conditions": [{"type": "has_status", "params": {"status": "Empathy"}}]}
     ]
   },
   "Go No Sen Echo": {

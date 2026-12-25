@@ -444,7 +444,11 @@
       {"effect": "FLAT_DR_STRIKE", "target": "self", "params": {"flat": 7, "strike": "every_strike"}, "conditions": []},
       {"effect": "DEF_NFU", "target": "self", "params": {}, "conditions": []},
       {"effect": "OFF_NFU", "target": "self", "params": {}, "conditions": []},
-      {"effect": "FLASH", "target": "foe", "params": {}, "conditions": []}
+      {"effect": "FLASH", "target": "foe", "params": {}, "conditions": []},
+      {"effect": "STAT_BOOST", "target": "ally", "range": {"rows_cols": 3}, "params": {"stats": ["atk", "spd", "defense", "res"], "flat": 5}, "conditions": []},
+      {"effect": "FLAT_DAMAGE_STRIKE", "target": "ally", "range": {"rows_cols": 3}, "params": {"flat": 10, "strike": "every_strike"}, "conditions": []},
+      {"effect": "OFF_BREATH", "target": "ally", "range": {"rows_cols": 3}, "params": {}, "conditions": []},
+      {"effect": "DEF_BREATH", "target": "ally", "range": {"rows_cols": 3}, "params": {}, "conditions": []}
     ]
   },
   "Gift of Magic+": {
@@ -585,7 +589,9 @@
       {"effect": "FLAT_DAMAGE_STRIKE", "target": "self", "params": {"flat": 7, "strike": "every_strike"}, "conditions": []},
       {"effect": "FLAT_DR_STRIKE", "target": "self", "params": {"flat": 7, "strike": "every_strike"}, "conditions": []},
       {"effect": "GUARD_NEUT", "target": "self", "params": {}, "conditions": []},
-      {"effect": "DESPERATION_NEUT", "target": "self", "params": {}, "conditions": []}
+      {"effect": "DESPERATION_NEUT", "target": "self", "params": {}, "conditions": []},
+      {"effect": "FLASH_NEUT", "target": "ally", "range": {"spaces": 3}, "params": {}, "conditions": []},
+      {"effect": "DESPERATION", "target": "ally", "range": {"spaces": 3}, "params": {}, "conditions": [{"type": "foe_initiates", "params": {}}]}
     ]
   },
   "Peerless Beauty": {
@@ -1057,7 +1063,9 @@
       {"effect": "STAT_BOOST", "target": "self", "params": {"stats": ["atk", "spd", "defense", "res"], "flat": 10}, "conditions": []},
       {"effect": "PULSE_STRIKE", "target": "self", "params": {"flat": 2, "strike": "first_follow_up", "attacker": "unit"}, "conditions": []},
       {"effect": "FLAT_DAMAGE_STRIKE", "target": "self", "params": {"flat": 7, "strike": "every_strike"}, "conditions": []},
-      {"effect": "FLAT_DR_STRIKE", "target": "self", "params": {"flat": 7, "strike": "every_strike"}, "conditions": []}
+      {"effect": "FLAT_DR_STRIKE", "target": "self", "params": {"flat": 7, "strike": "every_strike"}, "conditions": []},
+      {"effect": "STAT_BOOST", "target": "ally", "range": {"rows_cols": 3}, "params": {"stats": ["atk", "spd", "defense", "res"], "flat": 5}, "conditions": []},
+      {"effect": "PULSE_STRIKE", "target": "ally", "range": {"rows_cols": 3}, "params": {"flat": 2, "strike": "first_follow_up", "attacker": "unit"}, "conditions": []}
     ]
   }
 }

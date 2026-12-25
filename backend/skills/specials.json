@@ -28,9 +28,10 @@
     "is_arcane": false,
     "is_prf": true,
     "special_type": "OFF",
-    "not_modelled": ["damage rule"],
+    "not_modelled": ["damage rule", "support partner priority and once-per-turn limit"],
     "effects": [
-      {"effect": "FLAT_DAMAGE_STRIKE", "target": "self", "params": {"formula": "product_of", "of": [{"formula": "unit_cbt_spd", "multiplier": 1}, {"formula": "allies_within_3_rows_cols", "multiplier": 20, "flat": 40, "max": 100}], "multiplier": 0.01, "strike": "unit_special_triggers"}, "conditions": []}
+      {"effect": "FLAT_DAMAGE_STRIKE", "target": "self", "params": {"formula": "product_of", "of": [{"formula": "unit_cbt_spd", "multiplier": 1}, {"formula": "allies_within_3_rows_cols", "multiplier": 20, "flat": 40, "max": 100}], "multiplier": 0.01, "strike": "unit_special_triggers"}, "conditions": []},
+      {"effect": "PERC_DR_STRIKE", "target": "ally", "range": {"rows_cols": 3}, "params": {"piercable": false, "flat": 40, "strike": "every_strike"}, "conditions": []}
     ]
   },
   "Armored Flames": {
@@ -46,7 +47,10 @@
       {"effect": "PERC_DR_STRIKE", "target": "self", "params": {"piercable": false, "flat": 40, "strike": "every_strike"}, "conditions": []},
       {"effect": "STAT_BOOST", "target": "self", "params": {"stats": ["atk", "defense"], "flat": 5}, "conditions": []},
       {"effect": "PENALTY_NEUT", "target": "self", "params": {"stats": ["atk", "defense"]}, "conditions": []},
-      {"effect": "HEAL_POST_CBT", "target": "self", "params": {"flat": 10}, "conditions": []}
+      {"effect": "HEAL_POST_CBT", "target": "self", "params": {"flat": 10}, "conditions": []},
+      {"effect": "STAT_BOOST", "target": "ally", "range": {"rows_cols": 3}, "params": {"stats": ["atk", "defense"], "flat": 5}, "conditions": []},
+      {"effect": "PENALTY_NEUT", "target": "ally", "range": {"rows_cols": 3}, "params": {"stats": ["atk", "defense"]}, "conditions": []},
+      {"effect": "HEAL_POST_CBT", "target": "ally", "range": {"rows_cols": 3}, "params": {"flat": 10}, "conditions": []}
     ]
   },
   "Armored Flare": {
@@ -123,13 +127,15 @@
     "is_arcane": false,
     "is_prf": true,
     "special_type": "OFF",
+    "not_modelled": ["support partner without Bonded, and once-per-turn limit"],
     "effects": [
       {"effect": "FLAT_DAMAGE_STRIKE", "target": "self", "params": {"formula": "unit_cbt_spd", "multiplier": 1, "strike": "unit_special_triggers"}, "conditions": []},
       {"effect": "COUNTERATTACK", "target": "self", "params": {}, "conditions": []},
       {"effect": "GRANT_STATUS", "target": "self", "params": {"status": "Divinely Inspiring"}, "conditions": []},
       {"effect": "GRANT_STATUS", "target": "self", "params": {"status": "Hinder Foe Follow-Up 10"}, "conditions": []},
       {"effect": "PERC_DR_STRIKE", "target": "self", "params": {"piercable": false, "flat": 40, "strike": "every_strike"}, "conditions": []},
-      {"effect": "POTENT", "target": "self", "params": {"damage_pct": 100}, "conditions": [{"type": "potent_spd_check", "params": {"spd_lower": 10}}]}
+      {"effect": "POTENT", "target": "self", "params": {"damage_pct": 100}, "conditions": [{"type": "potent_spd_check", "params": {"spd_lower": 10}}]},
+      {"effect": "PERC_DR_STRIKE", "target": "ally", "params": {"piercable": false, "flat": 40, "strike": "every_strike"}, "conditions": [{"type": "has_status", "params": {"status": "Bonded"}}]}
     ]
   },
   "Crusader's Heir": {
@@ -191,6 +197,7 @@
     "is_arcane": false,
     "is_prf": true,
     "special_type": "OFF",
+    "not_modelled": ["support partner without Bonded, and once-per-turn limit"],
     "effects": [
       {"effect": "FLAT_DAMAGE_STRIKE", "target": "self", "params": {"formula": "unit_cbt_spd", "multiplier": 0.6, "strike": "unit_special_triggers"}, "conditions": []},
       {"effect": "GRANT_STATUS", "target": "self", "params": {"status": "Extra Movement 1"}, "conditions": []},
@@ -198,7 +205,9 @@
       {"effect": "PERC_DR_STRIKE", "target": "self", "params": {"piercable": false, "flat": 40, "strike": "every_strike"}, "conditions": []},
       {"effect": "BREATH_NEUT", "target": "foe", "params": {}, "conditions": []},
       {"effect": "GUARD_NEUT", "target": "self", "params": {}, "conditions": []},
-      {"effect": "POTENT", "target": "self", "params": {"damage_pct": 100}, "conditions": [{"type": "potent_spd_check", "params": {"spd_lower": 10}}]}
+      {"effect": "POTENT", "target": "self", "params": {"damage_pct": 100}, "conditions": [{"type": "potent_spd_check", "params": {"spd_lower": 10}}]},
+      {"effect": "PERC_DR_STRIKE", "target": "ally", "params": {"piercable": false, "flat": 40, "strike": "every_strike"}, "conditions": [{"type": "has_status", "params": {"status": "Bonded"}}]},
+      {"effect": "DR_PIERCE", "target": "ally", "params": {"value": 100, "strike": "unit_special_triggers"}, "conditions": [{"type": "has_status", "params": {"status": "Bonded"}}]}
     ]
   },
   "Dragon's Briar": {
@@ -415,7 +424,8 @@
       {"effect": "STAT_DAUNT", "target": "foe", "params": {"stats": ["atk", "defense"], "flat": 7}, "conditions": [{"type": "visible_stat_check", "params": {"stat": "atk", "margin": -5}}]},
       {"effect": "STAT_DAUNT", "target": "foe", "params": {"stats": ["atk", "defense"], "flat": 7}, "conditions": [{"type": "visible_stat_check", "params": {"stat": "defense", "margin": -5}}]},
       {"effect": "PERC_DR_STRIKE", "target": "self", "params": {"piercable": false, "flat": 40, "strike": "every_strike"}, "conditions": []},
-      {"effect": "GFU", "target": "self", "params": {}, "conditions": []}
+      {"effect": "GFU", "target": "self", "params": {}, "conditions": []},
+      {"effect": "PULSE_STRIKE", "target": "ally", "range": {"rows_cols": 3}, "params": {"formula": "highest_bonus_total", "multiplier": 0.0556, "strike": "first_strike", "attacker": "unit"}, "conditions": []}
     ]
   },
   "Nine-Sky Strike": {
@@ -459,13 +469,16 @@
     "is_arcane": false,
     "is_prf": true,
     "special_type": "OFF",
+    "not_modelled": ["one ally surviving with 1 HP, once per map"],
     "effects": [
       {"effect": "FLAT_DAMAGE_STRIKE", "target": "self", "params": {"formula": "unit_cbt_def", "multiplier": 1, "strike": "unit_special_triggers"}, "conditions": []},
       {"effect": "STAT_BOOST", "target": "self", "params": {"stats": ["atk", "spd", "defense", "res"], "flat": 5}, "conditions": []},
       {"effect": "COUNTERATTACK", "target": "self", "params": {}, "conditions": []},
       {"effect": "PERC_DR_STRIKE", "target": "self", "params": {"piercable": false, "flat": 40, "strike": "every_strike"}, "conditions": []},
       {"effect": "GUARD_NEUT", "target": "self", "params": {}, "conditions": []},
-      {"effect": "MIRACLE", "target": "self", "params": {"special": false}, "conditions": []}
+      {"effect": "MIRACLE", "target": "self", "params": {"special": false}, "conditions": []},
+      {"effect": "STAT_BOOST", "target": "ally", "range": {"rows_cols": 3}, "params": {"stats": ["atk", "spd", "defense", "res"], "flat": 5}, "conditions": []},
+      {"effect": "COUNTERATTACK", "target": "ally", "range": {"rows_cols": 3}, "params": {}, "conditions": []}
     ]
   },
   "Royal Resolve": {
@@ -585,7 +598,11 @@
       {"effect": "BREATH_NEUT", "target": "foe", "params": {}, "conditions": []},
       {"effect": "GUARD_NEUT", "target": "self", "params": {}, "conditions": []},
       {"effect": "PERC_DR_STRIKE", "target": "self", "params": {"piercable": false, "flat": 40, "strike": "every_strike"}, "conditions": []},
-      {"effect": "DR_FLOOR", "target": "self", "params": {"flat": 1, "strike": "follow_up"}, "conditions": [{"type": "first_combat_of_turn", "params": {}}, {"type": "foe_initiates", "params": {}}]}
+      {"effect": "DR_FLOOR", "target": "self", "params": {"flat": 1, "strike": "follow_up"}, "conditions": [{"type": "first_combat_of_turn", "params": {}}, {"type": "foe_initiates", "params": {}}]},
+      {"effect": "STAT_BOOST", "target": "ally", "range": {"rows_cols": 3}, "params": {"stats": ["atk", "spd", "defense", "res"], "flat": 5}, "conditions": []},
+      {"effect": "PENALTY_NEUT", "target": "ally", "range": {"rows_cols": 3}, "params": {"stats": ["atk", "spd", "defense", "res"]}, "conditions": []},
+      {"effect": "BREATH_NEUT", "target": "enemy", "range": {"rows_cols": 3, "to": "ally"}, "params": {}, "conditions": []},
+      {"effect": "GUARD_NEUT", "target": "ally", "range": {"rows_cols": 3}, "params": {}, "conditions": []}
     ]
   },
   "Sturdy Laguz": {

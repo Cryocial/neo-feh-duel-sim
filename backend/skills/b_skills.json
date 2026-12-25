@@ -11,7 +11,10 @@
       {"effect": "BONUS_NEUT", "target": "foe", "params": {"stats": ["atk", "defense"]}, "conditions": [{"type": "visible_stat_check", "params": {"stat": "res", "margin": 1}}]},
       {"effect": "FLAT_DAMAGE_STRIKE", "target": "self", "params": {"flat": 10, "strike": "every_strike"}, "conditions": [{"type": "visible_stat_check", "params": {"stat": "res", "margin": 1}}]},
       {"effect": "STAT_DAUNT", "target": "foe", "params": {"stats": ["atk", "defense"], "flat": 4}, "conditions": []},
-      {"effect": "FLAT_DAMAGE_STRIKE", "target": "self", "params": {"flat": 8, "strike": "every_strike"}, "conditions": []}
+      {"effect": "FLAT_DAMAGE_STRIKE", "target": "self", "params": {"flat": 8, "strike": "every_strike"}, "conditions": []},
+      {"effect": "STAT_DAUNT", "target": "enemy", "params": {"stats": ["atk", "defense"], "flat": 5}, "conditions": [{"type": "visible_stat_check", "unit": "giver", "params": {"stat": "res", "margin": 1}}]},
+      {"effect": "BONUS_NEUT", "target": "enemy", "params": {"stats": ["atk", "defense"]}, "conditions": [{"type": "visible_stat_check", "unit": "giver", "params": {"stat": "res", "margin": 1}}]},
+      {"effect": "FLAT_DAMAGE_STRIKE", "target": "ally", "params": {"flat": 10, "strike": "every_strike"}, "conditions": [{"type": "visible_stat_check", "unit": "giver", "params": {"stat": "res", "margin": 1}}]}
     ]
   },
   "A/R Detect Aerial": {
@@ -26,7 +29,10 @@
       {"effect": "BONUS_NEUT", "target": "foe", "params": {"stats": ["atk", "res"]}, "conditions": [{"type": "visible_stat_check", "params": {"stat": "res", "margin": 1}}]},
       {"effect": "FLAT_DAMAGE_STRIKE", "target": "self", "params": {"flat": 10, "strike": "every_strike"}, "conditions": [{"type": "visible_stat_check", "params": {"stat": "res", "margin": 1}}]},
       {"effect": "STAT_DAUNT", "target": "foe", "params": {"stats": ["atk", "res"], "flat": 4}, "conditions": []},
-      {"effect": "FLAT_DAMAGE_STRIKE", "target": "self", "params": {"flat": 8, "strike": "every_strike"}, "conditions": []}
+      {"effect": "FLAT_DAMAGE_STRIKE", "target": "self", "params": {"flat": 8, "strike": "every_strike"}, "conditions": []},
+      {"effect": "STAT_DAUNT", "target": "enemy", "params": {"stats": ["atk", "res"], "flat": 5}, "conditions": [{"type": "visible_stat_check", "unit": "giver", "params": {"stat": "res", "margin": 1}}]},
+      {"effect": "BONUS_NEUT", "target": "enemy", "params": {"stats": ["atk", "res"]}, "conditions": [{"type": "visible_stat_check", "unit": "giver", "params": {"stat": "res", "margin": 1}}]},
+      {"effect": "FLAT_DAMAGE_STRIKE", "target": "ally", "params": {"flat": 10, "strike": "every_strike"}, "conditions": [{"type": "visible_stat_check", "unit": "giver", "params": {"stat": "res", "margin": 1}}]}
     ]
   },
   "A/R Lull Finish": {
@@ -131,7 +137,8 @@
     "not_modelled": ["depends on allies on the map"],
     "set_by_hand": ["buffs from Assist skills or a second action"],
     "effects": [
-      {"effect": "STAT_DAUNT", "target": "foe", "params": {"stats": ["atk", "defense", "res"], "flat": 4}, "conditions": []}
+      {"effect": "STAT_DAUNT", "target": "foe", "params": {"stats": ["atk", "defense", "res"], "flat": 4}, "conditions": []},
+      {"effect": "FLAT_DAMAGE_STRIKE", "target": "ally", "params": {"flat": 7, "strike": "every_strike"}, "conditions": [{"type": "has_status", "params": {"status": "Empathy"}}]}
     ]
   },
   "Atk/Res Unrest": {
@@ -147,7 +154,10 @@
       {"effect": "DEEP_WOUNDS_POST_CBT", "target": "foe", "params": {}, "conditions": [{"type": "visible_stat_check", "params": {"stat": "res", "margin": 1}}]},
       {"effect": "STAT_DAUNT", "target": "foe", "params": {"stats": ["atk", "res"], "flat": 4}, "conditions": []},
       {"effect": "FLAT_DAMAGE_STRIKE", "target": "self", "params": {"formula": "unit_cbt_res", "multiplier": 0.2, "strike": "every_strike"}, "conditions": []},
-      {"effect": "FLAT_DR_STRIKE", "target": "self", "params": {"formula": "unit_cbt_res", "multiplier": 0.2, "strike": "every_strike"}, "conditions": []}
+      {"effect": "FLAT_DR_STRIKE", "target": "self", "params": {"formula": "unit_cbt_res", "multiplier": 0.2, "strike": "every_strike"}, "conditions": []},
+      {"effect": "STAT_DAUNT", "target": "enemy", "params": {"stats": ["atk", "res"], "formula": "all_bonus_penalty_both", "multiplier": 1, "max": 7}, "conditions": [{"type": "visible_stat_check", "unit": "giver", "params": {"stat": "res", "margin": 1}}]},
+      {"effect": "DEEP_WOUNDS_IN_CBT", "target": "enemy", "params": {}, "conditions": [{"type": "visible_stat_check", "unit": "giver", "params": {"stat": "res", "margin": 1}}]},
+      {"effect": "DEEP_WOUNDS_POST_CBT", "target": "enemy", "params": {}, "conditions": [{"type": "visible_stat_check", "unit": "giver", "params": {"stat": "res", "margin": 1}}]}
     ]
   },
   "Azure Impetus": {
@@ -203,7 +213,10 @@
       {"effect": "STAT_DAUNT", "target": "foe", "params": {"stats": ["atk", "defense"], "flat": 5}, "conditions": []},
       {"effect": "FLAT_DAMAGE_STRIKE", "target": "self", "params": {"formula": "unit_cbt_def", "multiplier": 0.25, "strike": "every_strike"}, "conditions": []},
       {"effect": "FLAT_DR_STRIKE", "target": "self", "params": {"formula": "unit_cbt_def", "multiplier": 0.25, "strike": "every_strike"}, "conditions": []},
-      {"effect": "FLASH_NEUT", "target": "self", "params": {}, "conditions": []}
+      {"effect": "FLASH_NEUT", "target": "self", "params": {}, "conditions": []},
+      {"effect": "STAT_DAUNT", "target": "enemy", "params": {"stats": ["atk", "spd", "defense", "res"], "formula": "all_bonus_penalty_both", "multiplier": 1, "max": 7}, "conditions": [{"type": "visible_stat_check", "unit": "giver", "params": {"stat": "res", "margin": 1}}]},
+      {"effect": "BONUS_NEUT", "target": "enemy", "params": {"stats": ["atk", "spd", "defense", "res"]}, "conditions": [{"type": "visible_stat_check", "unit": "giver", "params": {"stat": "res", "margin": 1}}]},
+      {"effect": "DR_PIERCE", "target": "ally", "params": {"value": 50, "strike": "every_strike"}, "conditions": [{"type": "visible_stat_check", "unit": "giver", "params": {"stat": "res", "margin": 1}}]}
     ]
   },
   "Blue Lion Reign": {
@@ -223,7 +236,9 @@
       {"effect": "FLAT_DR_STRIKE", "target": "self", "params": {"formula": "greater_of", "of": [{"formula": "unit_cbt_spd", "multiplier": 1}, {"formula": "unit_cbt_def", "multiplier": 1}], "multiplier": 0.2, "strike": "every_strike"}, "conditions": []},
       {"effect": "POTENT", "target": "self", "params": {"damage_pct": 100, "damage_pct_if_fu": 50}, "conditions": [{"type": "potent_spd_check", "params": {"spd_lower": 25}}]},
       {"effect": "POTENT", "target": "self", "params": {"damage_pct": 100}, "conditions": [{"type": "potent_spd_check", "params": {"spd_lower": 25}}, {"type": "cbt_stat_sum_check", "params": {"stats": ["spd", "defense"], "margin": -10}}]},
-      {"effect": "DEF_FROZEN", "target": "foe", "params": {"flat": 20}, "conditions": [{"type": "cbt_stat_sum_check", "params": {"stats": ["spd", "defense"], "margin": -10}}]}
+      {"effect": "DEF_FROZEN", "target": "foe", "params": {"flat": 20}, "conditions": [{"type": "cbt_stat_sum_check", "params": {"stats": ["spd", "defense"], "margin": -10}}]},
+      {"effect": "FLAT_DAMAGE_STRIKE", "target": "ally", "params": {"flat": 10, "strike": "every_strike"}, "conditions": [{"type": "has_status", "params": {"status": "Union"}}]},
+      {"effect": "FLAT_DR_STRIKE", "target": "ally", "params": {"flat": 10, "strike": "every_strike"}, "conditions": [{"type": "has_status", "params": {"status": "Union"}}]}
     ]
   },
   "Blue-Sky Wyvern": {
@@ -254,7 +269,10 @@
     "effects": [
       {"effect": "STAT_DAUNT", "target": "foe", "params": {"stats": ["atk", "spd", "defense", "res"], "flat": 5}, "conditions": []},
       {"effect": "BONUS_NEUT", "target": "foe", "params": {"stats": ["atk", "spd", "defense", "res"]}, "conditions": []},
-      {"effect": "DEF_FROZEN", "target": "foe", "params": {"flat": 10}, "conditions": []}
+      {"effect": "DEF_FROZEN", "target": "foe", "params": {"flat": 10}, "conditions": []},
+      {"effect": "STAT_DAUNT", "target": "enemy", "range": {"rows_cols": 3}, "params": {"stats": ["atk", "spd", "defense", "res"], "flat": 5}, "conditions": []},
+      {"effect": "BONUS_NEUT", "target": "enemy", "range": {"rows_cols": 3}, "params": {"stats": ["atk", "spd", "defense", "res"]}, "conditions": []},
+      {"effect": "DEF_FROZEN", "target": "enemy", "range": {"rows_cols": 3}, "params": {"flat": 10}, "conditions": []}
     ]
   },
   "Chaos Torrent": {
@@ -430,7 +448,8 @@
       {"effect": "STAT_DAUNT", "target": "foe", "params": {"stats": ["atk", "spd", "defense"], "flat": 4}, "conditions": []},
       {"effect": "BONUS_NEUT", "target": "foe", "params": {"stats": ["atk", "spd", "defense", "res"]}, "conditions": []},
       {"effect": "FLAT_DAMAGE_STRIKE", "target": "self", "params": {"flat": 15, "strike": "every_strike"}, "conditions": []},
-      {"effect": "FLAT_DR_STRIKE", "target": "self", "params": {"flat": 15, "strike": "every_strike"}, "conditions": []}
+      {"effect": "FLAT_DR_STRIKE", "target": "self", "params": {"flat": 15, "strike": "every_strike"}, "conditions": []},
+      {"effect": "STAT_DAUNT", "target": "enemy", "range": {"rows_cols": 3}, "params": {"stats": ["atk", "spd", "defense"], "flat": 5}, "conditions": []}
     ]
   },
   "Emerald Impetus": {
@@ -539,7 +558,11 @@
       {"effect": "STAT_DAUNT", "target": "foe", "params": {"stats": ["atk", "defense", "res"], "flat": 5}, "conditions": []},
       {"effect": "FLAT_DAMAGE_STRIKE", "target": "self", "params": {"formula": "unit_cbt_res", "multiplier": 0.2, "strike": "every_strike"}, "conditions": []},
       {"effect": "FLAT_DR_STRIKE", "target": "self", "params": {"formula": "unit_cbt_res", "multiplier": 0.2, "strike": "every_strike"}, "conditions": []},
-      {"effect": "PULSE_STRIKE", "target": "self", "params": {"flat": 2, "strike": "first_strike", "attacker": "foe"}, "conditions": []}
+      {"effect": "PULSE_STRIKE", "target": "self", "params": {"flat": 2, "strike": "first_strike", "attacker": "foe"}, "conditions": []},
+      {"effect": "STAT_DAUNT", "target": "enemy", "params": {"stats": ["atk", "spd", "defense", "res"], "flat": 5}, "conditions": [{"type": "visible_stat_check", "unit": "giver", "params": {"stat": "res", "margin": 1}}]},
+      {"effect": "FLAT_DAMAGE_STRIKE", "target": "ally", "params": {"flat": 10, "strike": "every_strike"}, "conditions": [{"type": "visible_stat_check", "unit": "giver", "params": {"stat": "res", "margin": 1}}]},
+      {"effect": "FU_DENY", "target": "enemy", "params": {}, "conditions": [{"type": "visible_stat_check", "unit": "giver", "params": {"stat": "res", "margin": 1}}]},
+      {"effect": "GFU", "target": "ally", "params": {}, "conditions": [{"type": "visible_stat_check", "unit": "giver", "params": {"stat": "res", "margin": 1}}]}
     ]
   },
   "Impetus Guard": {
@@ -593,7 +616,8 @@
       {"effect": "DEF_NFU", "target": "self", "params": {}, "conditions": []},
       {"effect": "OFF_NFU", "target": "self", "params": {}, "conditions": []},
       {"effect": "OFF_BREATH", "target": "self", "params": {}, "conditions": []},
-      {"effect": "DEF_BREATH", "target": "self", "params": {}, "conditions": []}
+      {"effect": "DEF_BREATH", "target": "self", "params": {}, "conditions": []},
+      {"effect": "FLAT_DAMAGE_STRIKE", "target": "ally", "params": {"flat": 10, "strike": "every_strike"}, "conditions": [{"type": "has_status", "params": {"status": "Empathy"}}, {"not": {"type": "has_status", "params": {"status": "Coax"}}}]}
     ]
   },
   "Matchless Wolf": {
@@ -675,7 +699,7 @@
     "allowed_weapon_types": [],
     "is_arcane": false,
     "is_prf": true,
-    "not_modelled": ["depends on the turn number"],
+    "not_modelled": ["depends on the turn number", "damage cap for allies with Rally Spectrum"],
     "set_by_hand": ["buffs from Assist skills or a second action"],
     "effects": [
       {"effect": "GRANT_STATUS", "target": "self", "params": {"status": "Rally Spectrum"}, "conditions": []},
@@ -696,7 +720,8 @@
     "set_by_hand": ["buffs from Assist skills or a second action"],
     "effects": [
       {"effect": "STAT_DAUNT", "target": "foe", "params": {"stats": ["spd", "res"], "flat": 4}, "conditions": []},
-      {"effect": "FLAT_DAMAGE_STRIKE", "target": "self", "params": {"formula": "allies_with_status", "multiplier": 5, "status": "Preempt Pulse", "max": 15, "strike": "every_strike"}, "conditions": []}
+      {"effect": "FLAT_DAMAGE_STRIKE", "target": "self", "params": {"formula": "allies_with_status", "multiplier": 5, "status": "Preempt Pulse", "max": 15, "strike": "every_strike"}, "conditions": []},
+      {"effect": "FLAT_DAMAGE_STRIKE", "target": "ally", "params": {"flat": 7, "strike": "every_strike"}, "conditions": [{"type": "has_status", "params": {"status": "Preempt Pulse"}}]}
     ]
   },
   "Puissant Squall": {
@@ -779,7 +804,10 @@
       {"effect": "BONUS_NEUT", "target": "foe", "params": {"stats": ["spd", "defense"]}, "conditions": [{"type": "visible_stat_check", "params": {"stat": "res", "margin": 1}}]},
       {"effect": "FLAT_DAMAGE_STRIKE", "target": "self", "params": {"flat": 10, "strike": "every_strike"}, "conditions": [{"type": "visible_stat_check", "params": {"stat": "res", "margin": 1}}]},
       {"effect": "STAT_DAUNT", "target": "foe", "params": {"stats": ["spd", "defense"], "flat": 4}, "conditions": []},
-      {"effect": "FLAT_DAMAGE_STRIKE", "target": "self", "params": {"flat": 8, "strike": "every_strike"}, "conditions": []}
+      {"effect": "FLAT_DAMAGE_STRIKE", "target": "self", "params": {"flat": 8, "strike": "every_strike"}, "conditions": []},
+      {"effect": "STAT_DAUNT", "target": "enemy", "params": {"stats": ["spd", "defense"], "flat": 5}, "conditions": [{"type": "visible_stat_check", "unit": "giver", "params": {"stat": "res", "margin": 1}}]},
+      {"effect": "BONUS_NEUT", "target": "enemy", "params": {"stats": ["spd", "defense"]}, "conditions": [{"type": "visible_stat_check", "unit": "giver", "params": {"stat": "res", "margin": 1}}]},
+      {"effect": "FLAT_DAMAGE_STRIKE", "target": "ally", "params": {"flat": 10, "strike": "every_strike"}, "conditions": [{"type": "visible_stat_check", "unit": "giver", "params": {"stat": "res", "margin": 1}}]}
     ]
   },
   "S/R Detect Aerial": {
@@ -794,7 +822,10 @@
       {"effect": "BONUS_NEUT", "target": "foe", "params": {"stats": ["spd", "res"]}, "conditions": [{"type": "visible_stat_check", "params": {"stat": "res", "margin": 1}}]},
       {"effect": "FLAT_DAMAGE_STRIKE", "target": "self", "params": {"flat": 10, "strike": "every_strike"}, "conditions": [{"type": "visible_stat_check", "params": {"stat": "res", "margin": 1}}]},
       {"effect": "STAT_DAUNT", "target": "foe", "params": {"stats": ["spd", "res"], "flat": 4}, "conditions": []},
-      {"effect": "FLAT_DAMAGE_STRIKE", "target": "self", "params": {"flat": 8, "strike": "every_strike"}, "conditions": []}
+      {"effect": "FLAT_DAMAGE_STRIKE", "target": "self", "params": {"flat": 8, "strike": "every_strike"}, "conditions": []},
+      {"effect": "STAT_DAUNT", "target": "enemy", "params": {"stats": ["spd", "res"], "flat": 5}, "conditions": [{"type": "visible_stat_check", "unit": "giver", "params": {"stat": "res", "margin": 1}}]},
+      {"effect": "BONUS_NEUT", "target": "enemy", "params": {"stats": ["spd", "res"]}, "conditions": [{"type": "visible_stat_check", "unit": "giver", "params": {"stat": "res", "margin": 1}}]},
+      {"effect": "FLAT_DAMAGE_STRIKE", "target": "ally", "params": {"flat": 10, "strike": "every_strike"}, "conditions": [{"type": "visible_stat_check", "unit": "giver", "params": {"stat": "res", "margin": 1}}]}
     ]
   },
   "Spd/Def Allure": {
@@ -843,7 +874,10 @@
       {"effect": "DR_PIERCE", "target": "self", "params": {"value": 50, "strike": "every_strike"}, "conditions": [{"type": "has_status", "params": {"status": "Union"}}]},
       {"effect": "STAT_DAUNT", "target": "foe", "params": {"stats": ["spd", "defense"], "flat": 4}, "conditions": []},
       {"effect": "FLAT_DAMAGE_STRIKE", "target": "self", "params": {"flat": 10, "strike": "every_strike"}, "conditions": []},
-      {"effect": "FLAT_DR_STRIKE", "target": "self", "params": {"flat": 10, "strike": "every_strike"}, "conditions": []}
+      {"effect": "FLAT_DR_STRIKE", "target": "self", "params": {"flat": 10, "strike": "every_strike"}, "conditions": []},
+      {"effect": "FLAT_DAMAGE_STRIKE", "target": "ally", "params": {"formula": "sum_of", "of": [{"formula": "allies_with_status", "multiplier": 1, "flat": 1, "status": "Union"}], "multiplier": 3, "max": 12, "strike": "every_strike"}, "conditions": [{"type": "has_status", "params": {"status": "Union"}}]},
+      {"effect": "GUARD_NEUT", "target": "ally", "params": {}, "conditions": [{"type": "has_status", "params": {"status": "Union"}}]},
+      {"effect": "DR_PIERCE", "target": "ally", "params": {"value": 50, "strike": "every_strike"}, "conditions": [{"type": "has_status", "params": {"status": "Union"}}]}
     ]
   },
   "Spd/Res Union": {
@@ -860,7 +894,10 @@
       {"effect": "DR_PIERCE", "target": "self", "params": {"value": 50, "strike": "every_strike"}, "conditions": [{"type": "has_status", "params": {"status": "Union"}}]},
       {"effect": "STAT_DAUNT", "target": "foe", "params": {"stats": ["spd", "res"], "flat": 4}, "conditions": []},
       {"effect": "FLAT_DAMAGE_STRIKE", "target": "self", "params": {"flat": 10, "strike": "every_strike"}, "conditions": []},
-      {"effect": "FLAT_DR_STRIKE", "target": "self", "params": {"flat": 10, "strike": "every_strike"}, "conditions": []}
+      {"effect": "FLAT_DR_STRIKE", "target": "self", "params": {"flat": 10, "strike": "every_strike"}, "conditions": []},
+      {"effect": "FLAT_DAMAGE_STRIKE", "target": "ally", "params": {"formula": "sum_of", "of": [{"formula": "allies_with_status", "multiplier": 1, "flat": 1, "status": "Union"}], "multiplier": 3, "max": 12, "strike": "every_strike"}, "conditions": [{"type": "has_status", "params": {"status": "Union"}}]},
+      {"effect": "GUARD_NEUT", "target": "ally", "params": {}, "conditions": [{"type": "has_status", "params": {"status": "Union"}}]},
+      {"effect": "DR_PIERCE", "target": "ally", "params": {"value": 50, "strike": "every_strike"}, "conditions": [{"type": "has_status", "params": {"status": "Union"}}]}
     ]
   },
   "Spd/Res Unrest": {
@@ -876,7 +913,10 @@
       {"effect": "DEEP_WOUNDS_POST_CBT", "target": "foe", "params": {}, "conditions": [{"type": "visible_stat_check", "params": {"stat": "res", "margin": 1}}]},
       {"effect": "STAT_DAUNT", "target": "foe", "params": {"stats": ["spd", "res"], "flat": 4}, "conditions": []},
       {"effect": "FLAT_DAMAGE_STRIKE", "target": "self", "params": {"formula": "unit_cbt_res", "multiplier": 0.2, "strike": "every_strike"}, "conditions": []},
-      {"effect": "FLAT_DR_STRIKE", "target": "self", "params": {"formula": "unit_cbt_res", "multiplier": 0.2, "strike": "every_strike"}, "conditions": []}
+      {"effect": "FLAT_DR_STRIKE", "target": "self", "params": {"formula": "unit_cbt_res", "multiplier": 0.2, "strike": "every_strike"}, "conditions": []},
+      {"effect": "STAT_DAUNT", "target": "enemy", "params": {"stats": ["spd", "res"], "formula": "all_bonus_penalty_both", "multiplier": 1, "max": 7}, "conditions": [{"type": "visible_stat_check", "unit": "giver", "params": {"stat": "res", "margin": 1}}]},
+      {"effect": "DEEP_WOUNDS_IN_CBT", "target": "enemy", "params": {}, "conditions": [{"type": "visible_stat_check", "unit": "giver", "params": {"stat": "res", "margin": 1}}]},
+      {"effect": "DEEP_WOUNDS_POST_CBT", "target": "enemy", "params": {}, "conditions": [{"type": "visible_stat_check", "unit": "giver", "params": {"stat": "res", "margin": 1}}]}
     ]
   },
   "Stellar Brace": {
@@ -912,7 +952,17 @@
       {"effect": "STAT_DAUNT", "target": "foe", "params": {"stats": ["atk", "spd", "res"], "flat": 5}, "conditions": []},
       {"effect": "FLAT_DAMAGE_STRIKE", "target": "self", "params": {"formula": "unit_cbt_spd", "multiplier": 0.2, "strike": "every_strike"}, "conditions": []},
       {"effect": "FLAT_DR_STRIKE", "target": "self", "params": {"formula": "unit_cbt_spd", "multiplier": 0.2, "strike": "every_strike"}, "conditions": []},
-      {"effect": "PULSE_STRIKE", "target": "self", "params": {"flat": 2, "strike": "first_follow_up", "attacker": "unit"}, "conditions": []}
+      {"effect": "PULSE_STRIKE", "target": "self", "params": {"flat": 2, "strike": "first_follow_up", "attacker": "unit"}, "conditions": []},
+      {"effect": "STAT_DAUNT", "target": "enemy", "range": {"rows_cols": 3}, "params": {"stats": ["atk", "spd", "defense", "res"], "flat": 5}, "conditions": []},
+      {"effect": "FLASH", "target": "enemy", "range": {"rows_cols": 3}, "params": {}, "conditions": []},
+      {"effect": "STAT_DAUNT", "target": "enemy", "range": {"rows_cols": 3}, "params": {"stats": ["atk"], "formula": "foe_visible_buff", "multiplier": 1, "stat": "atk"}, "conditions": []},
+      {"effect": "STAT_DAUNT", "target": "enemy", "range": {"rows_cols": 3}, "params": {"stats": ["spd"], "formula": "foe_visible_buff", "multiplier": 1, "stat": "spd"}, "conditions": []},
+      {"effect": "STAT_DAUNT", "target": "enemy", "range": {"rows_cols": 3}, "params": {"stats": ["defense"], "formula": "foe_visible_buff", "multiplier": 1, "stat": "defense"}, "conditions": []},
+      {"effect": "STAT_DAUNT", "target": "enemy", "range": {"rows_cols": 3}, "params": {"stats": ["res"], "formula": "foe_visible_buff", "multiplier": 1, "stat": "res"}, "conditions": []},
+      {"effect": "STAT_BOOST", "target": "ally", "range": {"rows_cols": 3, "to": "enemy"}, "params": {"stats": ["atk"], "formula": "foe_visible_buff", "multiplier": 1, "stat": "atk"}, "conditions": []},
+      {"effect": "STAT_BOOST", "target": "ally", "range": {"rows_cols": 3, "to": "enemy"}, "params": {"stats": ["spd"], "formula": "foe_visible_buff", "multiplier": 1, "stat": "spd"}, "conditions": []},
+      {"effect": "STAT_BOOST", "target": "ally", "range": {"rows_cols": 3, "to": "enemy"}, "params": {"stats": ["defense"], "formula": "foe_visible_buff", "multiplier": 1, "stat": "defense"}, "conditions": []},
+      {"effect": "STAT_BOOST", "target": "ally", "range": {"rows_cols": 3, "to": "enemy"}, "params": {"stats": ["res"], "formula": "foe_visible_buff", "multiplier": 1, "stat": "res"}, "conditions": []}
     ]
   },
   "Vengeful Storm": {
