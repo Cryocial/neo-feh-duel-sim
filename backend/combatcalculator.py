@@ -145,6 +145,18 @@ def _distribute_effects(attacker: CombatantState, defender: CombatantState) -> N
         if own.is_initiator:
             own.nb_styles += sum(s.grants_style for s in own.unit.equipped_items)
             own.nb_styles += sum(s.grants_style for s in own.unit.active_statuses)
+        for desc in own.unit.ally_effects:
+            _distribute_from([desc], own, other, ("ally", "enemy"), _preset_color(desc))
+
+
+def _preset_color(desc: dict) -> Color:
+    """The hero's colour a preset support carries. Without it a coloured Feud
+    would miss the support, and any other target would drop it."""
+    if desc.get("target") not in ("ally", "enemy"):
+        raise ValueError(f"a preset support must target 'ally' or 'enemy': {desc}")
+    if desc.get("source_color") not in Color.__members__:
+        raise ValueError(f"a preset support needs its hero's colour in 'source_color': {desc}")
+    return Color[desc["source_color"]]
 
 
 def _distribute_from(descs, own, other, targets, source_color=None):

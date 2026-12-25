@@ -154,6 +154,9 @@ class Unit:
         # Allies supporting this unit in combat. Only the "ally" / "enemy"
         # effects of their skills reach it.
         self.allies: list[Unit] = []
+        # Preset supports picked from a list, with no Unit behind them: raw
+        # "ally" / "enemy" effects, each naming its hero's colour in "source_color".
+        self.ally_effects: list[dict] = []
 
         self._max_cooldown_override: int | None = None
         self.pre_charge = 0

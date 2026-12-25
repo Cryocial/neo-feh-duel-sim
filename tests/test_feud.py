@@ -26,6 +26,8 @@ each live Drive on the foe adds 6 to what I take and each live Crux on me
 takes 6 off what I deal.
 """
 
+import pytest
+
 from backend.build import Unit, Skill, StatBlock, Status
 from backend.constants import MovementType, WeaponType, Color
 from backend.combatcalculator import CombatEngine
@@ -222,6 +224,38 @@ def test_a_start_of_turn_grant_to_allies_does_not_reach_the_foe():
     result = CombatEngine(attacker, supported(Color.COLORLESS)).simulate()
 
     assert (dealt(result), taken(result)) == (20, 5)
+
+
+# ── preset supports ──────────────────────────────────────────────────────────
+
+
+def with_preset(desc):
+    """A green foe with a support picked from a list instead of an ally Unit."""
+    unit = make_unit("D", color=Color.GREEN, hp=100, atk=25)
+    unit.ally_effects.append(desc)
+    return unit
+
+
+def test_feud_treats_a_preset_support_like_an_ally_of_its_colour():
+    blue_drive = {**drive_atk().effects[0], "source_color": "BLUE"}
+
+    kept = CombatEngine(with_feud(["RED"]), with_preset(blue_drive)).simulate()
+    stripped = CombatEngine(with_feud(["BLUE"]), with_preset(blue_drive)).simulate()
+
+    assert taken(kept) == 11
+    assert taken(stripped) == 5
+
+
+@pytest.mark.parametrize("change, message", [
+    ({}, "source_color"),
+    ({"source_color": "PURPLE"}, "source_color"),
+    ({"source_color": "BLUE", "target": "self"}, "target"),
+])
+def test_a_malformed_preset_support_is_rejected(change, message):
+    desc = {**drive_atk().effects[0], **change}
+
+    with pytest.raises(ValueError, match=message):
+        CombatEngine(make_unit("A"), with_preset(desc)).simulate()
 
 
 # ── the worked example: both sides carry Colorless Feud ──────────────────────

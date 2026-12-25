@@ -85,6 +85,8 @@ class Effect:
 
 Ally skills enter through `Unit.allies`, a list of real `Unit`s. Only the `target: "ally"` (Drive) and `target: "enemy"` (Crux) effects of their equipped skills apply, the first to the supported unit, the second to its opponent. Each carries the ally's own colour in `source_color`, which is what `FEUD`'s "disables skills of all blue foes" clause filters on. In its holder's own combat, an `"ally"` / `"enemy"` effect does nothing.
 
+A support picked from a list, such as Alear's 40% damage reduction, has no `Unit` behind it. It goes in `Unit.ally_effects` as a raw effect dict targeting `"ally"` or `"enemy"`, plus a required `"source_color"` key with its hero's colour, so that a coloured Feud treats it like that hero's skill.
+
 ---
 
 ### `Skill`
