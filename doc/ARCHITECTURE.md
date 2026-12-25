@@ -773,7 +773,7 @@ step that consumes it reads it.
 
 14. Call `_evaluate_conditions("post_combat")`: conditions reading what happened in combat, e.g. whether the unit attacked.
 
-15. Call `_resolve_after_combat`: processes `effects_after_combat`. The strike loop has already stopped at the first unit to reach 0 HP. That unit's HP is left as is, so overkill stays negative; it gets no after-combat effect, and the effects its side put on the survivor (`applied_by` `"foe"` / `"enemy"`) don't fire unless their params set `even_if_user_defeated: true`. The survivor's own still do.
+15. Call `_resolve_after_combat`: processes `effects_after_combat`. The strike loop has already stopped at the first unit to reach 0 HP. That unit's HP is left as is, so overkill stays negative; it gets no after-combat effect, and the damage its side put on the survivor (`applied_by` `"foe"` / `"enemy"`) doesn't land unless its params set `even_if_user_defeated: true`. The survivor's own still do.
 
 ---
 
@@ -887,12 +887,12 @@ Processed by `_initialize` before combat begins. These grant visible stats and s
 
 #### `effects_after_combat`
 
-Read by `_resolve_after_combat` once the strike loop is over (step 15). A unit at 0 HP or below gets none of them. The heal, damage and Great Talent effects a dead unit's side put on the survivor only fire when their params set `even_if_user_defeated: true` (optional, default false). That flag is the wiki's "if unit attacked" rule, where the user doesn't need to survive (Pain, Essence Drain), and such effects pair it with the `unit_attacked` condition; plain after-combat and "if unit initiates" effects need the user alive (Fury, Poison Strike). The Deep Wounds rows are checked by `_apply_healing` rather than fired, and the rule doesn't apply to them.
+Read by `_resolve_after_combat` once the strike loop is over (step 15). A unit at 0 HP or below gets none of them. The `DAMAGE_POST_CBT` a dead unit's side put on the survivor only lands when its params set `even_if_user_defeated: true` (optional, default false). That flag is the wiki's "if unit attacked" rule, where the user doesn't need to survive (Pain, Essence Drain), and such effects pair it with the `unit_attacked` condition; plain after-combat and "if unit initiates" effects need the user alive (Fury, Poison Strike). The Deep Wounds rows are checked by `_apply_healing` rather than fired, and the rule doesn't apply to them.
 
 | Effect | FEH accurate Description | Details | `params`|
 |---|---|---|---|
-| `HEAL_POST_CBT` | Restores X HP to unit after combat | **Applied to unit**. Sources add up, the heal goes through the post-combat \[Deep Wounds] check and caps at max HP. | `{ formula: str, multiplier: float, flat: int, min: int, max: int, even_if_user_defeated: bool }` |
-| `GRANT_GREAT_TALENT_POST_CBT` | Grants Great Talent+X to unit's stats after combat, up to a cap | **Granted to unit** once the fight is over, so it never affects this combat. Same per-stat cap rule as `GRANT_GREAT_TALENT`. | `{ stats: { atk: int, spd: int, defense: int, res: int }, max: int, even_if_user_defeated: bool }` |
+| `HEAL_POST_CBT` | Restores X HP to unit after combat | **Applied to unit**. Sources add up, the heal goes through the post-combat \[Deep Wounds] check and caps at max HP. | `{ formula: str, multiplier: float, flat: int, min: int, max: int }` |
+| `GRANT_GREAT_TALENT_POST_CBT` | Grants Great Talent+X to unit's stats after combat, up to a cap | **Granted to unit** once the fight is over, so it never affects this combat. Same per-stat cap rule as `GRANT_GREAT_TALENT`. | `{ stats: { atk: int, spd: int, defense: int, res: int }, max: int }` |
 | `DAMAGE_POST_CBT` | After combat, deals X damage to unit | **Applied to unit**: sits on the unit that takes the damage, so Poison Strike (*"deals 10 damage to foe after combat"*) uses `target: "foe"`, the same way `BURN_DAMAGE` does. Sources add up; floors at 1 HP. | `{ formula: str, multiplier: float, flat: int, min: int, max: int, even_if_user_defeated: bool }` |
 | `DEEP_WOUNDS_POST_CBT` | Unit cannot be healed after combat | **Applied to unit**. Blocks post-combat healing only; `DEEP_WOUNDS_IN_CBT` is checked on its own list and neither gates the other. | `{}` |
 | `NEUT_DEEP_WOUNDS_POST_CBT` | Neutralizes effects that prevent unit from healing after combat | **Applied to unit**. Presence flag, lifts the post-combat block entirely. | `{}` |
