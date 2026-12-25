@@ -686,7 +686,8 @@
     "is_prf": true,
     "not_modelled": ["depends on earlier actions this turn"],
     "effects": [
-      {"effect": "NEUT_HEXBLADE", "target": "self", "params": {}, "conditions": []},
+      {"effect": "NEUT_HEXBLADE_STRIKE", "target": "self", "params": {}, "conditions": []},
+      {"effect": "HEXBLADE_AOE_NEUT", "target": "self", "params": {}, "conditions": []},
       {"effect": "GRANT_STATUS", "target": "self", "params": {"status": "Anathema"}, "conditions": []},
       {"effect": "GRANT_STATUS", "target": "self", "params": {"status": "Empathy"}, "conditions": []},
       {"effect": "FLAT_DAMAGE_STRIKE", "target": "self", "params": {"flat": 7, "strike": "every_strike"}, "conditions": []},
@@ -896,7 +897,8 @@
     "is_arcane": false,
     "is_prf": true,
     "effects": [
-      {"effect": "NEUT_HEXBLADE", "target": "self", "params": {}, "conditions": []},
+      {"effect": "NEUT_HEXBLADE_STRIKE", "target": "self", "params": {}, "conditions": []},
+      {"effect": "HEXBLADE_AOE_NEUT", "target": "self", "params": {}, "conditions": []},
       {"effect": "GRANT_VISIBLE_BUFF", "target": "self", "params": {"stats": {"atk": 6, "res": 6}}, "conditions": []},
       {"effect": "GRANT_STATUS", "target": "self", "params": {"status": "Creation Pulse"}, "conditions": []},
       {"effect": "GRANT_STATUS", "target": "self", "params": {"status": "Canto"}, "conditions": []},
