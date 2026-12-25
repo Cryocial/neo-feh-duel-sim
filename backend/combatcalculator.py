@@ -133,28 +133,29 @@ def _base_combat_range(weapon_type: WeaponType) -> int:
 
 def _distribute_effects(attacker: CombatantState, defender: CombatantState) -> None:
     for own, other in ((attacker, defender), (defender, attacker)):
-        _distribute_from(own.unit.equipped_items, own, other, "self", "foe")
-        _distribute_from(own.unit.active_statuses, own, other, "self", "foe")
+        sources = [*own.unit.equipped_items, *own.unit.active_statuses]
         if own.active_ally_divine_vein:
-            _distribute_from([own.active_ally_divine_vein], own, other, "self", "foe")
-        for support in own.unit.ally_supports:
-            _distribute_from([support.skill], own, other, "ally", "enemy", support.color)
+            sources.append(own.active_ally_divine_vein)
+        for source in sources:
+            _distribute_from(source.effects, own, other, ("self", "foe"))
+        for ally in own.unit.allies:
+            for item in ally.equipped_items:
+                _distribute_from(item.effects, own, other, ("ally", "enemy"), ally.color)
         # Styles are a player-phase action: only the initiator's count.
         if own.is_initiator:
             own.nb_styles += sum(s.grants_style for s in own.unit.equipped_items)
             own.nb_styles += sum(s.grants_style for s in own.unit.active_statuses)
 
 
-def _distribute_from(sources, own, other, self_tag, foe_tag, source_color=None):
-    """Routes each source's effects: target "self" into `own`'s lists tagged
-    self_tag, target "foe" into `other`'s tagged foe_tag."""
-    for source in sources:
-        for desc in source.effects:
-            is_self = desc["target"] == "self"
-            effect = build_effect(
-                desc, applied_by=self_tag if is_self else foe_tag, source_color=source_color
-            )
-            _add_to_bucket(own if is_self else other, effect)
+def _distribute_from(descs, own, other, targets, source_color=None):
+    """Routes the effects whose target is in `targets`: "self" and "ally" into
+    `own`'s lists, "foe" and "enemy" into `other`'s. A unit in combat applies
+    its "self" / "foe" effects, an ally supporting it its "ally" / "enemy" ones."""
+    for desc in descs:
+        target = desc["target"]
+        if target in targets:
+            effect = build_effect(desc, applied_by=target, source_color=source_color)
+            _add_to_bucket(own if target in ("self", "ally") else other, effect)
 
 
 def _owner_and_opponent(effect: Effect, holder: CombatantState, foe: CombatantState):
@@ -295,8 +296,9 @@ class CombatEngine:
                     ):
                         continue
                     target = desc["target"]
-                    applied_by = "self" if target == "self" else "foe"
-                    effect = build_effect(desc, applied_by=applied_by)
+                    if target not in ("self", "foe"):
+                        continue
+                    effect = build_effect(desc, applied_by=target)
                     tgt = state if target == "self" else foe
                     tgt.effects_start_of_turn.append(effect)
 

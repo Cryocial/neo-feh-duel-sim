@@ -88,6 +88,11 @@ EFFECT_LIST_MAP: dict[EffectType, str] = {
 }
 
 
+# From the skill holder's side: "ally" is the holder's allies, "enemy" the foe
+# those allies are fighting.
+EFFECT_TARGETS = ("self", "foe", "ally", "enemy")
+
+
 @dataclass
 class Effect:
     type: EffectType
@@ -135,8 +140,8 @@ def validate_effect_desc(desc: dict) -> list[str]:
         return [f"unknown effect type {desc.get('effect')!r}"]
     if effect_type not in EFFECT_LIST_MAP:
         problems.append(f"{effect_type.value} has no EFFECT_LIST_MAP entry")
-    if desc.get("target") not in ("self", "foe"):
-        problems.append(f"target must be 'self' or 'foe', got {desc.get('target')!r}")
+    if desc.get("target") not in EFFECT_TARGETS:
+        problems.append(f"target must be one of {EFFECT_TARGETS}, got {desc.get('target')!r}")
     params = desc.get("params", {})
     missing = REQUIRED_PARAMS.get(effect_type, frozenset()) - params.keys()
     if missing:
