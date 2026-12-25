@@ -1,5 +1,5 @@
 from dataclasses import dataclass
-from typing import Literal
+from typing import Literal, TYPE_CHECKING
 from .constants import (
     COMBAT_STATS,
     COMBINING_FORMULAS,
@@ -9,6 +9,10 @@ from .constants import (
     STRIKE_VALUES,
 )
 from .conditions import CONDITION_REGISTRY, Condition, build_conditions
+
+# prevents circular imports with combatcalculator.py
+if TYPE_CHECKING:
+    from .combatcalculator import CombatantState
 
 EFFECT_LIST_MAP: dict[EffectType, str] = {
     # ── AoE ──────────────────────────────────────────────────────────────
@@ -94,6 +98,11 @@ EFFECT_LIST_MAP: dict[EffectType, str] = {
     EffectType.NEUT_DEEP_WOUNDS_POST_CBT: "effects_after_combat",
     EffectType.REDUCE_DEEP_WOUNDS_POST_CBT: "effects_after_combat",
 }
+
+
+# From the skill holder's side: "ally" is the holder's allies, "enemy" the foe
+# those allies are fighting.
+EFFECT_TARGETS = ("self", "foe", "ally", "enemy")
 
 
 @dataclass
@@ -183,6 +192,22 @@ def _formula_names(params: dict):
         yield from _formula_names(block)
 
 
+def _range_problems(desc: dict) -> list[str]:
+    if desc.get("target") not in ("ally", "enemy"):
+        return ["only 'ally' and 'enemy' effects have a range"]
+    reach = desc["range"]
+    valid = (
+        isinstance(reach, dict)
+        and reach
+        and reach.keys() <= {"spaces", "rows_cols"}
+        and all(isinstance(n, int) and n > 0 for n in reach.values())
+        and reach.get("rows_cols", 1) % 2 == 1
+    )
+    if valid:
+        return []
+    return [f"range must give 'spaces' and/or an odd 'rows_cols', got {reach!r}"]
+
+
 def validate_effect_desc(desc: dict) -> list[str]:
     """Returns every problem with a raw effect dict, empty if it is well-formed.
     Shared by build_effect (raises) and the data-integrity tests (reports)."""
@@ -204,8 +229,10 @@ def validate_effect_desc(desc: dict) -> list[str]:
                 f"{effect_type.value} is applied right after the {limit!r} pass, "
                 f"so it cannot be gated on {too_late} conditions"
             )
-    if desc.get("target") not in ("self", "foe"):
-        problems.append(f"target must be 'self' or 'foe', got {desc.get('target')!r}")
+    if desc.get("target") not in EFFECT_TARGETS:
+        problems.append(f"target must be one of {EFFECT_TARGETS}, got {desc.get('target')!r}")
+    if "range" in desc:
+        problems.extend(_range_problems(desc))
     params = desc.get("params", {})
     missing = REQUIRED_PARAMS.get(effect_type, frozenset()) - params.keys()
     if missing:
@@ -258,7 +285,12 @@ def validate_effect_desc(desc: dict) -> list[str]:
     return problems
 
 
-def build_effect(desc: dict, applied_by: str, source_color: Color | None = None) -> Effect:
+def build_effect(
+    desc: dict,
+    applied_by: str,
+    source_color: Color | None = None,
+    giver: "CombatantState | None" = None,
+) -> Effect:
     problems = validate_effect_desc(desc)
     if problems:
         raise ValueError(
@@ -268,6 +300,6 @@ def build_effect(desc: dict, applied_by: str, source_color: Color | None = None)
         type=EffectType(desc["effect"]),
         applied_by=applied_by,
         params=desc.get("params", {}),
-        conditions=build_conditions(desc.get("conditions", [])),
+        conditions=build_conditions(desc.get("conditions", []), giver),
         source_color=source_color,
     )

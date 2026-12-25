@@ -91,14 +91,6 @@ class DivineVein:
     effects: list[dict]
 
 
-@dataclass(frozen=True)
-class AllySupport:
-    """A skill an ally has equipped whose in-combat effects reach this unit
-    (Drive) or its foe (Crux), tagged with the ally's colour for Feud."""
-    skill: Skill
-    color: Color
-
-
 class Unit:
     """
     The primary Unit class representing a hero in the game.
@@ -159,7 +151,9 @@ class Unit:
         self.visible_buffs = StatBlock()
         self.visible_debuffs = StatBlock()
         self.active_statuses: list[Status] = []
-        self.ally_supports: list[AllySupport] = []
+        # Allies supporting this unit in combat. Only the "ally" / "enemy"
+        # effects of their skills reach it.
+        self.allies: list[Unit] = []
 
         self._max_cooldown_override: int | None = None
         self.pre_charge = 0
@@ -174,6 +168,9 @@ class Unit:
         self.style_enabled = False
         self.spaces_moved = 0
         self.chosen_range: int | None = None
+        # (column, row) on the map, to tell which supports reach this unit or
+        # its foe. None when the user hasn't placed the unit.
+        self.position: tuple[int, int] | None = None
         self.allies_within_1_space = 0
         self.allies_within_2_spaces = 0
         self.allies_within_3_spaces = 0
