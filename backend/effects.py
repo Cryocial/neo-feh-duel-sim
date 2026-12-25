@@ -1,5 +1,5 @@
 from dataclasses import dataclass
-from typing import Literal
+from typing import Literal, TYPE_CHECKING
 from .constants import (
     COMBAT_STATS,
     COMBINING_FORMULAS,
@@ -9,6 +9,10 @@ from .constants import (
     STRIKE_VALUES,
 )
 from .conditions import CONDITION_REGISTRY, Condition, build_conditions
+
+# prevents circular imports with combatcalculator.py
+if TYPE_CHECKING:
+    from .combatcalculator import CombatantState
 
 EFFECT_LIST_MAP: dict[EffectType, str] = {
     # ── AoE ──────────────────────────────────────────────────────────────
@@ -263,7 +267,12 @@ def validate_effect_desc(desc: dict) -> list[str]:
     return problems
 
 
-def build_effect(desc: dict, applied_by: str, source_color: Color | None = None) -> Effect:
+def build_effect(
+    desc: dict,
+    applied_by: str,
+    source_color: Color | None = None,
+    giver: "CombatantState | None" = None,
+) -> Effect:
     problems = validate_effect_desc(desc)
     if problems:
         raise ValueError(
@@ -273,6 +282,6 @@ def build_effect(desc: dict, applied_by: str, source_color: Color | None = None)
         type=EffectType(desc["effect"]),
         applied_by=applied_by,
         params=desc.get("params", {}),
-        conditions=build_conditions(desc.get("conditions", [])),
+        conditions=build_conditions(desc.get("conditions", []), giver),
         source_color=source_color,
     )
