@@ -12,7 +12,7 @@ Setup choices that keep expected damage exact and hand-verifiable:
   - no specials / no other skills, so damage per hit = atk - def
 """
 
-from backend.build import Unit, Status
+from backend.build import Unit, Skill, StatBlock, Status
 from backend.constants import MovementType, WeaponType, Color
 from backend.combatcalculator import CombatEngine
 
@@ -47,13 +47,30 @@ def atk_boost_status(amount=10):
     )
 
 
-# ── baseline: no skills, pure stat combat ─────────────────────────────────────
+def sword(might):
+    """A weapon with Might and no effects."""
+    return Skill(
+        name="Test Sword",
+        slot="weapon",
+        might=might,
+        slaying=0,
+        cooldown=0,
+        visible_stats=StatBlock(),
+        effects=[],
+        allowed_movement_types=[],
+        allowed_weapon_types=[],
+    )
+
+
+# ── baseline: no effects, pure stat combat ────────────────────────────────────
 
 
 def test_plain_combat_runs_and_deals_damage():
     """Two equal-speed units, attacker 40 atk vs 20 def -> 20 dmg per hit.
+    The attacker's 40 is 24 of its own plus a Might 16 weapon.
     No follow-ups (spd equal), so attacker hits once, defender retaliates once."""
-    attacker = make_unit("A", atk=40, defense=20, spd=10)
+    attacker = make_unit("A", atk=24, defense=20, spd=10)
+    attacker.weapon = sword(might=16)
     defender = make_unit("D", atk=30, defense=20, spd=10)
 
     result = CombatEngine(attacker, defender).simulate()
