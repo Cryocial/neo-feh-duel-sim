@@ -102,6 +102,18 @@ def test_a_crux_is_measured_to_the_foe():
     assert reaches(drive({"rows_cols": 3}), (0, 5)) is False
 
 
+def test_to_measures_the_range_to_the_other_unit():
+    """"Foes within 3 rows or 3 columns ... suffer +10 damage" sits on the ally
+    but asks where the foe is. (0, 5) is near the foe only, (0, 2) the ally only."""
+    near_foe = {"rows_cols": 3, "to": "enemy"}
+    near_ally = {"rows_cols": 3, "to": "ally"}
+
+    assert reaches(drive(near_foe), (0, 5)) is True
+    assert reaches(drive(near_foe), (0, 2)) is False
+    assert reaches(crux(near_ally), (0, 5)) is False
+    assert reaches(crux(near_ally), (0, 2)) is True
+
+
 def test_an_effect_without_a_range_reaches_the_whole_map():
     assert reaches(drive(None), (0, 0), attacker_at=(5, 6), foe_at=(5, 7)) is True
 
@@ -117,6 +129,8 @@ def test_a_support_counts_when_the_units_are_not_placed():
     {"range": {}},
     {"range": {"tiles": 2}},
     {"range": 3},
+    {"range": {"to": "enemy"}},
+    {"range": {"spaces": 2, "to": "foe"}},
     {"target": "self"},
 ])
 def test_a_malformed_range_is_rejected(change):

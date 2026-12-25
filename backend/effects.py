@@ -138,16 +138,20 @@ def _range_problems(desc: dict) -> list[str]:
     if desc.get("target") not in ("ally", "enemy"):
         return ["only 'ally' and 'enemy' effects have a range"]
     reach = desc["range"]
-    valid = (
-        isinstance(reach, dict)
-        and reach
-        and reach.keys() <= {"spaces", "rows_cols"}
-        and all(isinstance(n, int) and n > 0 for n in reach.values())
-        and reach.get("rows_cols", 1) % 2 == 1
-    )
-    if valid:
-        return []
-    return [f"range must give 'spaces' and/or an odd 'rows_cols', got {reach!r}"]
+    if isinstance(reach, dict):
+        sizes = {key: n for key, n in reach.items() if key != "to"}
+        if (
+            sizes
+            and sizes.keys() <= {"spaces", "rows_cols"}
+            and all(isinstance(n, int) and n > 0 for n in sizes.values())
+            and sizes.get("rows_cols", 1) % 2 == 1
+            and reach.get("to", "ally") in ("ally", "enemy")
+        ):
+            return []
+    return [
+        "range must give 'spaces' and/or an odd 'rows_cols', and 'to' can only be "
+        f"'ally' or 'enemy', got {reach!r}"
+    ]
 
 
 def validate_effect_desc(desc: dict) -> list[str]:
