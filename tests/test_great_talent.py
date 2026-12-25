@@ -54,7 +54,7 @@ def grant(effect, stats, cap=None):
 
 def lull():
     return Status(name="Lull", type="bonus", effects=[{
-        "effect": "BONUS_NEUT", "target": "self", "params": {"stats": list(COMBAT_STATS)},
+        "effect": "BONUS_NEUT", "target": "foe","params": {"stats": list(COMBAT_STATS)},
         "conditions": [],
     }])
 

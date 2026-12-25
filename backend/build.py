@@ -91,14 +91,6 @@ class DivineVein:
     effects: list[dict]
 
 
-@dataclass(frozen=True)
-class AllySupport:
-    """A skill an ally has equipped whose in-combat effects reach this unit
-    (Drive) or its foe (Crux), tagged with the ally's colour for Feud."""
-    skill: Skill
-    color: Color
-
-
 class Unit:
     """
     The primary Unit class representing a hero in the game.
@@ -159,7 +151,9 @@ class Unit:
         self.visible_buffs = StatBlock()
         self.visible_debuffs = StatBlock()
         self.active_statuses: list[Status] = []
-        self.ally_supports: list[AllySupport] = []
+        # Allies supporting this unit in combat. Only the "ally" / "enemy"
+        # effects of their skills reach it.
+        self.allies: list[Unit] = []
 
         self._max_cooldown_override: int | None = None
         self.pre_charge = 0
@@ -311,18 +305,20 @@ class Unit:
         ]
 
     def stat_before_bonuses(self, name: str) -> int:
-        """base + Great Talent + skill stats, without buffs or debuffs."""
+        """base + Great Talent + skill stats + weapon Might (Atk only), without
+        buffs or debuffs."""
+        might = self.weapon.might if name == "atk" and self.weapon else 0
         return (
             getattr(self.base_stats, name)
             + getattr(self.great_talent, name)
             + sum(getattr(item.visible_stats, name) for item in self.equipped_items)
+            + might
         )
 
     def is_physical(self) -> bool:
-        """Returns True if the unit's weapon type is physical (not magic/staff/beast)."""
+        """Returns True if the unit's weapon type is physical (not tome/staff/dragon)."""
         return self.weapon_type not in {
             WeaponType.TOME,
             WeaponType.STAFF,
             WeaponType.DRAGON,
-            WeaponType.BEAST,
         }
