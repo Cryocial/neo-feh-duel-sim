@@ -1095,7 +1095,9 @@ class CombatEngine:
                     total_pulse += pulse
 
             total_scowl = sum(
-                self._resolve_formula(e.params, unit_state, foe_state)
+                self._resolve_formula(
+                    e.params, *_owner_and_opponent(e, unit_state, foe_state)
+                )
                 for e in unit_state.effects_on_strike
                 if e.type == EffectType.SCOWL_STRIKE
                 and self._attacker_matches(role, e)
