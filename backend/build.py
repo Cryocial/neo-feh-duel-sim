@@ -91,6 +91,14 @@ class DivineVein:
     effects: list[dict]
 
 
+@dataclass(frozen=True)
+class AllySupport:
+    """A skill an ally has equipped whose in-combat effects reach this unit
+    (Drive) or its foe (Crux), tagged with the ally's colour for Feud."""
+    skill: Skill
+    color: Color
+
+
 class Unit:
     """
     The primary Unit class representing a hero in the game.
@@ -151,12 +159,18 @@ class Unit:
         self.visible_buffs = StatBlock()
         self.visible_debuffs = StatBlock()
         self.active_statuses: list[Status] = []
+        self.ally_supports: list[AllySupport] = []
 
         self._max_cooldown_override: int | None = None
         self.pre_charge = 0
 
         self._initialize_stats()
         self.first_combat_of_turn = True
+        # Scenario facts the user sets; the engine never counts turns or
+        # tracks transformation itself, it just reads these.
+        self.is_transformed = False
+        self.is_savior = False
+        self.turn_window_active = False
         self.style_enabled = False
         self.chosen_range: int | None = None
         self.allies_within_1_space = 0

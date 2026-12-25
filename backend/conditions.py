@@ -6,7 +6,9 @@ from typing import Callable, Literal, TYPE_CHECKING
 if TYPE_CHECKING:
     from .combatcalculator import CombatantState
 
-Timing = Literal["static", "post_aoe", "post_combat_stats", "post_strike_sequence"]
+Timing = Literal[
+    "static", "post_aoe", "post_combat_stats", "post_strike_sequence", "post_combat"
+]
 
 # ── evaluator functions ──────────────────────────────────────────────────────
 
@@ -79,12 +81,45 @@ def _evaluate_first_combat_of_turn(params: dict) -> Callable:
     return evaluate
 
 
+def _make_unit_flag_evaluator(attr: str) -> Callable[[dict], Callable]:
+    """Factory for conditions that read a boolean the user set on the Unit
+    (is_transformed, is_savior, turn_window_active): scenario facts the
+    engine doesn't compute, only checks. `target` picks whose flag."""
+
+    def builder(params: dict) -> Callable:
+        target_str = params.get("target", "self")
+
+        def evaluate(unit: "CombatantState", foe: "CombatantState") -> bool:
+            target = unit if target_str == "self" else foe
+            return getattr(target.unit, attr)
+
+        return evaluate
+
+    return builder
+
+
+_evaluate_is_transformed = _make_unit_flag_evaluator("is_transformed")
+_evaluate_savior = _make_unit_flag_evaluator("is_savior")
+_evaluate_turn_window = _make_unit_flag_evaluator("turn_window_active")
+
+
 def _evaluate_foe_weapon_type(params: dict) -> Callable:
     """Checks if the foe's weapon matches a specific list."""
     valid_types = params.get("types", [])
 
     def evaluate(unit: "CombatantState", foe: "CombatantState") -> bool:
         return foe.unit.weapon_type.name in valid_types
+
+    return evaluate
+
+
+def _evaluate_foe_color(params: dict) -> Callable:
+    """Checks if the foe's colour is in a list (the colour-gated half of a
+    Feud skill: "if in combat against a blue foe, inflicts -4")."""
+    colors = params["colors"]
+
+    def evaluate(unit: "CombatantState", foe: "CombatantState") -> bool:
+        return foe.unit.color.name in colors
 
     return evaluate
 
@@ -203,6 +238,16 @@ def _evaluate_triggers_brave(params: dict) -> Callable:
     return evaluate
 
 
+def _evaluate_unit_attacked(params: dict) -> Callable:
+    """Checks if the unit struck at least once this combat ("if unit
+    attacked"). It doesn't need to initiate, deal damage or survive."""
+
+    def evaluate(unit: "CombatantState", foe: "CombatantState") -> bool:
+        return unit.strike_count > 0
+
+    return evaluate
+
+
 def _evaluate_potent_spd_check(params: dict) -> Callable:
     """Standard Potent trigger. A normal follow-up needs spd_diff >= 5; Potent
     lowers that requirement by `spd_lower`, so it triggers when
@@ -275,7 +320,11 @@ CONDITION_REGISTRY: dict[str, tuple[Timing, Callable[[dict], Callable]]] = {
     "spaces_moved": ("static", _evaluate_spaces_moved),
     "ally_within_spaces": ("static", _evaluate_ally_within_spaces),
     "first_combat_of_turn": ("static", _evaluate_first_combat_of_turn),
+    "is_transformed": ("static", _evaluate_is_transformed),
+    "savior": ("static", _evaluate_savior),
+    "turn_window": ("static", _evaluate_turn_window),
     "foe_weapon_type": ("static", _evaluate_foe_weapon_type),
+    "foe_color": ("static", _evaluate_foe_color),
     "is_engaged": ("static", _evaluate_is_engaged),
     "style_enabled": ("static", _evaluate_style_enabled),
     "potent_patience": ("static", _evaluate_potent_patience),
@@ -287,6 +336,7 @@ CONDITION_REGISTRY: dict[str, tuple[Timing, Callable[[dict], Callable]]] = {
     "cbt_stat_sum_check": ("post_combat_stats", _evaluate_cbt_stat_sum_check),
     "potent_spd_check": ("post_combat_stats", _evaluate_potent_spd_check),
     "triggers_brave": ("post_strike_sequence", _evaluate_triggers_brave),
+    "unit_attacked": ("post_combat", _evaluate_unit_attacked),
 }
 
 # ── classes ─────────────────────────────────────────────────────────────────

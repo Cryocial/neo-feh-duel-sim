@@ -41,8 +41,6 @@ UNTESTED_EFFECT_TYPES = frozenset(
         "NEUT_DEEP_WOUNDS_IN_CBT",
         "REDUCE_DEEP_WOUNDS_IN_CBT",
         "STAFF_FULL_DAMAGE",
-        "HEAL_POST_CBT",
-        "DAMAGE_POST_CBT",
         "DEEP_WOUNDS_POST_CBT",
         "REDUCE_DEEP_WOUNDS_POST_CBT",
         "NEUT_DEEP_WOUNDS_POST_CBT",
@@ -62,7 +60,6 @@ UNTESTED_CONDITION_TYPES = frozenset(
         "ally_within_spaces",
         "foe_initiates",
         "is_engaged",
-        "unit_initiates",
     }
 )
 
