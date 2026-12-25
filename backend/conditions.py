@@ -540,7 +540,19 @@ def _check_allof(
 # ── builders ─────────────────────────────────────────────────────────────────
 
 
-def _build_atomic_condition(data: dict) -> AtomicCondition:
+def _bind_to_giver(
+    c_type: str, timing: Timing, func: Callable, giver: CombatantState | None
+) -> Callable:
+    """Makes a condition read the ally giving the effect as "unit", in place of
+    the unit it supports: "if foe's Res < unit's Res" on a Drive or a Crux."""
+    if giver is None:
+        raise ValueError(f"{c_type} checks the giver, but no ally gives this effect")
+    if timing not in ("static", "post_aoe"):
+        raise ValueError(f"{c_type} can't check the giver: it isn't in this combat")
+    return lambda unit, foe: func(giver, foe)
+
+
+def _build_atomic_condition(data: dict, giver: CombatantState | None) -> AtomicCondition:
     c_type = data["type"]
     params = data.get("params", {})
 
@@ -548,24 +560,24 @@ def _build_atomic_condition(data: dict) -> AtomicCondition:
         raise ValueError(f"Unknown condition type: {c_type}")
 
     timing, func_builder = CONDITION_REGISTRY[c_type]
+    func = func_builder(params)
+    if data.get("unit") == "giver":
+        func = _bind_to_giver(c_type, timing, func, giver)
 
-    return AtomicCondition(
-        type=c_type,
-        params=params,
-        timing=timing,
-        func=func_builder(params),
-    )
+    return AtomicCondition(type=c_type, params=params, timing=timing, func=func)
 
 
-def _build_condition(data: dict) -> Condition:
+def _build_condition(data: dict, giver: CombatantState | None) -> Condition:
     if "any_of" in data:
-        return AnyOf(conditions=[_build_condition(c) for c in data["any_of"]])
+        return AnyOf(conditions=[_build_condition(c, giver) for c in data["any_of"]])
     if "all_of" in data:
-        return AllOf(conditions=[_build_condition(c) for c in data["all_of"]])
+        return AllOf(conditions=[_build_condition(c, giver) for c in data["all_of"]])
     if "not" in data:
-        return Not(condition=_build_condition(data["not"]))
-    return _build_atomic_condition(data)
+        return Not(condition=_build_condition(data["not"], giver))
+    return _build_atomic_condition(data, giver)
 
 
-def build_conditions(data_list: list[dict]) -> list[Condition]:
-    return [_build_condition(c) for c in data_list]
+def build_conditions(
+    data_list: list[dict], giver: CombatantState | None = None
+) -> list[Condition]:
+    return [_build_condition(c, giver) for c in data_list]
