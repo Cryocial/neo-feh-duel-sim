@@ -113,6 +113,75 @@ def _evaluate_foe_weapon_type(params: dict) -> Callable:
     return evaluate
 
 
+def _evaluate_foe_movement_type(params: dict) -> Callable:
+    """Checks if the foe's movement type is in a list."""
+    valid_types = params["types"]
+
+    def evaluate(unit: "CombatantState", foe: "CombatantState") -> bool:
+        return foe.unit.movement_type.name in valid_types
+
+    return evaluate
+
+
+def _evaluate_special_type(params: dict) -> Callable:
+    """Checks the equipped Special's type. "If unit's attack can trigger unit's
+    Special" is types ["OFF"]; an area-of-effect Special is ["AOE"]."""
+    valid_types = params["types"]
+    target_str = params.get("target", "self")
+
+    def evaluate(unit: "CombatantState", foe: "CombatantState") -> bool:
+        target = unit if target_str == "self" else foe
+        return target.special_type.name in valid_types
+
+    return evaluate
+
+
+def _evaluate_special_accelerated(params: dict) -> Callable:
+    """Checks if the unit's maximum Special cooldown is reduced ("Special
+    trigger is accelerated"), which some skills treat like "attacks twice"."""
+    target_str = params.get("target", "self")
+
+    def evaluate(unit: "CombatantState", foe: "CombatantState") -> bool:
+        target = unit if target_str == "self" else foe
+        special = target.unit.special
+        return special is not None and target.unit.max_cooldown < special.cooldown
+
+    return evaluate
+
+
+def _evaluate_has_status(params: dict) -> Callable:
+    """Checks if a named status is active, granted this turn or brought in."""
+    name = params["status"]
+    target_str = params.get("target", "self")
+
+    def evaluate(unit: "CombatantState", foe: "CombatantState") -> bool:
+        target = unit if target_str == "self" else foe
+        return any(s.name == name for s in target.statuses)
+
+    return evaluate
+
+
+_COLOR_BEATS = {"RED": "GREEN", "GREEN": "BLUE", "BLUE": "RED"}
+
+
+def _evaluate_weapon_triangle(params: dict) -> Callable:
+    """Checks the colour match-up: state is "advantage", "disadvantage" or
+    "both_colorless". Reads the units' own colours only."""
+    state = params["state"]
+    if state not in ("advantage", "disadvantage", "both_colorless"):
+        raise ValueError(f"Unknown weapon_triangle state: {state!r}")
+
+    def evaluate(unit: "CombatantState", foe: "CombatantState") -> bool:
+        own, other = unit.unit.color.name, foe.unit.color.name
+        if state == "both_colorless":
+            return own == other == "COLORLESS"
+        if state == "disadvantage":
+            own, other = other, own
+        return _COLOR_BEATS.get(own) == other
+
+    return evaluate
+
+
 def _evaluate_foe_color(params: dict) -> Callable:
     """Checks if the foe's colour is in a list (the colour-gated half of a
     Feud skill: "if in combat against a blue foe, inflicts -4")."""
@@ -218,6 +287,23 @@ def _evaluate_num_bonus_penalty_total(params: dict) -> Callable:
     return evaluate
 
 
+def _evaluate_status_count(params: dict) -> Callable:
+    """Counts one kind of status on one side: "if Penalty effects are active
+    on foe" is kind "penalty", target "foe". Stat bonuses and penalties don't
+    count, as in bonus_penalty_total."""
+    kind = params["kind"]
+    if kind not in ("bonus", "penalty"):
+        raise ValueError(f"Unknown status_count kind: {kind!r}")
+    min_count = params.get("min_count", 1)
+    target_str = params.get("target", "self")
+
+    def evaluate(unit: "CombatantState", foe: "CombatantState") -> bool:
+        target = unit if target_str == "self" else foe
+        return getattr(target, f"{kind}_count") >= min_count
+
+    return evaluate
+
+
 def _evaluate_is_engaged(params: dict) -> Callable:
     """Salvaged from Fell Spirit: Checks if either unit is Engaged."""
 
@@ -244,6 +330,15 @@ def _evaluate_unit_attacked(params: dict) -> Callable:
 
     def evaluate(unit: "CombatantState", foe: "CombatantState") -> bool:
         return unit.strike_count > 0
+
+    return evaluate
+
+
+def _evaluate_special_triggered(params: dict) -> Callable:
+    """Checks if the unit's Special triggered this combat, area-of-effect included."""
+
+    def evaluate(unit: "CombatantState", foe: "CombatantState") -> bool:
+        return unit.special_use_count > 0
 
     return evaluate
 
@@ -325,6 +420,12 @@ CONDITION_REGISTRY: dict[str, tuple[Timing, Callable[[dict], Callable]]] = {
     "turn_window": ("static", _evaluate_turn_window),
     "foe_weapon_type": ("static", _evaluate_foe_weapon_type),
     "foe_color": ("static", _evaluate_foe_color),
+    "foe_movement_type": ("static", _evaluate_foe_movement_type),
+    "status_count": ("static", _evaluate_status_count),
+    "special_type": ("static", _evaluate_special_type),
+    "special_accelerated": ("static", _evaluate_special_accelerated),
+    "has_status": ("static", _evaluate_has_status),
+    "weapon_triangle": ("static", _evaluate_weapon_triangle),
     "is_engaged": ("static", _evaluate_is_engaged),
     "style_enabled": ("static", _evaluate_style_enabled),
     "potent_patience": ("static", _evaluate_potent_patience),
@@ -337,6 +438,7 @@ CONDITION_REGISTRY: dict[str, tuple[Timing, Callable[[dict], Callable]]] = {
     "potent_spd_check": ("post_combat_stats", _evaluate_potent_spd_check),
     "triggers_brave": ("post_strike_sequence", _evaluate_triggers_brave),
     "unit_attacked": ("post_combat", _evaluate_unit_attacked),
+    "special_triggered": ("post_combat", _evaluate_special_triggered),
 }
 
 # ── classes ─────────────────────────────────────────────────────────────────
@@ -360,7 +462,12 @@ class AllOf:
     conditions: list[Condition]
 
 
-Condition = AtomicCondition | AnyOf | AllOf
+@dataclass
+class Not:
+    condition: Condition
+
+
+Condition = AtomicCondition | AnyOf | AllOf | Not
 
 
 def check_condition(
@@ -375,7 +482,21 @@ def check_condition(
         return cond.func(unit, foe)
     if isinstance(cond, AllOf):
         return _check_allof(cond, timing, unit, foe)
+    if isinstance(cond, Not):
+        result = check_condition(cond.condition, timing, unit, foe)
+        return None if result is None else not result
     return _check_anyof(cond, timing, unit, foe)
+
+
+def evaluate_now(cond: Condition, unit: CombatantState, foe: CombatantState) -> bool:
+    """Evaluates a whole condition tree at once, ignoring timings. For
+    start-of-turn grants, which resolve before the timed passes begin."""
+    if isinstance(cond, AtomicCondition):
+        return cond.func(unit, foe)
+    if isinstance(cond, Not):
+        return not evaluate_now(cond.condition, unit, foe)
+    results = (evaluate_now(c, unit, foe) for c in cond.conditions)
+    return all(results) if isinstance(cond, AllOf) else any(results)
 
 
 def _check_anyof(
@@ -441,6 +562,8 @@ def _build_condition(data: dict) -> Condition:
         return AnyOf(conditions=[_build_condition(c) for c in data["any_of"]])
     if "all_of" in data:
         return AllOf(conditions=[_build_condition(c) for c in data["all_of"]])
+    if "not" in data:
+        return Not(condition=_build_condition(data["not"]))
     return _build_atomic_condition(data)
 
 

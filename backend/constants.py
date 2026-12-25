@@ -127,6 +127,7 @@ class EffectType(str, Enum):
     REDUCE_DEEP_WOUNDS_IN_CBT = "REDUCE_DEEP_WOUNDS_IN_CBT"
     TRIANGLE_ADEPT = "TRIANGLE_ADEPT"
     CANCEL_AFFINITY = "CANCEL_AFFINITY"
+    COLORLESS_ADVANTAGE = "COLORLESS_ADVANTAGE"
     STAFF_FULL_DAMAGE = "STAFF_FULL_DAMAGE"
     MIRACLE = "MIRACLE"
     MIRACLE_NEUT = "MIRACLE_NEUT"
@@ -161,6 +162,8 @@ class StrikeMatch(str, Enum):
     FOE_SPECIAL_READY = "foe_special_ready"
     ANY_SPECIAL_READY = "any_special_ready"
     ANY_SPECIAL_READY_OR_TRIGGERED = "any_special_ready_or_triggered"
+    UNIT_SPECIAL_READY_OR_TRIGGERED = "unit_special_ready_or_triggered"
+    FOE_SPECIAL_READY_OR_TRIGGERED = "foe_special_ready_or_triggered"
 
 
 STRIKE_VALUES: frozenset[str] = frozenset(m.value for m in StrikeMatch)
@@ -185,7 +188,53 @@ FORMULA_NAMES: frozenset[str] = frozenset(
         "unit_cbt_res",
         "max_cooldown",
         "num_bonus_and_penalties_on_unit",
+        "foe_bonus_count",
+        "unit_penalty_count",
+        "foe_cbt_atk",
+        "foe_cbt_spd",
+        "foe_cbt_def",
+        "foe_cbt_res",
+        "unit_visible_atk",
+        "unit_visible_spd",
+        "unit_visible_def",
+        "unit_visible_res",
+        "foe_visible_atk",
+        "foe_visible_spd",
+        "foe_visible_def",
+        "foe_visible_res",
+        "initiator_spaces_moved",
+        "cd_start_of_cbt",
+        "hp_lost_in_cbt",
+        "foe_strike_count",
+        "unit_strike_count",
+        "allies_with_status",
+        "highest_bonus_total",
+        "foe_highest_penalty_total",
+        "foe_visible_buff",
+        "foe_fringe_buff",
+        "foe_visible_debuff",
+        "unit_visible_debuff",
+        "foe_great_talent",
+        "unit_great_talent",
+        "visible_stat_lead",
+        "allies_within_1_space",
+        "allies_within_2_spaces",
+        "allies_within_3_spaces",
+        "allies_within_3_rows_cols",
+        "foe_allies_within_1_space",
+        "foe_allies_within_2_spaces",
+        "foe_allies_within_3_spaces",
+        "foe_allies_within_3_rows_cols",
+        "greater_of",
+        "lesser_of",
+        "sum_of",
+        "product_of",
     }
+)
+
+# Formulas that combine other param blocks, listed under "of".
+COMBINING_FORMULAS: frozenset[str] = frozenset(
+    {"greater_of", "lesser_of", "sum_of", "product_of"}
 )
 
 # The four stats Great Talent can raise, and the only ones the visible cap

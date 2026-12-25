@@ -1,6 +1,13 @@
 from dataclasses import dataclass
 from typing import Literal
-from .constants import COMBAT_STATS, Color, EffectType, STRIKE_VALUES, FORMULA_NAMES
+from .constants import (
+    COMBAT_STATS,
+    COMBINING_FORMULAS,
+    Color,
+    EffectType,
+    FORMULA_NAMES,
+    STRIKE_VALUES,
+)
 from .conditions import CONDITION_REGISTRY, Condition, build_conditions
 
 EFFECT_LIST_MAP: dict[EffectType, str] = {
@@ -75,6 +82,7 @@ EFFECT_LIST_MAP: dict[EffectType, str] = {
     EffectType.REDUCE_DEEP_WOUNDS_IN_CBT: "effects_on_strike",
     EffectType.TRIANGLE_ADEPT: "effects_on_strike",
     EffectType.CANCEL_AFFINITY: "effects_on_strike",
+    EffectType.COLORLESS_ADVANTAGE: "effects_on_strike",
     EffectType.STAFF_FULL_DAMAGE: "effects_on_strike",
     EffectType.MIRACLE: "effects_on_strike",
     EffectType.MIRACLE_NEUT: "effects_on_strike",
@@ -130,7 +138,7 @@ TIMING_ORDER = (
 # with a later timing would still be pending when the effect is applied, and
 # the engine has no way to honour it then, so such effects are rejected at load.
 LATEST_TIMING_BY_LIST: dict[str, str] = {
-    "effects_start_of_turn": "static",
+    "effects_start_of_turn": "post_aoe",  # evaluated at once, so HP checks are fine
     "effects_AoE": "static",
     "effects_combat_stats": "post_aoe",
     "effects_strike_sequence": "post_combat_stats",
@@ -158,6 +166,8 @@ def _condition_timings(conditions: list[dict]):
             yield from _condition_timings(cond["any_of"])
         elif "all_of" in cond:
             yield from _condition_timings(cond["all_of"])
+        elif "not" in cond:
+            yield from _condition_timings([cond["not"]])
         elif cond.get("type") in CONDITION_REGISTRY:
             yield CONDITION_REGISTRY[cond["type"]][0]
 
@@ -167,6 +177,10 @@ def _formula_names(params: dict):
     yield params.get("formula", "")
     if isinstance(params.get("flat"), dict):
         yield from _formula_names(params["flat"])
+    if isinstance(params.get("value"), dict):
+        yield from _formula_names(params["value"])
+    for block in params.get("of", []):
+        yield from _formula_names(block)
 
 
 def validate_effect_desc(desc: dict) -> list[str]:
@@ -202,6 +216,22 @@ def validate_effect_desc(desc: dict) -> list[str]:
     for name in formulas:
         if name not in FORMULA_NAMES:
             problems.append(f"unknown formula {name!r}")
+    for name, key in (
+        ("allies_with_status", "status"),
+        ("foe_visible_buff", "stat"),
+        ("foe_fringe_buff", "stat"),
+        ("foe_visible_debuff", "stat"),
+        ("unit_visible_debuff", "stat"),
+        ("foe_great_talent", "stat"),
+        ("unit_great_talent", "stat"),
+        ("visible_stat_lead", "stat"),
+    ):
+        if params.get("formula") == name and key not in params:
+            problems.append(f"formula {name!r} needs a {key!r}")
+    if "attacker" in params and params["attacker"] not in ("unit", "foe"):
+        problems.append(f"attacker must be 'unit' or 'foe', got {params['attacker']!r}")
+    if params.get("formula") in COMBINING_FORMULAS and not params.get("of"):
+        problems.append(f"formula {params['formula']!r} needs a non-empty 'of' list")
     if "burn_taken" in formulas and effect_type is not EffectType.BURN_HEAL:
         problems.append(
             "burn_taken is only known once burn has landed, "

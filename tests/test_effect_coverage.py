@@ -26,10 +26,6 @@ UNTESTED_EFFECT_TYPES = frozenset(
         "PULSE_AOE",
         "PHANTOM_STAT",
         "POTENT",
-        "EFFECTIVE",
-        "NEUT_EFFECTIVE",
-        "PULSE_STRIKE",
-        "SCOWL_STRIKE",
         "OFF_BREATH",
         "DEF_BREATH",
         "BREATH_NEUT",
@@ -57,7 +53,6 @@ UNTESTED_CONDITION_TYPES = frozenset(
         "cbt_stat_sum_check",
         "potent_spd_check",
         "triggers_brave",
-        "ally_within_spaces",
         "foe_initiates",
         "is_engaged",
     }

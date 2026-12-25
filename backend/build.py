@@ -172,6 +172,7 @@ class Unit:
         self.is_savior = False
         self.turn_window_active = False
         self.style_enabled = False
+        self.spaces_moved = 0
         self.chosen_range: int | None = None
         self.allies_within_1_space = 0
         self.allies_within_2_spaces = 0
@@ -179,6 +180,12 @@ class Unit:
         self.allies_within_3_rows_cols = 0
         self.ally_bonuses_within_2_spaces = StatBlock()
         self.ally_penalties_within_2_spaces = StatBlock()
+        # "highest total bonuses among unit and allies ...": the best ally's
+        # total, for the range the skill names. Same for penalties.
+        self.highest_ally_bonus_total = 0
+        self.highest_ally_penalty_total = 0
+        # Allies on the map holding a status, by name, this unit excluded.
+        self.allies_with_status: dict[str, int] = {}
         # APPLY PROGRESSION STATS
 
         temp_max_flower_cap = 30
