@@ -8,16 +8,18 @@ twice; defender at 30 Def / 10 Res, 100 HP, Spd 10. Per hit: 10 against Def,
 30 against Res.
 """
 
+import pytest
+
 from backend.build import Unit, Skill, StatBlock, Status
 from backend.constants import MovementType, WeaponType, Color, SpecialType
 from backend.combatcalculator import CombatEngine
 
 
-def make_unit(name, hp=50, atk=40, spd=10, defense=20, res=20):
+def make_unit(name, hp=50, atk=40, spd=10, defense=20, res=20, weapon_type=WeaponType.SWORD):
     return Unit(
         name=name,
         movement_type=MovementType.INFANTRY,
-        weapon_type=WeaponType.SWORD,
+        weapon_type=weapon_type,
         color=Color.RED,
         hp=hp,
         atk=atk,
@@ -54,8 +56,11 @@ def damage_dealt(result):
     return 100 - result["defender_final_hp"]
 
 
-def test_sword_targets_def_by_default():
-    result = CombatEngine(make_unit("A", spd=30), lopsided_defender()).simulate()
+@pytest.mark.parametrize("weapon_type", [WeaponType.SWORD, WeaponType.BEAST])
+def test_physical_weapons_target_def_by_default(weapon_type):
+    attacker = make_unit("A", spd=30, weapon_type=weapon_type)
+
+    result = CombatEngine(attacker, lopsided_defender()).simulate()
 
     assert damage_dealt(result) == 20            # 2 x (40 - 30)
 
