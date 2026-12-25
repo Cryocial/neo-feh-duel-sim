@@ -1213,7 +1213,24 @@
     "type": "bonus",
     "effects": [
       {
-        "effect": "NEUT_HEXBLADE",
+        "effect": "NEUT_HEXBLADE_STRIKE",
+        "target": "self",
+        "params": {},
+        "conditions": [
+          {
+            "type": "foe_weapon_type",
+            "params": {
+              "types": [
+                "TOME",
+                "STAFF",
+                "DRAGON"
+              ]
+            }
+          }
+        ]
+      },
+      {
+        "effect": "HEXBLADE_AOE_NEUT",
         "target": "self",
         "params": {},
         "conditions": [

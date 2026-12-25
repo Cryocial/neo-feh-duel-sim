@@ -9,7 +9,8 @@
     "set_by_hand": ["Style"],
     "effects": [
       {"effect": "PHANTOM_STAT", "target": "self", "params": {"stats": ["res"], "flat": 5}, "conditions": []},
-      {"effect": "NEUT_HEXBLADE", "target": "self", "params": {}, "conditions": []},
+      {"effect": "NEUT_HEXBLADE_STRIKE", "target": "self", "params": {}, "conditions": []},
+      {"effect": "HEXBLADE_AOE_NEUT", "target": "self", "params": {}, "conditions": []},
       {"effect": "GRANT_VISIBLE_BUFF", "target": "self", "params": {"stats": {"atk": 6, "res": 6}}, "conditions": []},
       {"effect": "GRANT_STATUS", "target": "self", "params": {"status": "Anathema"}, "conditions": []},
       {"effect": "GRANT_STATUS", "target": "self", "params": {"status": "Neutralize Foe Bonuses"}, "conditions": []},
@@ -396,7 +397,8 @@
     "is_prf": true,
     "not_modelled": ["depends on allies on the map"],
     "effects": [
-      {"effect": "NEUT_HEXBLADE", "target": "self", "params": {}, "conditions": []},
+      {"effect": "NEUT_HEXBLADE_STRIKE", "target": "self", "params": {}, "conditions": []},
+      {"effect": "HEXBLADE_AOE_NEUT", "target": "self", "params": {}, "conditions": []},
       {"effect": "STAT_BOOST", "target": "self", "params": {"stats": ["atk", "spd", "defense", "res"], "flat": 5}, "conditions": []},
       {"effect": "FLAT_DAMAGE_STRIKE", "target": "self", "params": {"flat": 7, "strike": "every_strike"}, "conditions": []},
       {"effect": "FLAT_DR_STRIKE", "target": "self", "params": {"flat": 7, "strike": "every_strike"}, "conditions": []},
@@ -450,7 +452,8 @@
     "is_arcane": false,
     "is_prf": true,
     "effects": [
-      {"effect": "NEUT_HEXBLADE", "target": "self", "params": {}, "conditions": []},
+      {"effect": "NEUT_HEXBLADE_STRIKE", "target": "self", "params": {}, "conditions": []},
+      {"effect": "HEXBLADE_AOE_NEUT", "target": "self", "params": {}, "conditions": []},
       {"effect": "STAT_BOOST", "target": "self", "params": {"stats": ["atk", "spd", "defense", "res"], "flat": 5}, "conditions": []},
       {"effect": "FLAT_DAMAGE_STRIKE", "target": "self", "params": {"flat": 7, "strike": "every_strike"}, "conditions": []},
       {"effect": "FLAT_DR_STRIKE", "target": "self", "params": {"flat": 7, "strike": "every_strike"}, "conditions": []},
@@ -488,7 +491,8 @@
     "is_prf": true,
     "not_modelled": ["ends the foe's action at start of turn"],
     "effects": [
-      {"effect": "NEUT_HEXBLADE", "target": "self", "params": {}, "conditions": []},
+      {"effect": "NEUT_HEXBLADE_STRIKE", "target": "self", "params": {}, "conditions": []},
+      {"effect": "HEXBLADE_AOE_NEUT", "target": "self", "params": {}, "conditions": []},
       {"effect": "STAT_BOOST", "target": "self", "params": {"stats": ["atk", "spd", "defense", "res"], "flat": 5}, "conditions": []},
       {"effect": "FLAT_DAMAGE_STRIKE", "target": "self", "params": {"formula": "unit_cbt_res", "multiplier": 0.2, "strike": "every_strike"}, "conditions": []},
       {"effect": "FLAT_DAMAGE_AOE", "target": "self", "params": {"formula": "unit_cbt_res", "multiplier": 0.2}, "conditions": []},
@@ -505,7 +509,8 @@
     "is_prf": true,
     "not_modelled": ["ends the foe's action at start of turn"],
     "effects": [
-      {"effect": "NEUT_HEXBLADE", "target": "self", "params": {}, "conditions": []},
+      {"effect": "NEUT_HEXBLADE_STRIKE", "target": "self", "params": {}, "conditions": []},
+      {"effect": "HEXBLADE_AOE_NEUT", "target": "self", "params": {}, "conditions": []},
       {"effect": "GRANT_STATUS", "target": "foe", "params": {"status": "Exposure"}, "conditions": [{"type": "visible_stat_check", "params": {"stat": "res", "margin": -4}}]},
       {"effect": "GRANT_STATUS", "target": "foe", "params": {"status": "Discord"}, "conditions": [{"type": "visible_stat_check", "params": {"stat": "res", "margin": -4}}]},
       {"effect": "STAT_BOOST", "target": "self", "params": {"stats": ["atk", "spd", "defense", "res"], "flat": 5}, "conditions": []},
@@ -558,7 +563,8 @@
     "is_arcane": false,
     "is_prf": true,
     "effects": [
-      {"effect": "NEUT_HEXBLADE", "target": "self", "params": {}, "conditions": []},
+      {"effect": "NEUT_HEXBLADE_STRIKE", "target": "self", "params": {}, "conditions": []},
+      {"effect": "HEXBLADE_AOE_NEUT", "target": "self", "params": {}, "conditions": []},
       {"effect": "STAT_BOOST", "target": "self", "params": {"stats": ["atk", "spd", "defense", "res"], "flat": 5}, "conditions": []},
       {"effect": "FLAT_DR_STRIKE", "target": "self", "params": {"flat": 7, "strike": "every_strike"}, "conditions": []},
       {"effect": "GUARD_NEUT", "target": "self", "params": {}, "conditions": []},
@@ -893,7 +899,8 @@
     "is_prf": false,
     "effects": [
       {"effect": "STAT_BOOST", "target": "self", "params": {"stats": ["spd", "defense"], "flat": 4}, "conditions": [{"type": "foe_weapon_type", "params": {"types": ["SWORD", "LANCE", "AXE", "BOW", "DAGGER", "BEAST"]}}]},
-      {"effect": "NEUT_HEXBLADE", "target": "self", "params": {}, "conditions": [{"type": "foe_weapon_type", "params": {"types": ["SWORD", "LANCE", "AXE", "BOW", "DAGGER", "BEAST"]}}]},
+      {"effect": "NEUT_HEXBLADE_STRIKE", "target": "self", "params": {}, "conditions": [{"type": "foe_weapon_type", "params": {"types": ["SWORD", "LANCE", "AXE", "BOW", "DAGGER", "BEAST"]}}]},
+      {"effect": "HEXBLADE_AOE_NEUT", "target": "self", "params": {}, "conditions": [{"type": "foe_weapon_type", "params": {"types": ["SWORD", "LANCE", "AXE", "BOW", "DAGGER", "BEAST"]}}]},
       {"effect": "TWIN", "target": "self", "params": {"value": 2}, "conditions": [{"type": "foe_weapon_type", "params": {"types": ["SWORD", "LANCE", "AXE", "BOW", "DAGGER", "BEAST"]}}]},
       {"effect": "HEAL_STRIKE", "target": "self", "params": {"flat": 7, "strike": "every_strike"}, "conditions": [{"type": "foe_weapon_type", "params": {"types": ["SWORD", "LANCE", "AXE", "BOW", "DAGGER", "BEAST"]}}]}
     ]

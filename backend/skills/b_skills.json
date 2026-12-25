@@ -986,7 +986,8 @@
     "is_prf": true,
     "not_modelled": ["conditional stat change"],
     "effects": [
-      {"effect": "NEUT_HEXBLADE", "target": "self", "params": {}, "conditions": []},
+      {"effect": "NEUT_HEXBLADE_STRIKE", "target": "self", "params": {}, "conditions": []},
+      {"effect": "HEXBLADE_AOE_NEUT", "target": "self", "params": {}, "conditions": []},
       {"effect": "STAT_DAUNT", "target": "foe", "params": {"stats": ["atk", "spd", "res"], "flat": 5}, "conditions": []},
       {"effect": "STAT_DAUNT", "target": "foe", "params": {"stats": ["spd", "res"], "formula": "foe_highest_penalty_total", "multiplier": 1}, "conditions": []},
       {"effect": "FLAT_DR_STRIKE", "target": "self", "params": {"formula": "unit_cbt_res", "multiplier": 0.2, "strike": "every_strike"}, "conditions": []},
