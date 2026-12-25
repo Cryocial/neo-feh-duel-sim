@@ -926,6 +926,7 @@ Formula names resolve to raw game quantities; skill-specific offsets and caps li
 | `burn_taken` | HP that `BURN_DAMAGE` actually took from the unit this combat, after the 1-HP floor; never AoE damage. Only known once burn has landed, so only `BURN_HEAL` may read it (checked at load) | — |
 | `phantom_spd_diff` | `unit_spd - foe_spd`, in-combat, **including Phantom Spd**, floored at 0 (Dodge: pair with `multiplier`/`max` for the cap). Distinct from the plain `spd_diff` locals used by the follow-up check and `potent_spd_check`, which deliberately exclude Phantom. | — |
 | `foe_penalty_count` | Number of penalty statuses on the foe (Creation Pulse: pair with `max` for the cap) | — |
+| `foes_within_3_rows_cols` | Number of foes within 3 rows or 3 columns centered on unit, the foe in combat included. The user enters it as `Unit.foes_within_3_rows_cols` | — |
 | `unit_cbt_atk` | Unit's in-combat Atk | — |
 | `unit_cbt_spd` | Unit's in-combat Spd | — |
 | `unit_cbt_def` | Unit's in-combat Def | — |
