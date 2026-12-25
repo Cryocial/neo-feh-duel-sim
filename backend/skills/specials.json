@@ -411,7 +411,7 @@
     "not_modelled": ["reads allies' or nearby foes' bonuses"],
     "effects": [
       {"effect": "FLAT_DAMAGE_STRIKE", "target": "self", "params": {"formula": "unit_cbt_def", "multiplier": 1, "strike": "unit_special_triggers"}, "conditions": []},
-      {"effect": "PULSE_STRIKE", "target": "self", "params": {"formula": "highest_bonus_total", "multiplier": 1, "strike": "first_strike", "attacker": "unit"}, "conditions": []},
+      {"effect": "PULSE_STRIKE", "target": "self", "params": {"formula": "highest_bonus_total", "multiplier": 0.0834, "strike": "first_strike", "attacker": "unit"}, "conditions": []},
       {"effect": "STAT_DAUNT", "target": "foe", "params": {"stats": ["atk", "defense"], "flat": 7}, "conditions": [{"type": "visible_stat_check", "params": {"stat": "atk", "margin": -5}}]},
       {"effect": "STAT_DAUNT", "target": "foe", "params": {"stats": ["atk", "defense"], "flat": 7}, "conditions": [{"type": "visible_stat_check", "params": {"stat": "defense", "margin": -5}}]},
       {"effect": "PERC_DR_STRIKE", "target": "self", "params": {"piercable": false, "flat": 40, "strike": "every_strike"}, "conditions": []},
