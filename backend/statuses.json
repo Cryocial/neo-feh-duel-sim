@@ -1849,11 +1849,11 @@
               "min": -1,
               "of": [
                 {
-                  "formula": "unit_cbt_def",
+                  "formula": "foe_cbt_def",
                   "multiplier": 2
                 },
                 {
-                  "formula": "foe_cbt_def",
+                  "formula": "unit_cbt_def",
                   "multiplier": -2,
                   "min": -1
                 }

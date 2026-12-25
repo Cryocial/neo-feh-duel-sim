@@ -343,7 +343,7 @@
     "effects": [
       {"effect": "STAT_DAUNT", "target": "foe", "params": {"stats": ["atk", "spd", "defense", "res"], "flat": 5}, "conditions": []},
       {"effect": "DEF_NFU", "target": "self", "params": {}, "conditions": []},
-      {"effect": "DEF_FROZEN", "target": "foe", "params": {"formula": "sum_of", "of": [{"formula": "foe_cbt_def", "multiplier": 1}, {"formula": "unit_cbt_def", "multiplier": -1, "min": -1}], "multiplier": 2, "flat": 10, "min": 10}, "conditions": []},
+      {"effect": "DEF_FROZEN", "target": "foe", "params": {"formula": "sum_of", "of": [{"formula": "unit_cbt_def", "multiplier": 1}, {"formula": "foe_cbt_def", "multiplier": -1, "min": -1}], "multiplier": 2, "flat": 10, "min": 10}, "conditions": []},
       {"effect": "OFF_FROZEN", "target": "self", "params": {"formula": "sum_of", "of": [{"formula": "unit_cbt_def", "multiplier": 1}, {"formula": "foe_cbt_def", "multiplier": -1, "min": -1}], "multiplier": 2, "flat": 10, "min": 10}, "conditions": []},
       {"effect": "STAT_BOOST", "target": "self", "params": {"stats": ["atk", "spd", "defense", "res"], "flat": 10}, "conditions": []},
       {"effect": "FLAT_DAMAGE_STRIKE", "target": "self", "params": {"flat": 25, "strike": "every_strike"}, "conditions": []},

@@ -835,8 +835,8 @@ Processed by `_initialize` before combat begins. These grant visible stats and s
 | `COUNTERATTACK` | Unit can counterattack regardless of foe's range | **Applied to unit**. Only the defender's is read. Without it the defender only counters when the combat range matches its own weapon's base range. It does not bypass `FLASH`, which is checked separately. | `{}` |
 | `FLASH` | Unit cannot counterattack | **Applied to unit**. Only the defender's is read, since the initiator never counterattacks. Clears the defender's strikes, as does failing the range check. | `{}` |
 | `FLASH_NEUT` | Neutralizes effects that prevent unit's counterattacks | **Applied to unit**. Held by the defender, alongside the Flash it cancels. Does not bypass the range check. | `{}` |
-| `OFF_FROZEN` | Decreases Spd difference necessary for unit to make a follow-up attack by X | **Applied to unit**. Summed, then folded into that unit's own threshold: `spd_diff > 5 - OFF_FROZEN + DEF_FROZEN`. | `{ formula: str, multiplier: float, flat: int, min: int, max: int }` |
-| `DEF_FROZEN` | Increases Spd difference necessary for unit to make a follow-up attack by X | **Applied to unit**. Held by the unit it hinders. Raises that same threshold. | `{ formula: str, multiplier: float, flat: int, min: int, max: int }` |
+| `OFF_FROZEN` | Decreases Spd difference necessary for unit to make a follow-up attack by X | **Applied to unit**. Summed, then folded into that unit's own threshold: `spd_diff > 5 - OFF_FROZEN + DEF_FROZEN`. A formula reads the side the effect comes from: the wielder for a weapon that puts it on the foe, the unit carrying the debuff for [Frozen]. | `{ formula: str, multiplier: float, flat: int, min: int, max: int }` |
+| `DEF_FROZEN` | Increases Spd difference necessary for unit to make a follow-up attack by X | **Applied to unit**. Held by the unit it hinders. Raises that same threshold. A formula reads the side the effect comes from: the wielder for a weapon that puts it on the foe, the unit carrying the debuff for [Frozen]. | `{ formula: str, multiplier: float, flat: int, min: int, max: int }` |
 
 #### `effects_pre_combat`
 

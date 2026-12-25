@@ -665,29 +665,18 @@ class CombatEngine:
 
         spd_diff = atk_state.combat_stats.spd - def_state.combat_stats.spd
 
-        atk_off_frozen = sum(
-            self._resolve_formula(e.params, atk_state, def_state)
-            for e in atk_state.effects_strike_sequence
-            if e.type == EffectType.OFF_FROZEN
-        )  # easier FU for attacker granted in attacker list
+        def frozen_total(kind: EffectType, state: CombatantState, foe: CombatantState) -> int:
+            return sum(
+                self._resolve_formula(e.params, *_owner_and_opponent(e, state, foe))
+                for e in state.effects_strike_sequence
+                if e.type == kind
+            )
 
-        atk_def_frozen = sum(
-            self._resolve_formula(e.params, atk_state, def_state)
-            for e in atk_state.effects_strike_sequence
-            if e.type == EffectType.DEF_FROZEN
-        )  # harder FU for attacker inflicted in attacker list
-
-        def_off_frozen = sum(
-            self._resolve_formula(e.params, def_state, atk_state)
-            for e in def_state.effects_strike_sequence
-            if e.type == EffectType.OFF_FROZEN
-        )  # easier FU for defender granted in defender list
-
-        def_def_frozen = sum(
-            self._resolve_formula(e.params, def_state, atk_state)
-            for e in def_state.effects_strike_sequence
-            if e.type == EffectType.DEF_FROZEN
-        )  # harder FU for attacker inflicted in defender list
+        # OFF_FROZEN eases the follow-up of the unit it sits on, DEF_FROZEN hinders it.
+        atk_off_frozen = frozen_total(EffectType.OFF_FROZEN, atk_state, def_state)
+        atk_def_frozen = frozen_total(EffectType.DEF_FROZEN, atk_state, def_state)
+        def_off_frozen = frozen_total(EffectType.OFF_FROZEN, def_state, atk_state)
+        def_def_frozen = frozen_total(EffectType.DEF_FROZEN, def_state, atk_state)
 
         attacker_spd_check = 1 if spd_diff >= 5 - atk_off_frozen + atk_def_frozen else 0
         defender_spd_check = (
