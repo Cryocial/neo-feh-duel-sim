@@ -831,7 +831,8 @@
     "is_arcane": false,
     "is_prf": true,
     "effects": [
-      {"effect": "NEUT_HEXBLADE", "target": "self", "params": {}, "conditions": []},
+      {"effect": "NEUT_HEXBLADE_STRIKE", "target": "self", "params": {}, "conditions": []},
+      {"effect": "HEXBLADE_AOE_NEUT", "target": "self", "params": {}, "conditions": []},
       {"effect": "STAT_BOOST", "target": "self", "params": {"stats": ["atk", "spd", "defense", "res"], "flat": 15}, "conditions": []},
       {"effect": "PULSE_STRIKE", "target": "self", "params": {"flat": 1, "strike": "every_strike", "attacker": "unit"}, "conditions": []},
       {"effect": "HEAL_POST_CBT", "target": "self", "params": {"flat": 7}, "conditions": []},
@@ -1078,7 +1079,8 @@
     "is_arcane": false,
     "is_prf": true,
     "effects": [
-      {"effect": "NEUT_HEXBLADE", "target": "self", "params": {}, "conditions": []},
+      {"effect": "NEUT_HEXBLADE_STRIKE", "target": "self", "params": {}, "conditions": []},
+      {"effect": "HEXBLADE_AOE_NEUT", "target": "self", "params": {}, "conditions": []},
       {"effect": "STAT_BOOST", "target": "self", "params": {"stats": ["atk", "spd", "defense", "res"], "flat": 15}, "conditions": []},
       {"effect": "PENALTY_NEUT", "target": "self", "params": {"stats": ["atk", "spd", "defense", "res"]}, "conditions": []},
       {"effect": "PULSE_STRIKE", "target": "self", "params": {"flat": 1, "strike": "every_strike", "attacker": "unit"}, "conditions": []},

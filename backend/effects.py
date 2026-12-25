@@ -17,10 +17,12 @@ if TYPE_CHECKING:
 EFFECT_LIST_MAP: dict[EffectType, str] = {
     # ── AoE ──────────────────────────────────────────────────────────────
     EffectType.TRIGGER_AOE: "effects_AoE",
+    EffectType.TRIGGER_AOE_NEUT: "effects_AoE",
     EffectType.FLAT_DAMAGE_AOE: "effects_AoE",
     EffectType.FLAT_DR_AOE: "effects_AoE",
     EffectType.PERC_DR_AOE: "effects_AoE",
     EffectType.HEXBLADE_AOE: "effects_AoE",
+    EffectType.HEXBLADE_AOE_NEUT: "effects_AoE",
     EffectType.PULSE_AOE: "effects_AoE",
     # ── Combat stats ─────────────────────────────────────────────────────
     EffectType.STAT_BOOST: "effects_combat_stats",
@@ -62,7 +64,7 @@ EFFECT_LIST_MAP: dict[EffectType, str] = {
     EffectType.TWIN: "effects_pre_combat",
     EffectType.DR_PIERCE: "effects_on_strike",
     EffectType.HEXBLADE_STRIKE: "effects_pre_combat",
-    EffectType.NEUT_HEXBLADE: "effects_pre_combat",
+    EffectType.NEUT_HEXBLADE_STRIKE: "effects_pre_combat",
     EffectType.EFFECTIVE: "effects_on_strike",
     EffectType.NEUT_EFFECTIVE: "effects_on_strike",
     EffectType.SPECIAL_TRIGGER_NEUT: "effects_pre_combat",
@@ -159,7 +161,6 @@ LATEST_TIMING_BY_LIST: dict[str, str] = {
 # Effects read earlier than the rest of their list.
 LATEST_TIMING_OVERRIDES: dict[EffectType, str] = {
     EffectType.RANGE_EXTENSION: "static",   # _range_calculation, right after the static pass
-    EffectType.NEUT_HEXBLADE: "static",     # also read by _resolve_aoe
 }
 
 
