@@ -1275,6 +1275,9 @@ class CombatEngine:
         if dmg_floor is not None and final_damage > dmg_floor:
             final_damage = dmg_floor
 
+        # What REFLEX returns. Taken before Miracle, which reduces no damage.
+        mitigated_amount = pre_mitigation_damage - final_damage
+
         lethal = final_damage >= target_state.current_hp
         if (
             lethal
@@ -1282,19 +1285,10 @@ class CombatEngine:
             and self._miracle_survives(strike, target_miracle_triggers)
         ):
             final_damage = target_state.current_hp - 1  # survive at exactly 1 HP
-            # Skill miracle is once-per-combat; special miracle is gated by
-            # cooldown instead, so only burn the flag for skill miracle.
-            special_miracle = any(
-                e.type == EffectType.MIRACLE and e.params.get("special", False)
-                for e in target_state.effects_on_strike
-            )
-            if not special_miracle:
-                target_state.miracle_used = True
 
         # Only the foe's first strike of the combat can be reflected. Reflex
         # sources stack; Briar applies only its highest percent.
         if strike.strike_type is StrikeType.FIRST and not strike.brave_second_hit:
-            mitigated_amount = pre_mitigation_damage - final_damage
             briar_pct = 0
             for effect in target_state.effects_on_strike:
                 if effect.type is EffectType.REFLEX:
@@ -1528,7 +1522,8 @@ class CombatEngine:
           - Skill miracle: otherwise. Once per combat (target_state.miracle_used),
             and neutralized by MIRACLE_NEUT (Fatal Smoke) on the attacker.
 
-        Only checks; caller sets miracle_used for the skill-miracle case.
+        Spends the one that triggers: the Special's cooldown, or miracle_used for
+        a skill miracle.
         """
         striker_state = self.combatant_states[strike.striker]
         target_state = self.combatant_states[strike.target]
@@ -1545,6 +1540,7 @@ class CombatEngine:
                     return True
             else:
                 if not target_state.miracle_used and not miracle_neut:
+                    target_state.miracle_used = True
                     return True
         return False
 
