@@ -79,12 +79,45 @@ def _evaluate_first_combat_of_turn(params: dict) -> Callable:
     return evaluate
 
 
+def _make_unit_flag_evaluator(attr: str) -> Callable[[dict], Callable]:
+    """Factory for conditions that read a boolean the user set on the Unit
+    (is_transformed, is_savior, turn_window_active): scenario facts the
+    engine doesn't compute, only checks. `target` picks whose flag."""
+
+    def builder(params: dict) -> Callable:
+        target_str = params.get("target", "self")
+
+        def evaluate(unit: "CombatantState", foe: "CombatantState") -> bool:
+            target = unit if target_str == "self" else foe
+            return getattr(target.unit, attr)
+
+        return evaluate
+
+    return builder
+
+
+_evaluate_is_transformed = _make_unit_flag_evaluator("is_transformed")
+_evaluate_savior = _make_unit_flag_evaluator("is_savior")
+_evaluate_turn_window = _make_unit_flag_evaluator("turn_window_active")
+
+
 def _evaluate_foe_weapon_type(params: dict) -> Callable:
     """Checks if the foe's weapon matches a specific list."""
     valid_types = params.get("types", [])
 
     def evaluate(unit: "CombatantState", foe: "CombatantState") -> bool:
         return foe.unit.weapon_type.name in valid_types
+
+    return evaluate
+
+
+def _evaluate_foe_color(params: dict) -> Callable:
+    """Checks if the foe's colour is in a list (the colour-gated half of a
+    Feud skill: "if in combat against a blue foe, inflicts -4")."""
+    colors = params["colors"]
+
+    def evaluate(unit: "CombatantState", foe: "CombatantState") -> bool:
+        return foe.unit.color.name in colors
 
     return evaluate
 
@@ -275,7 +308,11 @@ CONDITION_REGISTRY: dict[str, tuple[Timing, Callable[[dict], Callable]]] = {
     "spaces_moved": ("static", _evaluate_spaces_moved),
     "ally_within_spaces": ("static", _evaluate_ally_within_spaces),
     "first_combat_of_turn": ("static", _evaluate_first_combat_of_turn),
+    "is_transformed": ("static", _evaluate_is_transformed),
+    "savior": ("static", _evaluate_savior),
+    "turn_window": ("static", _evaluate_turn_window),
     "foe_weapon_type": ("static", _evaluate_foe_weapon_type),
+    "foe_color": ("static", _evaluate_foe_color),
     "is_engaged": ("static", _evaluate_is_engaged),
     "style_enabled": ("static", _evaluate_style_enabled),
     "potent_patience": ("static", _evaluate_potent_patience),
@@ -369,7 +406,19 @@ def _check_allof(
 # ── builders ─────────────────────────────────────────────────────────────────
 
 
-def _build_atomic_condition(data: dict) -> AtomicCondition:
+def _bind_to_giver(
+    c_type: str, timing: Timing, func: Callable, giver: CombatantState | None
+) -> Callable:
+    """Makes a condition read the ally giving the effect as "unit", in place of
+    the unit it supports: "if foe's Res < unit's Res" on a Drive or a Crux."""
+    if giver is None:
+        raise ValueError(f"{c_type} checks the giver, but no ally gives this effect")
+    if timing not in ("static", "post_aoe"):
+        raise ValueError(f"{c_type} can't check the giver: it isn't in this combat")
+    return lambda unit, foe: func(giver, foe)
+
+
+def _build_atomic_condition(data: dict, giver: CombatantState | None) -> AtomicCondition:
     c_type = data["type"]
     params = data.get("params", {})
 
@@ -377,22 +426,22 @@ def _build_atomic_condition(data: dict) -> AtomicCondition:
         raise ValueError(f"Unknown condition type: {c_type}")
 
     timing, func_builder = CONDITION_REGISTRY[c_type]
+    func = func_builder(params)
+    if data.get("unit") == "giver":
+        func = _bind_to_giver(c_type, timing, func, giver)
 
-    return AtomicCondition(
-        type=c_type,
-        params=params,
-        timing=timing,
-        func=func_builder(params),
-    )
+    return AtomicCondition(type=c_type, params=params, timing=timing, func=func)
 
 
-def _build_condition(data: dict) -> Condition:
+def _build_condition(data: dict, giver: CombatantState | None) -> Condition:
     if "any_of" in data:
-        return AnyOf(conditions=[_build_condition(c) for c in data["any_of"]])
+        return AnyOf(conditions=[_build_condition(c, giver) for c in data["any_of"]])
     if "all_of" in data:
-        return AllOf(conditions=[_build_condition(c) for c in data["all_of"]])
-    return _build_atomic_condition(data)
+        return AllOf(conditions=[_build_condition(c, giver) for c in data["all_of"]])
+    return _build_atomic_condition(data, giver)
 
 
-def build_conditions(data_list: list[dict]) -> list[Condition]:
-    return [_build_condition(c) for c in data_list]
+def build_conditions(
+    data_list: list[dict], giver: CombatantState | None = None
+) -> list[Condition]:
+    return [_build_condition(c, giver) for c in data_list]
