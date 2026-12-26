@@ -1,12 +1,21 @@
 from __future__ import annotations
 from dataclasses import dataclass
-from typing import Callable, Literal, TYPE_CHECKING
+from enum import IntEnum, auto
+from typing import Callable, TYPE_CHECKING
 
 # prevents circular imports with combatcalculator.py
 if TYPE_CHECKING:
     from .combatcalculator import CombatantState
 
-Timing = Literal["static", "post_aoe", "post_combat_stats", "post_strike_sequence"]
+
+class Timing(IntEnum):
+    """The condition passes, declared in the order they run, so timings
+    compare directly: an earlier pass is a smaller value."""
+
+    STATIC = auto()
+    POST_AOE = auto()
+    POST_COMBAT_STATS = auto()
+    POST_STRIKE_SEQUENCE = auto()
 
 # ── evaluator functions ──────────────────────────────────────────────────────
 
@@ -303,27 +312,27 @@ def _evaluate_style_enabled(params: dict) -> Callable:
 
 
 CONDITION_REGISTRY: dict[str, tuple[Timing, Callable[[dict], Callable]]] = {
-    "unit_initiates": ("static", _evaluate_unit_initiates),
-    "foe_initiates": ("static", _evaluate_foe_initiates),
-    "spaces_moved": ("static", _evaluate_spaces_moved),
-    "ally_within_spaces": ("static", _evaluate_ally_within_spaces),
-    "first_combat_of_turn": ("static", _evaluate_first_combat_of_turn),
-    "is_transformed": ("static", _evaluate_is_transformed),
-    "savior": ("static", _evaluate_savior),
-    "turn_window": ("static", _evaluate_turn_window),
-    "foe_weapon_type": ("static", _evaluate_foe_weapon_type),
-    "foe_color": ("static", _evaluate_foe_color),
-    "is_engaged": ("static", _evaluate_is_engaged),
-    "style_enabled": ("static", _evaluate_style_enabled),
-    "potent_patience": ("static", _evaluate_potent_patience),
-    "visible_stat_check": ("static", _evaluate_visible_stat_check),
-    "bonus_penalty_total": ("static", _evaluate_num_bonus_penalty_total),
-    "hp_above_pct": ("post_aoe", _evaluate_hp_above_pct),
-    "hp_below_pct": ("post_aoe", _evaluate_hp_below_pct),
-    "cbt_stat_check": ("post_combat_stats", _evaluate_cbt_stat_check),
-    "cbt_stat_sum_check": ("post_combat_stats", _evaluate_cbt_stat_sum_check),
-    "potent_spd_check": ("post_combat_stats", _evaluate_potent_spd_check),
-    "triggers_brave": ("post_strike_sequence", _evaluate_triggers_brave),
+    "unit_initiates": (Timing.STATIC, _evaluate_unit_initiates),
+    "foe_initiates": (Timing.STATIC, _evaluate_foe_initiates),
+    "spaces_moved": (Timing.STATIC, _evaluate_spaces_moved),
+    "ally_within_spaces": (Timing.STATIC, _evaluate_ally_within_spaces),
+    "first_combat_of_turn": (Timing.STATIC, _evaluate_first_combat_of_turn),
+    "is_transformed": (Timing.STATIC, _evaluate_is_transformed),
+    "savior": (Timing.STATIC, _evaluate_savior),
+    "turn_window": (Timing.STATIC, _evaluate_turn_window),
+    "foe_weapon_type": (Timing.STATIC, _evaluate_foe_weapon_type),
+    "foe_color": (Timing.STATIC, _evaluate_foe_color),
+    "is_engaged": (Timing.STATIC, _evaluate_is_engaged),
+    "style_enabled": (Timing.STATIC, _evaluate_style_enabled),
+    "potent_patience": (Timing.STATIC, _evaluate_potent_patience),
+    "visible_stat_check": (Timing.STATIC, _evaluate_visible_stat_check),
+    "bonus_penalty_total": (Timing.STATIC, _evaluate_num_bonus_penalty_total),
+    "hp_above_pct": (Timing.POST_AOE, _evaluate_hp_above_pct),
+    "hp_below_pct": (Timing.POST_AOE, _evaluate_hp_below_pct),
+    "cbt_stat_check": (Timing.POST_COMBAT_STATS, _evaluate_cbt_stat_check),
+    "cbt_stat_sum_check": (Timing.POST_COMBAT_STATS, _evaluate_cbt_stat_sum_check),
+    "potent_spd_check": (Timing.POST_COMBAT_STATS, _evaluate_potent_spd_check),
+    "triggers_brave": (Timing.POST_STRIKE_SEQUENCE, _evaluate_triggers_brave),
 }
 
 # ── classes ─────────────────────────────────────────────────────────────────

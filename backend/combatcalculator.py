@@ -275,7 +275,7 @@ class CombatEngine:
             self.combatant_states["attacker"], self.combatant_states["defender"]
         )
 
-        self._evaluate_conditions("static")
+        self._evaluate_conditions(Timing.STATIC)
 
         self._apply_feud()
 
@@ -283,17 +283,17 @@ class CombatEngine:
 
         self._resolve_aoe()
 
-        self._evaluate_conditions("post_aoe")
+        self._evaluate_conditions(Timing.POST_AOE)
 
         self._apply_feud()
 
         self._combat_stat_calculations()
 
-        self._evaluate_conditions("post_combat_stats")
+        self._evaluate_conditions(Timing.POST_COMBAT_STATS)
 
         strike_sequence = self._determine_strike_sequence()
 
-        self._evaluate_conditions("post_strike_sequence")
+        self._evaluate_conditions(Timing.POST_STRIKE_SEQUENCE)
 
         self._resolve_combat(strike_sequence)
 

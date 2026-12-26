@@ -1,7 +1,7 @@
 from dataclasses import dataclass
 from typing import Literal
 from .constants import COMBAT_STATS, Color, EffectType, STRIKE_VALUES, FORMULA_NAMES
-from .conditions import CONDITION_REGISTRY, Condition, build_conditions
+from .conditions import CONDITION_REGISTRY, Condition, Timing, build_conditions
 
 EFFECT_LIST_MAP: dict[EffectType, str] = {
     # ── AoE ──────────────────────────────────────────────────────────────
@@ -120,28 +120,26 @@ REQUIRED_PARAMS: dict[EffectType, frozenset[str]] = {
     EffectType.GRANT_GREAT_TALENT_POST_CBT: frozenset({"stats"}),
 }
 
-TIMING_ORDER = ("static", "post_aoe", "post_combat_stats", "post_strike_sequence")
-
 # The last condition pass that runs before each list is consumed. A condition
 # with a later timing would still be pending when the effect is applied, and
 # the engine has no way to honour it then, so such effects are rejected at load.
-LATEST_TIMING_BY_LIST: dict[str, str] = {
-    "effects_start_of_turn": "static",
-    "effects_AoE": "static",
-    "effects_combat_stats": "post_aoe",
-    "effects_strike_sequence": "post_combat_stats",
-    "effects_pre_combat": "post_strike_sequence",
-    "effects_on_strike": "post_strike_sequence",
-    "effects_after_combat": "post_strike_sequence",
+LATEST_TIMING_BY_LIST: dict[str, Timing] = {
+    "effects_start_of_turn": Timing.STATIC,
+    "effects_AoE": Timing.STATIC,
+    "effects_combat_stats": Timing.POST_AOE,
+    "effects_strike_sequence": Timing.POST_COMBAT_STATS,
+    "effects_pre_combat": Timing.POST_STRIKE_SEQUENCE,
+    "effects_on_strike": Timing.POST_STRIKE_SEQUENCE,
+    "effects_after_combat": Timing.POST_STRIKE_SEQUENCE,
 }
 
 # Effects read earlier than the rest of their list.
-LATEST_TIMING_OVERRIDES: dict[EffectType, str] = {
-    EffectType.RANGE_EXTENSION: "static",   # _range_calculation, right after the static pass
+LATEST_TIMING_OVERRIDES: dict[EffectType, Timing] = {
+    EffectType.RANGE_EXTENSION: Timing.STATIC,   # _range_calculation, right after the static pass
 }
 
 
-def latest_condition_timing(effect_type: EffectType) -> str:
+def latest_condition_timing(effect_type: EffectType) -> Timing:
     return LATEST_TIMING_OVERRIDES.get(
         effect_type, LATEST_TIMING_BY_LIST[EFFECT_LIST_MAP[effect_type]]
     )
@@ -178,12 +176,12 @@ def validate_effect_desc(desc: dict) -> list[str]:
         limit = latest_condition_timing(effect_type)
         too_late = sorted({
             t for t in _condition_timings(desc.get("conditions", []))
-            if TIMING_ORDER.index(t) > TIMING_ORDER.index(limit)
+            if t > limit
         })
         if too_late:
             problems.append(
-                f"{effect_type.value} is applied right after the {limit!r} pass, "
-                f"so it cannot be gated on {too_late} conditions"
+                f"{effect_type.value} is applied right after the {limit.name} pass, "
+                f"so it cannot be gated on {[t.name for t in too_late]} conditions"
             )
     if desc.get("target") not in ("self", "foe", "ally", "enemy"):
         problems.append(f"target must be 'self', 'foe', 'ally' or 'enemy', got {desc.get('target')!r}")

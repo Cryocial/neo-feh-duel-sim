@@ -15,7 +15,6 @@ involved. Each catches a whole class of bug rather than one instance:
 import copy
 import dataclasses
 import re
-import typing
 from pathlib import Path
 
 import pytest
@@ -220,9 +219,8 @@ def test_effect_list_map_targets_are_combatant_state_fields():
 
 
 def test_condition_registry_timings_are_valid():
-    valid = set(typing.get_args(Timing))
     for name, (timing, _) in CONDITION_REGISTRY.items():
-        assert timing in valid, f"{name} has timing {timing!r}"
+        assert isinstance(timing, Timing), f"{name} has timing {timing!r}"
 
 
 @pytest.mark.parametrize("value", sorted(STRIKE_VALUES))
