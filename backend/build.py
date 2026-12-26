@@ -8,6 +8,7 @@ from .constants import (
     SpecialType,
     WeaponType,
 )
+from .effects import Effect
 
 
 def cap_visible_stat(name: str, value: int) -> int:
@@ -152,13 +153,24 @@ class Unit:
         self.visible_debuffs = StatBlock()
         self.active_statuses: list[Status] = []
 
+        self.ally_effects: list[Effect] = []
+        self.allies: list[Unit] = []
+
         self._max_cooldown_override: int | None = None
         self.pre_charge = 0
 
         self._initialize_stats()
         self.first_combat_of_turn = True
+        # Scenario facts the user sets; the engine never counts turns or
+        # tracks transformation itself, it just reads these.
+        self.is_transformed = False
+        self.is_savior = False
+        self.turn_window_active = False
         self.style_enabled = False
         self.chosen_range: int | None = None
+        # (column, row) on the map, to tell which supports reach this unit or
+        # its foe. None when the user hasn't placed the unit.
+        self.position: tuple[int, int] | None = None
         self.allies_within_1_space = 0
         self.allies_within_2_spaces = 0
         self.allies_within_3_spaces = 0

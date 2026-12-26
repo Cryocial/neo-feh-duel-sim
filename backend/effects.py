@@ -1,7 +1,11 @@
 from dataclasses import dataclass
-from typing import Literal
-from .constants import COMBAT_STATS, EffectType, STRIKE_VALUES, FORMULA_NAMES
+from typing import Literal, TYPE_CHECKING
+from .constants import COMBAT_STATS, Color, EffectType, STRIKE_VALUES, FORMULA_NAMES
 from .conditions import Condition, build_conditions
+
+# prevents circular imports with combatcalculator.py
+if TYPE_CHECKING:
+    from .combatcalculator import CombatantState
 
 EFFECT_LIST_MAP: dict[EffectType, str] = {
     # ── AoE ──────────────────────────────────────────────────────────────
@@ -16,6 +20,7 @@ EFFECT_LIST_MAP: dict[EffectType, str] = {
     EffectType.STAT_DAUNT: "effects_combat_stats",
     EffectType.BONUS_NEUT: "effects_combat_stats",
     EffectType.PENALTY_NEUT: "effects_combat_stats",
+    EffectType.FEUD: "effects_combat_stats",
     EffectType.BONUS_DOUBLER: "effects_combat_stats",
     EffectType.PENALTY_DOUBLER: "effects_combat_stats",
     EffectType.FRINGE_BONUS: "effects_combat_stats",
@@ -90,9 +95,10 @@ EFFECT_LIST_MAP: dict[EffectType, str] = {
 @dataclass
 class Effect:
     type: EffectType
-    applied_by: Literal["bonus", "penalty", "self", "foe", "ally", "enemy"]
+    applied_by: Literal["self", "foe", "ally", "enemy"]
     params: dict
     conditions: list[Condition]
+    source_color: Color | None = None  # the ally's colour for ally/enemy effects
 
 
 # Params the engine reads with [] rather than .get(); missing keys fail here,
@@ -123,6 +129,22 @@ def _formula_names(params: dict):
         yield from _formula_names(params["flat"])
 
 
+def _range_problems(desc: dict) -> list[str]:
+    if desc.get("target") not in ("ally", "enemy"):
+        return ["only 'ally' and 'enemy' effects have a range"]
+    reach = desc["range"]
+    valid = (
+        isinstance(reach, dict)
+        and reach
+        and reach.keys() <= {"spaces", "rows_cols"}
+        and all(isinstance(n, int) and n > 0 for n in reach.values())
+        and reach.get("rows_cols", 1) % 2 == 1
+    )
+    if valid:
+        return []
+    return [f"range must give 'spaces' and/or an odd 'rows_cols', got {reach!r}"]
+
+
 def validate_effect_desc(desc: dict) -> list[str]:
     """Returns every problem with a raw effect dict, empty if it is well-formed.
     Shared by build_effect (raises) and the data-integrity tests (reports)."""
@@ -133,8 +155,10 @@ def validate_effect_desc(desc: dict) -> list[str]:
         return [f"unknown effect type {desc.get('effect')!r}"]
     if effect_type not in EFFECT_LIST_MAP:
         problems.append(f"{effect_type.value} has no EFFECT_LIST_MAP entry")
-    if desc.get("target") not in ("self", "foe"):
-        problems.append(f"target must be 'self' or 'foe', got {desc.get('target')!r}")
+    if desc.get("target") not in ("self", "foe", "ally", "enemy"):
+        problems.append(f"target must be 'self', 'foe', 'ally' or 'enemy', got {desc.get('target')!r}")
+    if "range" in desc:
+        problems.extend(_range_problems(desc))
     params = desc.get("params", {})
     missing = REQUIRED_PARAMS.get(effect_type, frozenset()) - params.keys()
     if missing:
@@ -162,12 +186,21 @@ def validate_effect_desc(desc: dict) -> list[str]:
         unknown = sorted(set(params.get("stats", {})) - set(COMBAT_STATS))
         if unknown:
             problems.append(f"{effect_type.value} stats must be among {COMBAT_STATS}, got {unknown}")
+    if effect_type is EffectType.FEUD:
+        unknown = [c for c in params.get("colors", []) if c not in Color.__members__]
+        if unknown:
+            problems.append(f"FEUD colors must be Color names, got {unknown}")
     if effect_type is EffectType.BRIAR and "flat" not in params and not params.get("formula"):
         problems.append("BRIAR needs a percent: 'flat' or a 'formula'")
     return problems
 
 
-def build_effect(desc: dict, applied_by: str) -> Effect:
+def build_effect(
+    desc: dict,
+    applied_by: str,
+    source_color: Color | None = None,
+    giver: "CombatantState | None" = None,
+) -> Effect:
     problems = validate_effect_desc(desc)
     if problems:
         raise ValueError(
@@ -177,5 +210,6 @@ def build_effect(desc: dict, applied_by: str) -> Effect:
         type=EffectType(desc["effect"]),
         applied_by=applied_by,
         params=desc.get("params", {}),
-        conditions=build_conditions(desc.get("conditions", [])),
+        conditions=build_conditions(desc.get("conditions", []), giver),
+        source_color=source_color,
     )
