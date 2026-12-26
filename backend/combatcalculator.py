@@ -275,6 +275,8 @@ class CombatEngine:
         _distribute_effects(
             self.combatant_states["attacker"], self.combatant_states["defender"]
         )
+        for state in self.combatant_states.values():
+            state.effects_after_combat.sort(key=self._great_talent_cap)
 
         self._evaluate_conditions("static")
 
@@ -343,6 +345,7 @@ class CombatEngine:
                 if self._start_of_turn_conditions_pass(effect, owner, opponent):
                     activated.append((effect, state))
 
+        activated.sort(key=lambda grant: self._great_talent_cap(grant[0]))
         for effect, state in activated:
             self._apply_grant(effect, state)
 
@@ -405,6 +408,12 @@ class CombatEngine:
                 updates[stat] = getattr(state.granted_great_talent, stat) + (target - have)
         if updates:
             state.granted_great_talent = replace(state.granted_great_talent, **updates)
+
+    @staticmethod
+    def _great_talent_cap(effect: Effect) -> float:
+        """Sort key: Great Talent grants apply from the lowest cap to the highest,
+        so the slots they are in don't matter. Uncapped goes last."""
+        return effect.params.get("max", math.inf)
 
     def _compute_counts(self):
         """Counts the bonus and penalty statuses on each unit. Visible buffs and
