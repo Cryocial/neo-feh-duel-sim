@@ -1,0 +1,57 @@
+{
+  "Favor Echo": {
+    "type": "passive_x",
+    "visible": {"might": 0, "range": 0, "slaying": 0, "cooldown": 0, "grants": {}},
+    "allowed_movement_types": [],
+    "allowed_weapon_types": ["SWORD", "LANCE", "AXE", "BOW", "DAGGER", "TOME", "DRAGON", "BEAST"],
+    "is_arcane": false,
+    "is_prf": false,
+    "set_by_hand": ["buffs from Assist skills or a second action"],
+    "effects": [
+      {"effect": "FLAT_DAMAGE_STRIKE", "target": "self", "params": {"flat": 10, "strike": "every_strike"}, "conditions": [{"type": "has_status", "params": {"status": "Empathy"}}]},
+      {"effect": "FLAT_DAMAGE_STRIKE", "target": "ally", "params": {"flat": 5, "strike": "every_strike"}, "conditions": [{"type": "has_status", "params": {"status": "Empathy"}}]}
+    ]
+  },
+  "Go No Sen Echo": {
+    "type": "passive_x",
+    "visible": {"might": 0, "range": 0, "slaying": 0, "cooldown": 0, "grants": {}},
+    "allowed_movement_types": [],
+    "allowed_weapon_types": ["SWORD", "LANCE", "AXE", "DRAGON", "BEAST"],
+    "is_arcane": false,
+    "is_prf": false,
+    "effects": [
+      {"effect": "VANTAGE", "target": "foe", "params": {}, "conditions": [{"type": "unit_initiates", "params": {}}]},
+      {"effect": "FU_DENY", "target": "foe", "params": {}, "conditions": []},
+      {"effect": "FLAT_DR_STRIKE", "target": "self", "params": {"flat": 5, "strike": "every_strike"}, "conditions": []},
+      {"effect": "POTENT", "target": "self", "params": {"damage_pct": 100, "damage_pct_if_fu": 50}, "conditions": [{"type": "potent_patience", "params": {}}]}
+    ]
+  },
+  "Momentum Echo": {
+    "type": "passive_x",
+    "visible": {"might": 0, "range": 0, "slaying": 0, "cooldown": 0, "grants": {}},
+    "allowed_movement_types": ["INFANTRY", "CAVALRY", "FLIER"],
+    "allowed_weapon_types": ["SWORD", "LANCE", "AXE", "DRAGON", "BEAST"],
+    "is_arcane": false,
+    "is_prf": false,
+    "effects": [
+      {"effect": "FLAT_DAMAGE_STRIKE", "target": "self", "params": {"formula": "initiator_spaces_moved", "multiplier": 2, "max": 8, "strike": "every_strike"}, "conditions": []},
+      {"effect": "FLAT_DAMAGE_AOE", "target": "self", "params": {"formula": "initiator_spaces_moved", "multiplier": 2, "max": 8}, "conditions": []},
+      {"effect": "PULSE_AOE", "target": "self", "params": {"flat": 2}, "conditions": [{"type": "unit_initiates", "params": {}}, {"type": "spaces_moved", "params": {"min_spaces": 1}}, {"type": "spaces_moved", "params": {"min_spaces": 3}}]},
+      {"effect": "PULSE_AOE", "target": "self", "params": {"flat": 1}, "conditions": [{"type": "unit_initiates", "params": {}}, {"type": "spaces_moved", "params": {"min_spaces": 1}}, {"not": {"type": "spaces_moved", "params": {"min_spaces": 3}}}]},
+      {"effect": "PULSE_STRIKE", "target": "self", "params": {"flat": 2, "strike": "first_strike", "attacker": "unit"}, "conditions": [{"type": "unit_initiates", "params": {}}, {"type": "spaces_moved", "params": {"min_spaces": 1}}, {"type": "special_type", "params": {"types": ["OFF"]}}, {"type": "spaces_moved", "params": {"min_spaces": 3}}]},
+      {"effect": "PULSE_STRIKE", "target": "self", "params": {"flat": 1, "strike": "first_strike", "attacker": "unit"}, "conditions": [{"type": "unit_initiates", "params": {}}, {"type": "spaces_moved", "params": {"min_spaces": 1}}, {"type": "special_type", "params": {"types": ["OFF"]}}, {"not": {"type": "spaces_moved", "params": {"min_spaces": 3}}}]}
+    ]
+  },
+  "Puissant Echo": {
+    "type": "passive_x",
+    "visible": {"might": 0, "range": 0, "slaying": 0, "cooldown": 0, "grants": {}},
+    "allowed_movement_types": ["INFANTRY", "CAVALRY", "FLIER"],
+    "allowed_weapon_types": ["SWORD", "LANCE", "AXE", "BEAST"],
+    "is_arcane": false,
+    "is_prf": false,
+    "not_modelled": ["Potent rule"],
+    "effects": [
+      {"effect": "FLAT_DR_STRIKE", "target": "self", "params": {"flat": 5, "strike": "first_attack"}, "conditions": []}
+    ]
+  }
+}

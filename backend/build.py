@@ -8,6 +8,7 @@ from .constants import (
     SpecialType,
     WeaponType,
 )
+from .effects import Effect
 
 
 def cap_visible_stat(name: str, value: int) -> int:
@@ -152,19 +153,37 @@ class Unit:
         self.visible_debuffs = StatBlock()
         self.active_statuses: list[Status] = []
 
+        self.ally_effects: list[Effect] = []
+        self.allies: list[Unit] = []
+
         self._max_cooldown_override: int | None = None
         self.pre_charge = 0
 
         self._initialize_stats()
         self.first_combat_of_turn = True
+        # Scenario facts the user sets; the engine never counts turns or
+        # tracks transformation itself, it just reads these.
+        self.is_transformed = False
+        self.is_savior = False
+        self.turn_window_active = False
         self.style_enabled = False
+        self.spaces_moved = 0
         self.chosen_range: int | None = None
+        # (column, row) on the map, to tell which supports reach this unit or
+        # its foe. None when the user hasn't placed the unit.
+        self.position: tuple[int, int] | None = None
         self.allies_within_1_space = 0
         self.allies_within_2_spaces = 0
         self.allies_within_3_spaces = 0
         self.allies_within_3_rows_cols = 0
         self.ally_bonuses_within_2_spaces = StatBlock()
         self.ally_penalties_within_2_spaces = StatBlock()
+        # "highest total bonuses among unit and allies ...": the best ally's
+        # total, for the range the skill names. Same for penalties.
+        self.highest_ally_bonus_total = 0
+        self.highest_ally_penalty_total = 0
+        # Allies on the map holding a status, by name, this unit excluded.
+        self.allies_with_status: dict[str, int] = {}
         # APPLY PROGRESSION STATS
 
         temp_max_flower_cap = 30
