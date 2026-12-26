@@ -242,7 +242,14 @@ def test_every_formula_name_resolves(engine, plain_unit, plain_foe, name):
     stats = StatBlock(hp=50, atk=30, spd=30, defense=30, res=30)
     unit = make_state(plain_unit, combat_stats=stats)
     foe = make_state(plain_foe, combat_stats=stats)
-    engine._resolve_formula({"formula": name, "multiplier": 1}, unit, foe)
+    params = {
+        "formula": name,
+        "multiplier": 1,
+        "stat": "atk",
+        "status": "Union",
+        "of": [{"flat": 1}, {"flat": 2}],
+    }
+    engine._resolve_formula(params, unit, foe)
 
 
 # ── ARCHITECTURE.md reference tables match the code ──────────────────────────
