@@ -133,28 +133,55 @@ def _base_combat_range(weapon_type: WeaponType) -> int:
 
 def _distribute_effects(attacker: CombatantState, defender: CombatantState) -> None:
     for own, other in ((attacker, defender), (defender, attacker)):
-        _distribute_from(own.unit.equipped_items, own, other, "self", "foe")
-        _distribute_from(own.unit.active_statuses, own, other, "self", "foe")
+        _distribute_from(own.unit.equipped_items, own, other)
+        _distribute_from(own.unit.active_statuses, own, other)
         if own.active_ally_divine_vein:
-            _distribute_from([own.active_ally_divine_vein], own, other, "self", "foe")
-        for support in own.unit.ally_supports:
-            _distribute_from([support.skill], own, other, "ally", "enemy", support.color)
+            _distribute_from([own.active_ally_divine_vein], own, other)
+        for ally in own.unit.allies:
+            _distribute_from(ally.equipped_items, own, other, ally.color, from_ally=True)
+        for e in own.unit.ally_effects:
+            _add_to_bucket(own if e.applied_by == "ally" else other, replace(e))
         # Styles are a player-phase action: only the initiator's count.
         if own.is_initiator:
             own.nb_styles += sum(s.grants_style for s in own.unit.equipped_items)
             own.nb_styles += sum(s.grants_style for s in own.unit.active_statuses)
 
 
-def _distribute_from(sources, own, other, self_tag, foe_tag, source_color=None):
-    """Routes each source's effects: target "self" into `own`'s lists tagged
-    self_tag, target "foe" into `other`'s tagged foe_tag."""
+def _distribute_from(sources, own, other, source_color=None, from_ally: bool = False):
+    """Routes each source's effects. For the unit's own sources, target "self"
+    lands on `own` and "foe" on `other`; support targets are skipped. With
+    `from_ally`, the sources belong to an ally of `own`: target "ally" lands on
+    `own` and "enemy" on `other`, tagged with the ally's `source_color`, and the
+    ally's own "self" / "foe" effects are skipped."""
     for source in sources:
         for desc in source.effects:
-            is_self = desc["target"] == "self"
+            match desc["target"]:
+                case "self":
+                    if from_ally:
+                        continue
+                    applied_by = "self"
+                    target = own
+                case "foe":
+                    if from_ally:
+                        continue
+                    applied_by = "foe"
+                    target = other
+                case "ally":
+                    if not from_ally:
+                        continue
+                    applied_by = "ally"
+                    target = own
+                case "enemy":
+                    if not from_ally:
+                        continue
+                    applied_by = "enemy"
+                    target = other
+                case _:
+                    raise ValueError(f"Unknown target value {desc['target']}")
             effect = build_effect(
-                desc, applied_by=self_tag if is_self else foe_tag, source_color=source_color
+                desc, applied_by=applied_by, source_color=source_color
             )
-            _add_to_bucket(own if is_self else other, effect)
+            _add_to_bucket(target, effect)
 
 
 def _owner_and_opponent(effect: Effect, holder: CombatantState, foe: CombatantState):
@@ -294,11 +321,17 @@ class CombatEngine:
                         "GRANT_GREAT_TALENT",
                     ):
                         continue
-                    target = desc["target"]
-                    applied_by = "self" if target == "self" else "foe"
+                    match desc["target"]:
+                        case "self":
+                            applied_by = "self"
+                            target = state
+                        case "foe":
+                            applied_by = "foe"
+                            target = foe
+                        case _:
+                            continue
                     effect = build_effect(desc, applied_by=applied_by)
-                    tgt = state if target == "self" else foe
-                    tgt.effects_start_of_turn.append(effect)
+                    target.effects_start_of_turn.append(effect)
 
         for state in self.combatant_states.values():
             state.fill_visible_stats()

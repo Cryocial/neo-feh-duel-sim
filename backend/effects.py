@@ -135,8 +135,8 @@ def validate_effect_desc(desc: dict) -> list[str]:
         return [f"unknown effect type {desc.get('effect')!r}"]
     if effect_type not in EFFECT_LIST_MAP:
         problems.append(f"{effect_type.value} has no EFFECT_LIST_MAP entry")
-    if desc.get("target") not in ("self", "foe"):
-        problems.append(f"target must be 'self' or 'foe', got {desc.get('target')!r}")
+    if desc.get("target") not in ("self", "foe", "ally", "enemy"):
+        problems.append(f"target must be 'self', 'foe', 'ally' or 'enemy', got {desc.get('target')!r}")
     params = desc.get("params", {})
     missing = REQUIRED_PARAMS.get(effect_type, frozenset()) - params.keys()
     if missing:
