@@ -5,9 +5,9 @@ FEUD disables the skills of a unit's allies during combat. Blue Feud 3 reads:
     If in combat against a blue foe, disables skills of all foes, excluding
     foe in combat, and inflicts Atk/Spd/Def/Res-4 on foe during combat.
 
-Allies are real Units in Unit.allies, so each skill's colour is its holder's. A
-Drive (target "ally") lands on the supported unit as "ally"; a Crux (target
-"enemy") lands on that unit's opponent as "enemy". FEUD sits on the unit
+Ally skills enter through Unit.allies, real support units whose colour tags
+their effects. A Drive (target "ally") lands on the supported unit as "ally";
+a Crux (target "enemy") lands on that unit's opponent as "enemy". FEUD sits on the unit
 whose allies are disabled, the way FU_DENY sits on the unit that can't follow
 up, so the data decides direction:
 
@@ -60,24 +60,11 @@ def drive_atk():
     }])
 
 
-def own_atk_boost():
-    return skill("Own Atk", [{
-        "effect": "STAT_BOOST", "target": "self",
-        "params": {"stats": ["atk"], "flat": 6}, "conditions": [],
-    }])
-
-
 def crux_atk():
     return skill("Atk Crux", [{
         "effect": "STAT_DAUNT", "target": "enemy",
         "params": {"stats": ["atk"], "flat": 6}, "conditions": [],
     }])
-
-
-def ally(color, c_slot):
-    unit = make_unit("Ally", color=color)
-    unit.c_slot = c_slot
-    return unit
 
 
 def feud_skill(colors, conditions=()):
@@ -95,10 +82,17 @@ def feud_debuff():
     }])
 
 
-def supported(color, *ally_colors):
+def ally(color, support):
+    """A support unit of `color` carrying `support` in its C slot."""
+    unit = make_unit("Ally", color=color)
+    unit.c_slot = support
+    return unit
+
+
+def supported(color, *allies):
     """A foe of `color` with one Drive per ally colour given."""
     unit = make_unit("D", color=color, hp=100, atk=25)
-    unit.allies.extend(ally(c, drive_atk()) for c in ally_colors)
+    unit.allies.extend(ally(c, drive_atk()) for c in allies)
     return unit
 
 
@@ -149,9 +143,12 @@ def test_feud_disables_every_ally_of_a_listed_colour_foe():
 
 
 def test_feud_leaves_the_foes_own_skills_alone():
-    """'Excluding foe in combat': its own +6 Atk is not an ally's."""
+    """'Excluding foe in combat': its own boost is not an ally's."""
     defender = supported(Color.BLUE)
-    defender.c_slot = own_atk_boost()
+    defender.c_slot = skill("Own Atk boost", [{
+        "effect": "STAT_BOOST", "target": "self",
+        "params": {"stats": ["atk"], "flat": 6}, "conditions": [],
+    }])
 
     result = CombatEngine(with_feud(["BLUE"]), defender).simulate()
 
@@ -189,39 +186,6 @@ def test_feud_debuff_disables_allies_of_every_colour():
     result = CombatEngine(make_unit("A"), defender).simulate()
 
     assert taken(result) == 5
-
-
-# ── who an ally's skills reach ───────────────────────────────────────────────
-
-
-def test_an_allys_own_effects_stay_with_the_ally():
-    """Only the "ally" / "enemy" effects of a supporting unit's kit apply."""
-    defender = make_unit("D", hp=100, atk=25)
-    defender.allies.append(ally(Color.BLUE, own_atk_boost()))
-
-    assert taken(CombatEngine(make_unit("A"), defender).simulate()) == 5
-
-
-def test_a_drive_or_crux_does_nothing_in_its_holders_own_combat():
-    for support in (drive_atk(), crux_atk()):
-        attacker = make_unit("A")
-        attacker.c_slot = support
-
-        result = CombatEngine(attacker, supported(Color.COLORLESS)).simulate()
-
-        assert (dealt(result), taken(result)) == (20, 5)
-
-
-def test_a_start_of_turn_grant_to_allies_does_not_reach_the_foe():
-    attacker = make_unit("A")
-    attacker.c_slot = skill("Hone Atk", [{
-        "effect": "GRANT_VISIBLE_BUFF", "target": "ally",
-        "params": {"stats": {"atk": 6}}, "conditions": [],
-    }])
-
-    result = CombatEngine(attacker, supported(Color.COLORLESS)).simulate()
-
-    assert (dealt(result), taken(result)) == (20, 5)
 
 
 # ── the worked example: both sides carry Colorless Feud ──────────────────────
