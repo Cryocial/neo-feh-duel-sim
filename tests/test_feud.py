@@ -29,6 +29,7 @@ takes 6 off what I deal.
 from backend.build import Unit, Skill, StatBlock, Status
 from backend.constants import MovementType, WeaponType, Color
 from backend.combatcalculator import CombatEngine
+from backend.effects import build_effect
 
 
 def make_unit(name, color=Color.COLORLESS, hp=50, atk=40, spd=10, defense=20, res=20):
@@ -223,6 +224,22 @@ def test_a_start_of_turn_grant_to_allies_does_not_reach_the_foe():
     result = CombatEngine(attacker, supported(Color.COLORLESS)).simulate()
 
     assert (dealt(result), taken(result)) == (20, 5)
+
+
+# ── preset supports ──────────────────────────────────────────────────────────
+
+
+def test_feud_treats_a_preset_support_like_an_ally_of_its_colour():
+    defender = make_unit("D", color=Color.GREEN, hp=100, atk=25)
+    defender.ally_effects.append(
+        build_effect(drive_atk().effects[0], applied_by="ally", source_color=Color.BLUE)
+    )
+
+    kept = CombatEngine(with_feud(["RED"]), defender).simulate()
+    stripped = CombatEngine(with_feud(["BLUE"]), defender).simulate()
+
+    assert taken(kept) == 11
+    assert taken(stripped) == 5
 
 
 # ── the worked example: both sides carry Colorless Feud ──────────────────────
