@@ -2,7 +2,7 @@ import math
 from dataclasses import dataclass, field, replace
 from typing import Literal
 
-from .build import Unit, StatBlock, DivineVein, cap_visible_stat
+from .build import Unit, StatBlock, Status, DivineVein, cap_visible_stat
 from .constants import (
     COMBAT_STATS,
     Color,
@@ -95,6 +95,12 @@ class CombatantState:
         """What the unit brought into this combat plus what it gained here."""
         return self.unit.great_talent + self.granted_great_talent
 
+    @property
+    def statuses(self) -> list[Status]:
+        """The statuses the unit brought into this combat plus the ones it was
+        granted at start of turn."""
+        return [*self.unit.active_statuses, *self.granted_statuses]
+
     def cbt_stat_with_phantom(self, name: str) -> int:
         """Combat stat plus Phantom (Spd/Res/Def) bonuses, for checks that are
         explicitly allowed to see Phantom — e.g. Dodge's Spd-diff DR.
@@ -133,28 +139,55 @@ def _base_combat_range(weapon_type: WeaponType) -> int:
 
 def _distribute_effects(attacker: CombatantState, defender: CombatantState) -> None:
     for own, other in ((attacker, defender), (defender, attacker)):
-        _distribute_from(own.unit.equipped_items, own, other, "self", "foe")
-        _distribute_from(own.unit.active_statuses, own, other, "self", "foe")
+        _distribute_from(own.unit.equipped_items, own, other)
+        _distribute_from(own.statuses, own, other)
         if own.active_ally_divine_vein:
-            _distribute_from([own.active_ally_divine_vein], own, other, "self", "foe")
-        for support in own.unit.ally_supports:
-            _distribute_from([support.skill], own, other, "ally", "enemy", support.color)
+            _distribute_from([own.active_ally_divine_vein], own, other)
+        for ally in own.unit.allies:
+            _distribute_from(ally.equipped_items, own, other, ally.color, from_ally=True)
+        for e in own.unit.ally_effects:
+            _add_to_bucket(own if e.applied_by == "ally" else other, replace(e))
         # Styles are a player-phase action: only the initiator's count.
         if own.is_initiator:
             own.nb_styles += sum(s.grants_style for s in own.unit.equipped_items)
-            own.nb_styles += sum(s.grants_style for s in own.unit.active_statuses)
+            own.nb_styles += sum(s.grants_style for s in own.statuses)
 
 
-def _distribute_from(sources, own, other, self_tag, foe_tag, source_color=None):
-    """Routes each source's effects: target "self" into `own`'s lists tagged
-    self_tag, target "foe" into `other`'s tagged foe_tag."""
+def _distribute_from(sources, own, other, source_color=None, from_ally: bool = False):
+    """Routes each source's effects. For the unit's own sources, target "self"
+    lands on `own` and "foe" on `other`; support targets are skipped. With
+    `from_ally`, the sources belong to an ally of `own`: target "ally" lands on
+    `own` and "enemy" on `other`, tagged with the ally's `source_color`, and the
+    ally's own "self" / "foe" effects are skipped."""
     for source in sources:
         for desc in source.effects:
-            is_self = desc["target"] == "self"
+            match desc["target"]:
+                case "self":
+                    if from_ally:
+                        continue
+                    applied_by = "self"
+                    target = own
+                case "foe":
+                    if from_ally:
+                        continue
+                    applied_by = "foe"
+                    target = other
+                case "ally":
+                    if not from_ally:
+                        continue
+                    applied_by = "ally"
+                    target = own
+                case "enemy":
+                    if not from_ally:
+                        continue
+                    applied_by = "enemy"
+                    target = other
+                case _:
+                    raise ValueError(f"Unknown target value {desc['target']}")
             effect = build_effect(
-                desc, applied_by=self_tag if is_self else foe_tag, source_color=source_color
+                desc, applied_by=applied_by, source_color=source_color
             )
-            _add_to_bucket(own if is_self else other, effect)
+            _add_to_bucket(target, effect)
 
 
 def _owner_and_opponent(effect: Effect, holder: CombatantState, foe: CombatantState):
@@ -294,11 +327,17 @@ class CombatEngine:
                         "GRANT_GREAT_TALENT",
                     ):
                         continue
-                    target = desc["target"]
-                    applied_by = "self" if target == "self" else "foe"
+                    match desc["target"]:
+                        case "self":
+                            applied_by = "self"
+                            target = state
+                        case "foe":
+                            applied_by = "foe"
+                            target = foe
+                        case _:
+                            continue
                     effect = build_effect(desc, applied_by=applied_by)
-                    tgt = state if target == "self" else foe
-                    tgt.effects_start_of_turn.append(effect)
+                    target.effects_start_of_turn.append(effect)
 
         for state in self.combatant_states.values():
             state.fill_visible_stats()
@@ -354,11 +393,7 @@ class CombatEngine:
                 raise KeyError(
                     f"GRANT_STATUS references unknown status '{name}' — not in BONUS/PENALTY_DATABASE"
                 )
-            already_have = any(
-                s.name == status.name
-                for s in target_state.unit.active_statuses
-                + target_state.granted_statuses
-            )
+            already_have = any(s.name == status.name for s in target_state.statuses)
             if not already_have:
                 target_state.granted_statuses.append(status)
 
@@ -385,7 +420,7 @@ class CombatEngine:
         for role in ("attacker", "defender"):
             state = self.combatant_states[role]
             bonuses = penalties = 0
-            for status in state.unit.active_statuses:
+            for status in state.statuses:
                 if status.type == "bonus":
                     bonuses += 1
                 else:
@@ -561,10 +596,10 @@ class CombatEngine:
         atk_state = self.combatant_states["attacker"]
         def_state = self.combatant_states["defender"]
 
-        for state, foe in ((atk_state, def_state), (def_state, atk_state)):
+        for state in (atk_state, def_state):
             bonuses_neutralized = {
                 stat
-                for e in foe.effects_combat_stats
+                for e in state.effects_combat_stats
                 if e.type is EffectType.BONUS_NEUT
                 for stat in e.params["stats"]
             }
@@ -1549,29 +1584,55 @@ class CombatEngine:
     # ── After combat ─────────────────────────────────────────────────────────────
 
     def _resolve_after_combat(self):
-        """Processes effects_after_combat: post-combat healing/damage."""
+        """Processes effects_after_combat: post-combat healing, damage and
+        Great Talent.
+
+        A unit at 0 HP or below is dead and gets nothing after combat; its HP is
+        left as is, so overkill stays negative. The effects its side put on the
+        survivor (applied_by "foe" / "enemy") don't fire either, whatever their
+        type, unless flagged even_if_user_defeated ("if unit attacked" effects
+        such as Pain or Essence Drain), while the survivor's own still do.
+        DAMAGE_POST_CBT hits the unit holding it and floors at 1 HP.
+        """
         for role, foe_role in (("attacker", "defender"), ("defender", "attacker")):
             state = self.combatant_states[role]
             foe_state = self.combatant_states[foe_role]
+            if state.current_hp <= 0:
+                continue
+            effects = self._live_after_combat_effects(state, foe_state)
 
             heal = sum(
                 self._resolve_formula(e.params, state, foe_state)
-                for e in state.effects_after_combat
+                for e in effects
                 if e.type == EffectType.HEAL_POST_CBT
             )
             self._apply_healing(role, heal, phase="post_combat")
 
             dmg = sum(
                 self._resolve_formula(e.params, state, foe_state)
-                for e in state.effects_after_combat
+                for e in effects
                 if e.type == EffectType.DAMAGE_POST_CBT
             )
             if dmg > 0:
-                foe_state.current_hp = max(1, foe_state.current_hp - dmg)
+                state.current_hp = max(1, state.current_hp - dmg)
 
-            for e in state.effects_after_combat:
+            for e in effects:
                 if e.type == EffectType.GRANT_GREAT_TALENT_POST_CBT:
                     self._grant_great_talent(state, e.params)
+
+    def _live_after_combat_effects(
+        self, state: CombatantState, foe_state: CombatantState
+    ) -> list[Effect]:
+        """The unit's effects_after_combat, minus those a dead foe's side put on
+        it that aren't flagged even_if_user_defeated."""
+        if foe_state.current_hp > 0:
+            return state.effects_after_combat
+        return [
+            e
+            for e in state.effects_after_combat
+            if e.applied_by not in ("foe", "enemy")
+            or e.params.get("even_if_user_defeated", False)
+        ]
 
     # ── Utils ──────────────────────────────────────────────────────────────────
 
