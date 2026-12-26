@@ -485,7 +485,7 @@ class CombatEngine:
             for e in state.effects_AoE
             if e.type == EffectType.PULSE_AOE
         )
-        state.current_cooldown -= max(0, pulse)
+        state.current_cooldown = max(0, state.current_cooldown - max(0, pulse))
 
         trigger = next(
             (e for e in state.effects_AoE if e.type == EffectType.TRIGGER_AOE), None
