@@ -1275,9 +1275,6 @@ class CombatEngine:
         if dmg_floor is not None and final_damage > dmg_floor:
             final_damage = dmg_floor
 
-        # What REFLEX returns. Taken before Miracle, which reduces no damage.
-        mitigated_amount = pre_mitigation_damage - final_damage
-
         lethal = final_damage >= target_state.current_hp
         if (
             lethal
@@ -1289,6 +1286,7 @@ class CombatEngine:
         # Only the foe's first strike of the combat can be reflected. Reflex
         # sources stack; Briar applies only its highest percent.
         if strike.strike_type is StrikeType.FIRST and not strike.brave_second_hit:
+            mitigated_amount = pre_mitigation_damage - final_damage
             briar_pct = 0
             for effect in target_state.effects_on_strike:
                 if effect.type is EffectType.REFLEX:

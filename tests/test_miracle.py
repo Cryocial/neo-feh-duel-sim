@@ -67,19 +67,19 @@ def test_a_miracle_special_does_not_spend_the_skill_miracle():
     assert (state.special_use_count, state.miracle_used) == (1, False)
 
 
-def test_reflex_does_not_return_the_damage_miracle_prevented():
-    """Reflex returns what percent and flat reductions took off. There are none
-    here, so the counter deals its usual 20."""
+def test_reflex_returns_the_damage_miracle_prevented():
+    """20 damage on 10 HP, survived at 1: 9 taken and 11 prevented. The counter
+    deals its usual 20 plus those 11."""
     result = CombatEngine(order_unit("A"), defender(effect("REFLEX"), effect("MIRACLE"))).simulate()
 
     assert result["defender_final_hp"] == 1
-    assert dealt_to_attacker(result) == 20
+    assert dealt_to_attacker(result) == 20 + 11
 
 
-def test_reflex_returns_the_reduction_on_a_hit_that_miracle_survives():
-    """5 off the 20, and the 15 left is still lethal: the counter deals 20 + 5."""
+def test_reflex_adds_the_reduction_to_what_miracle_prevented():
+    """5 taken off the 20 and 6 more prevented at 1 HP: still 11 in all."""
     unit = defender(effect("REFLEX"), effect("MIRACLE"), effect("FLAT_DR_STRIKE", flat=5, strike="every_strike"))
     result = CombatEngine(order_unit("A"), unit).simulate()
 
     assert result["defender_final_hp"] == 1
-    assert dealt_to_attacker(result) == 25
+    assert dealt_to_attacker(result) == 20 + 5 + 6
