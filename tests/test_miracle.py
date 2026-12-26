@@ -6,6 +6,8 @@ Setup: sword infantry, 40 Atk, 20 Def, equal Spd: every hit deals 20. The unit
 with the Miracle defends at 10 max HP, so every hit is lethal.
 """
 
+import pytest
+
 from backend.build import Skill, StatBlock, Status
 from backend.combatcalculator import CombatEngine
 from backend.constants import SpecialType
@@ -65,6 +67,52 @@ def test_a_miracle_special_does_not_spend_the_skill_miracle():
     state = engine.combatant_states["defender"]
     assert result["defender_final_hp"] == 1
     assert (state.special_use_count, state.miracle_used) == (1, False)
+
+
+@pytest.mark.parametrize("skill_comes_first", [True, False])
+def test_both_miracles_are_used_when_both_can_trigger(skill_comes_first):
+    """Whatever their order: the weapon is read before the Special, a status
+    after. The unit is above 1 HP again for the second hit, and has nothing left
+    to survive it."""
+    if skill_comes_first:
+        unit = defender(miracle_special_cooldown=5, charged=5)
+        unit.weapon = Skill(
+            name="Miracle weapon", slot="weapon", might=0, slaying=0, cooldown=0,
+            visible_stats=StatBlock(), allowed_movement_types=[], allowed_weapon_types=[],
+            effects=list(MIRACLE_AND_HEAL),
+        )
+    else:
+        unit = defender(*MIRACLE_AND_HEAL, miracle_special_cooldown=5, charged=5)
+    engine = CombatEngine(doubling_attacker(), unit)
+    result = engine.simulate()
+
+    state = engine.combatant_states["defender"]
+    assert (state.special_use_count, state.miracle_used) == (1, True)
+    assert result["defender_final_hp"] == 1 + 7 - 20
+
+
+def test_the_special_still_works_after_the_skill_miracle_triggered_alone():
+    """The Special has 2 counts left, so only the skill saves the unit from the
+    first hit. That hit and the counter charge the Special for the second."""
+    unit = defender(*MIRACLE_AND_HEAL, miracle_special_cooldown=5, charged=3)
+    engine = CombatEngine(doubling_attacker(), unit)
+    result = engine.simulate()
+
+    state = engine.combatant_states["defender"]
+    assert (state.special_use_count, state.miracle_used) == (1, True)
+    assert result["defender_final_hp"] == 1
+
+
+def test_a_neutralized_skill_miracle_is_not_used_up_by_the_special():
+    """Fatal Smoke stops the skill, so the Special triggers alone."""
+    attacker = order_unit("A")
+    attacker.active_statuses.append(seq_status("MIRACLE_NEUT"))
+    engine = CombatEngine(attacker, defender(effect("MIRACLE"), miracle_special_cooldown=5, charged=5))
+    result = engine.simulate()
+
+    state = engine.combatant_states["defender"]
+    assert (state.special_use_count, state.miracle_used) == (1, False)
+    assert result["defender_final_hp"] == 1
 
 
 def test_reflex_does_not_return_the_damage_miracle_prevented():

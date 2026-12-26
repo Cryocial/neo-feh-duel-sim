@@ -1522,27 +1522,32 @@ class CombatEngine:
           - Skill miracle: otherwise. Once per combat (target_state.miracle_used),
             and neutralized by MIRACLE_NEUT (Fatal Smoke) on the attacker.
 
-        Spends the one that triggers: the Special's cooldown, or miracle_used for
-        a skill miracle.
+        Spends every one that can trigger on this hit, both kinds at once if both
+        can: the Special's cooldown, miracle_used for a skill miracle. One that
+        can't is left for a later hit.
         """
         striker_state = self.combatant_states[strike.striker]
         target_state = self.combatant_states[strike.target]
         miracle_neut = any(
             e.type == EffectType.MIRACLE_NEUT for e in striker_state.effects_on_strike
         )
-        for e in target_state.effects_on_strike:
-            if e.type != EffectType.MIRACLE:
-                continue
-            if e.params.get("special", False):
-                if target_miracle_triggers:
-                    target_state.special_use_count += 1
-                    target_state.current_cooldown = target_state.unit.max_cooldown
-                    return True
-            else:
-                if not target_state.miracle_used and not miracle_neut:
-                    target_state.miracle_used = True
-                    return True
-        return False
+        miracles = [
+            e for e in target_state.effects_on_strike if e.type == EffectType.MIRACLE
+        ]
+        special_triggers = target_miracle_triggers and any(
+            e.params.get("special", False) for e in miracles
+        )
+        skill_triggers = (
+            not target_state.miracle_used
+            and not miracle_neut
+            and any(not e.params.get("special", False) for e in miracles)
+        )
+        if special_triggers:
+            target_state.special_use_count += 1
+            target_state.current_cooldown = target_state.unit.max_cooldown
+        if skill_triggers:
+            target_state.miracle_used = True
+        return special_triggers or skill_triggers
 
     # ── After combat ─────────────────────────────────────────────────────────────
 
