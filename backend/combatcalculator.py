@@ -2,7 +2,7 @@ import math
 from dataclasses import dataclass, field, replace
 from typing import Literal
 
-from .build import Unit, StatBlock, DivineVein, cap_visible_stat
+from .build import Unit, StatBlock, Status, DivineVein, cap_visible_stat
 from .constants import (
     COMBAT_STATS,
     Color,
@@ -95,6 +95,12 @@ class CombatantState:
         """What the unit brought into this combat plus what it gained here."""
         return self.unit.great_talent + self.granted_great_talent
 
+    @property
+    def statuses(self) -> list[Status]:
+        """The statuses the unit brought into this combat plus the ones it was
+        granted at start of turn."""
+        return [*self.unit.active_statuses, *self.granted_statuses]
+
     def cbt_stat_with_phantom(self, name: str) -> int:
         """Combat stat plus Phantom (Spd/Res/Def) bonuses, for checks that are
         explicitly allowed to see Phantom — e.g. Dodge's Spd-diff DR.
@@ -134,7 +140,7 @@ def _base_combat_range(weapon_type: WeaponType) -> int:
 def _distribute_effects(attacker: CombatantState, defender: CombatantState) -> None:
     for own, other in ((attacker, defender), (defender, attacker)):
         _distribute_from(own.unit.equipped_items, own, other)
-        _distribute_from(own.unit.active_statuses, own, other)
+        _distribute_from(own.statuses, own, other)
         if own.active_ally_divine_vein:
             _distribute_from([own.active_ally_divine_vein], own, other)
         for ally in own.unit.allies:
@@ -144,7 +150,7 @@ def _distribute_effects(attacker: CombatantState, defender: CombatantState) -> N
         # Styles are a player-phase action: only the initiator's count.
         if own.is_initiator:
             own.nb_styles += sum(s.grants_style for s in own.unit.equipped_items)
-            own.nb_styles += sum(s.grants_style for s in own.unit.active_statuses)
+            own.nb_styles += sum(s.grants_style for s in own.statuses)
 
 
 def _distribute_from(sources, own, other, source_color=None, from_ally: bool = False):
@@ -387,11 +393,7 @@ class CombatEngine:
                 raise KeyError(
                     f"GRANT_STATUS references unknown status '{name}' — not in BONUS/PENALTY_DATABASE"
                 )
-            already_have = any(
-                s.name == status.name
-                for s in target_state.unit.active_statuses
-                + target_state.granted_statuses
-            )
+            already_have = any(s.name == status.name for s in target_state.statuses)
             if not already_have:
                 target_state.granted_statuses.append(status)
 
@@ -418,7 +420,7 @@ class CombatEngine:
         for role in ("attacker", "defender"):
             state = self.combatant_states[role]
             bonuses = penalties = 0
-            for status in state.unit.active_statuses:
+            for status in state.statuses:
                 if status.type == "bonus":
                     bonuses += 1
                 else:
