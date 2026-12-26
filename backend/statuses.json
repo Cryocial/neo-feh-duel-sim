@@ -2116,7 +2116,7 @@
     "type": "penalty",
     "effects": [],
     "not_modelled": [
-      "blocking Triangle Attack"
+      "blocking Triangle Attack and Dual Strike"
     ]
   },
   "Stall": {
