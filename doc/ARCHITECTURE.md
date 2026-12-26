@@ -84,7 +84,7 @@ class Effect:
 
 `applied_by` tracks the **source** of the effect, not its target: `"self"` if it comes from the holder's own skills or statuses, `"foe"` from the opponent's, `"ally"` from a skill one of the holder's allies has equipped, `"enemy"` from a skill one of the opponent's allies has equipped. Conditions and formulas are always evaluated from the source's point of view (`_owner_and_opponent`), so a `"foe"` or `"enemy"` effect sitting in a unit's list still reads "unit" as the side that produced it.
 
-Ally skills enter through `Unit.allies`, a list of real `Unit`s. Only the `target: "ally"` (Drive) and `target: "enemy"` (Crux) effects of their equipped skills apply, the first to the supported unit, the second to its opponent. Each carries the ally's own colour in `source_color`, which is what `FEUD`'s "disables skills of all blue foes" clause filters on. In its holder's own combat, an `"ally"` / `"enemy"` effect does nothing.
+Allies reach a unit in two ways. `Unit.allies` holds customized support units: only the effects of their skills marked `target: "ally"` (onto the supported unit, as `"ally"`) or `target: "enemy"` (onto its opponent, as `"enemy"`) are distributed, tagged with the ally's colour in `source_color`; their `"self"` / `"foe"` effects stay with the ally, and a unit's own `"ally"` / `"enemy"` effects are ignored in its own combat. `Unit.ally_effects` holds preset supports picked from the UI: `Effect`s already built with `applied_by` `"ally"` or `"enemy"` and an optional `source_color`, copied into the lists at each combat. `source_color` is what `FEUD`'s "disables skills of all blue foes" clause filters on.
 
 ---
 
