@@ -31,11 +31,17 @@ def _evaluate_foe_initiates(params: dict) -> Callable:
 
 def _evaluate_spaces_moved(params: dict) -> Callable:
     """Spaces moved. Only the initiator moves into combat, so non-initiator
-    movement is always 0 — clash-style skills should use the default."""
+    movement is always 0 — clash-style skills should use the default,
+    "either", which is the initiator whichever side that is."""
     min_spaces = params.get("min_spaces", 1)
+    target_str = params.get("target", "either")
 
     def evaluate(unit: "CombatantState", foe: "CombatantState") -> bool:
         initiator = unit if getattr(unit, "is_initiator", False) else foe
+        if (target_str == "self" and initiator is not unit) or (
+            target_str == "foe" and initiator is not foe
+        ):
+            return False
         return getattr(initiator, "spaces_moved", 0) >= min_spaces
 
     return evaluate
@@ -92,11 +98,12 @@ def _evaluate_foe_weapon_type(params: dict) -> Callable:
 def _make_hp_pct_evaluator(
     compare: Callable[[float, float], bool],
 ) -> Callable[[dict], Callable]:
-    """Factory for HP-percentage-threshold conditions (hp_above_pct / hp_below_pct)."""
+    """Factory for HP-percentage-threshold conditions (hp_above_pct / hp_below_pct).
+    `unit` says whose HP; `target` is accepted for the same thing."""
 
     def builder(params: dict) -> Callable:
         threshold = params.get("threshold", 0)
-        target_str = params.get("target", "self")
+        target_str = params.get("unit", params.get("target", "self"))
 
         def evaluate(unit: "CombatantState", foe: "CombatantState") -> bool:
             target = unit if target_str == "self" else foe
@@ -249,10 +256,11 @@ def _evaluate_cbt_stat_sum_check(params: dict) -> Callable:
 
 def _evaluate_potent_patience(params: dict) -> Callable:
     """Patience-type (guaranteed) Potent: triggers whenever the unit's base
-    Spd is 30 or higher, regardless of the foe's Spd."""
+    Spd is `spd_threshold` (30 by default) or higher, regardless of the foe's Spd."""
+    threshold = params.get("spd_threshold", 30)
 
     def evaluate(unit: "CombatantState", foe: "CombatantState") -> bool:
-        return unit.unit.base_stats.spd >= 30
+        return unit.unit.base_stats.spd >= threshold
 
     return evaluate
 
