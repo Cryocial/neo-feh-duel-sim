@@ -67,6 +67,13 @@ def crux_atk():
     }])
 
 
+def own_atk_boost():
+    return skill("Own Atk boost", [{
+        "effect": "STAT_BOOST", "target": "self",
+        "params": {"stats": ["atk"], "flat": 6}, "conditions": [],
+    }])
+
+
 def feud_skill(colors, conditions=()):
     """A Feud A-skill on its holder: the FEUD lands on the foe."""
     return skill("Feud", [{
@@ -145,10 +152,7 @@ def test_feud_disables_every_ally_of_a_listed_colour_foe():
 def test_feud_leaves_the_foes_own_skills_alone():
     """'Excluding foe in combat': its own boost is not an ally's."""
     defender = supported(Color.BLUE)
-    defender.c_slot = skill("Own Atk boost", [{
-        "effect": "STAT_BOOST", "target": "self",
-        "params": {"stats": ["atk"], "flat": 6}, "conditions": [],
-    }])
+    defender.c_slot = own_atk_boost()
 
     result = CombatEngine(with_feud(["BLUE"]), defender).simulate()
 
@@ -186,6 +190,39 @@ def test_feud_debuff_disables_allies_of_every_colour():
     result = CombatEngine(make_unit("A"), defender).simulate()
 
     assert taken(result) == 5
+
+
+# ── who an ally's skills reach ───────────────────────────────────────────────
+
+
+def test_an_allys_own_effects_stay_with_the_ally():
+    """Only the "ally" / "enemy" effects of a supporting unit's kit apply."""
+    defender = make_unit("D", hp=100, atk=25)
+    defender.allies.append(ally(Color.BLUE, own_atk_boost()))
+
+    assert taken(CombatEngine(make_unit("A"), defender).simulate()) == 5
+
+
+def test_a_drive_or_crux_does_nothing_in_its_holders_own_combat():
+    for support in (drive_atk(), crux_atk()):
+        attacker = make_unit("A")
+        attacker.c_slot = support
+
+        result = CombatEngine(attacker, supported(Color.COLORLESS)).simulate()
+
+        assert (dealt(result), taken(result)) == (20, 5)
+
+
+def test_a_start_of_turn_grant_to_allies_does_not_reach_the_foe():
+    attacker = make_unit("A")
+    attacker.c_slot = skill("Hone Atk", [{
+        "effect": "GRANT_VISIBLE_BUFF", "target": "ally",
+        "params": {"stats": {"atk": 6}}, "conditions": [],
+    }])
+
+    result = CombatEngine(attacker, supported(Color.COLORLESS)).simulate()
+
+    assert (dealt(result), taken(result)) == (20, 5)
 
 
 # ── the worked example: both sides carry Colorless Feud ──────────────────────
