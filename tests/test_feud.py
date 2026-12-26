@@ -5,9 +5,9 @@ FEUD disables the skills of a unit's allies during combat. Blue Feud 3 reads:
     If in combat against a blue foe, disables skills of all foes, excluding
     foe in combat, and inflicts Atk/Spd/Def/Res-4 on foe during combat.
 
-Allies are real Units in Unit.allies, so each skill's colour is its holder's. A
-Drive (target "ally") lands on the supported unit as "ally"; a Crux (target
-"enemy") lands on that unit's opponent as "enemy". FEUD sits on the unit
+Ally skills enter through Unit.allies, real support units whose colour tags
+their effects. A Drive (target "ally") lands on the supported unit as "ally";
+a Crux (target "enemy") lands on that unit's opponent as "enemy". FEUD sits on the unit
 whose allies are disabled, the way FU_DENY sits on the unit that can't follow
 up, so the data decides direction:
 
@@ -25,8 +25,6 @@ foe; the 25 Atk foe counters for 5. Drives are +6 Atk and Cruxes -6 Atk, so
 each live Drive on the foe adds 6 to what I take and each live Crux on me
 takes 6 off what I deal.
 """
-
-import pytest
 
 from backend.build import Unit, Skill, StatBlock, Status
 from backend.constants import MovementType, WeaponType, Color
@@ -62,13 +60,6 @@ def drive_atk():
     }])
 
 
-def own_atk_boost():
-    return skill("Own Atk", [{
-        "effect": "STAT_BOOST", "target": "self",
-        "params": {"stats": ["atk"], "flat": 6}, "conditions": [],
-    }])
-
-
 def crux_atk():
     return skill("Atk Crux", [{
         "effect": "STAT_DAUNT", "target": "enemy",
@@ -76,10 +67,11 @@ def crux_atk():
     }])
 
 
-def ally(color, c_slot):
-    unit = make_unit("Ally", color=color)
-    unit.c_slot = c_slot
-    return unit
+def own_atk_boost():
+    return skill("Own Atk boost", [{
+        "effect": "STAT_BOOST", "target": "self",
+        "params": {"stats": ["atk"], "flat": 6}, "conditions": [],
+    }])
 
 
 def feud_skill(colors, conditions=()):
@@ -97,10 +89,17 @@ def feud_debuff():
     }])
 
 
-def supported(color, *ally_colors):
+def ally(color, support):
+    """A support unit of `color` carrying `support` in its C slot."""
+    unit = make_unit("Ally", color=color)
+    unit.c_slot = support
+    return unit
+
+
+def supported(color, *allies):
     """A foe of `color` with one Drive per ally colour given."""
     unit = make_unit("D", color=color, hp=100, atk=25)
-    unit.allies.extend(ally(c, drive_atk()) for c in ally_colors)
+    unit.allies.extend(ally(c, drive_atk()) for c in allies)
     return unit
 
 
@@ -151,7 +150,7 @@ def test_feud_disables_every_ally_of_a_listed_colour_foe():
 
 
 def test_feud_leaves_the_foes_own_skills_alone():
-    """'Excluding foe in combat': its own +6 Atk is not an ally's."""
+    """'Excluding foe in combat': its own boost is not an ally's."""
     defender = supported(Color.BLUE)
     defender.c_slot = own_atk_boost()
 
@@ -224,38 +223,6 @@ def test_a_start_of_turn_grant_to_allies_does_not_reach_the_foe():
     result = CombatEngine(attacker, supported(Color.COLORLESS)).simulate()
 
     assert (dealt(result), taken(result)) == (20, 5)
-
-
-# ── preset supports ──────────────────────────────────────────────────────────
-
-
-def with_preset(desc):
-    """A green foe with a support picked from a list instead of an ally Unit."""
-    unit = make_unit("D", color=Color.GREEN, hp=100, atk=25)
-    unit.ally_effects.append(desc)
-    return unit
-
-
-def test_feud_treats_a_preset_support_like_an_ally_of_its_colour():
-    blue_drive = {**drive_atk().effects[0], "source_color": "BLUE"}
-
-    kept = CombatEngine(with_feud(["RED"]), with_preset(blue_drive)).simulate()
-    stripped = CombatEngine(with_feud(["BLUE"]), with_preset(blue_drive)).simulate()
-
-    assert taken(kept) == 11
-    assert taken(stripped) == 5
-
-
-@pytest.mark.parametrize("change, message", [
-    ({}, "source_color"),
-    ({"source_color": "PURPLE"}, "source_color"),
-    ({"source_color": "BLUE", "target": "self"}, "target"),
-])
-def test_a_malformed_preset_support_is_rejected(change, message):
-    desc = {**drive_atk().effects[0], **change}
-
-    with pytest.raises(ValueError, match=message):
-        CombatEngine(make_unit("A"), with_preset(desc)).simulate()
 
 
 # ── the worked example: both sides carry Colorless Feud ──────────────────────
