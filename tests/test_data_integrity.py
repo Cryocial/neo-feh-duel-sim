@@ -22,29 +22,18 @@ from backend.jsonbootupstuff import (
     BONUS_DATABASE,
     DIVINE_VEINS_DATABASE,
     PENALTY_DATABASE,
+    SEAL_DATABASE,
     SKILL_DATABASE,
 )
 
-KNOWN_BROKEN = {
-    "Arcane Cake": "strike 'on_foe_special' is not a STRIKE_VALUES entry (audit #9)",
-    "Chosen Sword": "effects [1]-[3] are nested {'effects': [...]} wrappers, "
-    "and strike 'on_foe_special' (audit #7, #9)",
-    "Dragon Fang": "slot=special with no special_type, and strike "
-    "'on_unit_special' (audit #8, #9)",
-    "Atk Liberate": "formula 'bonus_count_plus_4' does not exist (audit #10)",
-    "Spd Liberate": "formula 'bonus_count_plus_4' does not exist (audit #10)",
-    "Def Liberate": "formula 'bonus_count_plus_4' does not exist (audit #10)",
-    "Res Liberate": "formula 'bonus_count_plus_4' does not exist (audit #10)",
-    "Divine Nectar": "strike 'first_sequence', and effect "
-    "'NEUT_DEEP_WOUNDS_STRIKE' (audit #9, #11)",
-    "Stone": "strike 'on_foe_special' (audit #9); its PERC_DR_AOE effect "
-    "only exists once PR #36 lands",
-}
+KNOWN_BROKEN: dict[str, str] = {}
 
 
 def _entries():
     for name, skill in SKILL_DATABASE.items():
-        yield "skills.json", name, skill
+        yield "skills", name, skill
+    for name, skill in SEAL_DATABASE.items():
+        yield "seals.json", name, skill
     for name, status in BONUS_DATABASE.items():
         yield "statuses.json", name, status
     for name, status in PENALTY_DATABASE.items():
@@ -63,6 +52,8 @@ def _condition_problems(conditions, path):
             problems += _condition_problems(cond["any_of"], path)
         elif "all_of" in cond:
             problems += _condition_problems(cond["all_of"], path)
+        elif "not" in cond:
+            problems += _condition_problems([cond["not"]], path)
         elif cond.get("type") not in CONDITION_REGISTRY:
             problems.append(f"{path}: unknown condition type {cond.get('type')!r}")
     return problems
@@ -102,3 +93,27 @@ def test_entry_is_well_formed(name, entry):
 def test_known_broken_ledger_only_names_real_entries():
     names = {name for _, name, _ in ENTRIES}
     assert set(KNOWN_BROKEN) <= names, sorted(set(KNOWN_BROKEN) - names)
+
+
+def test_granted_and_checked_statuses_exist():
+    """GRANT_STATUS and has_status name statuses as plain strings; a typo in the
+    first only fails once equipped, and in the second never fails at all."""
+    known = set(BONUS_DATABASE) | set(PENALTY_DATABASE)
+
+    def names(node):
+        if isinstance(node, dict):
+            if isinstance(node.get("status"), str):
+                yield node["status"]
+            for value in node.values():
+                yield from names(value)
+        elif isinstance(node, list):
+            for value in node:
+                yield from names(value)
+
+    unknown = {
+        (name, status)
+        for _, name, entry in ENTRIES
+        for status in names(entry.effects)
+        if status not in known
+    }
+    assert unknown == set()
