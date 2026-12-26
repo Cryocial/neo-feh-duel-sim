@@ -31,9 +31,9 @@ def make_unit(name, hp=50, atk=40, spd=10, defense=20, res=20):
     )
 
 
-def flag(effect):
+def flag(effect, target="self"):
     return Status(name=effect, type="bonus", effects=[{
-        "effect": effect, "target": "self", "params": {"stats": list(COMBAT_STATS)},
+        "effect": effect, "target": target, "params": {"stats": list(COMBAT_STATS)},
         "conditions": [],
     }])
 
@@ -59,7 +59,7 @@ def test_treachery_adds_the_units_bonuses_as_true_damage():
 
 def test_treachery_is_inert_under_the_foes_lull():
     foe = make_unit("D", hp=100)
-    foe.active_statuses.append(flag("BONUS_NEUT"))
+    foe.active_statuses.append(flag("BONUS_NEUT", target="foe"))
 
     assert dealt(CombatEngine(treacherous(), foe).simulate()) == 20
 

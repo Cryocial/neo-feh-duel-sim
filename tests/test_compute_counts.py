@@ -3,22 +3,18 @@ Tests for CombatEngine._compute_counts — the fix for the bug where
 bonus_count / penalty_count were never assigned (always 0), so every
 counting skill (Change of Fate, Empathy, Dominance) computed against zero.
 
-_compute_counts tallies, per unit, +1 bonus/penalty per active_status (by
-status.type). Visible buffs and debuffs are not statuses and never count.
+_compute_counts tallies, per unit, +1 bonus/penalty per status (by
+status.type), the ones granted at start of turn included. Visible buffs and
+debuffs are not statuses and never count.
 
 These tests drive counts through the full simulate() path, then assert
 bonus_count / penalty_count land correctly.
-
-NOTE: _compute_counts iterates unit.active_statuses but NOT granted_statuses,
-so statuses granted at start of turn are not yet counted. test_granted_status_
-not_counted documents that current behavior (see the xfail note).
 """
 
-import pytest
-
-from backend.build import Unit, Status, StatBlock
+from backend.build import Skill, Unit, Status, StatBlock
 from backend.constants import MovementType, WeaponType, Color
 from backend.combatcalculator import CombatEngine
+from backend.jsonbootupstuff import BONUS_DATABASE
 
 
 def make_unit(name="U", color=Color.RED):
@@ -117,24 +113,43 @@ def test_statuses_and_visible_combine():
     assert eng.combatant_states["attacker"].penalty_count == 1
 
 
-# ── documents a known gap: granted_statuses are NOT counted yet ────────────────
+# ── statuses granted at start of turn ─────────────────────────────────────────
 
 
-@pytest.mark.xfail(
-    reason="_compute_counts iterates unit.active_statuses only, "
-    "not granted_statuses; documents current behavior"
-)
-def test_granted_status_would_be_counted():
-    """If a status is added to granted_statuses (as start-of-turn GRANT_STATUS
-    does), _compute_counts does NOT currently include it. This xfail documents
-    that; if _compute_counts is later updated to count granted_statuses, this
-    test will start passing (XPASS) and should be un-xfailed."""
-    a = make_unit("A")
-    d = make_unit("D")
-    eng = CombatEngine(a, d)
-    # manually simulate a granted status before counts run would require
-    # hooking mid-simulate; instead assert the semantic we WANT:
-    eng.simulate()
-    # after a hypothetical granted bonus status, we'd want bonus_count >= 1
-    # but current code won't reflect granted_statuses, so this fails as expected
-    assert eng.combatant_states["attacker"].bonus_count >= 1
+def dark_emblem_granter():
+    """A C-slot skill granting its unit Dark Emblem (Atk/Spd/Def/Res+5) at
+    start of turn."""
+    return Skill(
+        name="Test Grant",
+        slot="passive_c",
+        might=0,
+        slaying=0,
+        cooldown=0,
+        visible_stats=StatBlock(),
+        effects=[
+            {
+                "effect": "GRANT_STATUS",
+                "target": "self",
+                "params": {"status": "Dark Emblem"},
+                "conditions": [],
+            }
+        ],
+        allowed_movement_types=[],
+        allowed_weapon_types=[],
+    )
+
+
+def test_granted_status_acts_like_one_the_unit_already_had():
+    """It counts and its effects apply, on both sides. A unit that already has
+    the status isn't given a second copy."""
+    a, d = make_unit("A"), make_unit("D")
+    a.c_slot = d.c_slot = dark_emblem_granter()
+    eng = engine_after_counts(a, d)
+    for state in eng.combatant_states.values():
+        assert state.bonus_count == 1
+        assert state.combat_stats.atk == 35  # 30 + 5
+
+    a.active_statuses.append(BONUS_DATABASE["Dark Emblem"])
+    state = engine_after_counts(a, d).combatant_states["attacker"]
+    assert state.bonus_count == 1
+    assert state.combat_stats.atk == 35
