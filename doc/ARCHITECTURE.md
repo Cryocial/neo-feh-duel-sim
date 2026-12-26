@@ -65,7 +65,7 @@ An `Effect` represents an atomic behavior applied to one of the two units during
 In the skill and status JSON files, each effect is encoded as a dictionary that ALWAYS contains the following keys:
 
 - `"effect"` to describe the effect type
-- `"target"` : `"self"` or `"foe"`. Used **only during construction** of `Effect` objects at simulation startup: it indicates which unit's `CombatantState` should receive the effect. Once distributed, `"target"` is no longer retained — it is not a field of the `Effect` class. (For example, if conditions are met, both the "Foe cannot make a follow-up attack" effect and the "Lancebreaker 3" skill distribute the `EffectType.FU_DENY` effect into the foe's `CombatantState`, while "Windsweep 3" distributes it into the unit's own `CombatantState`.)
+- `"target"` : `"self"`, `"foe"`, `"ally"` (the allies of the skill's holder) or `"enemy"` (the foe those allies are fighting). Used **only during construction** of `Effect` objects at simulation startup: it indicates which unit's `CombatantState` should receive the effect. Once distributed, `"target"` is no longer retained — it is not a field of the `Effect` class. (For example, if conditions are met, both the "Foe cannot make a follow-up attack" effect and the "Lancebreaker 3" skill distribute the `EffectType.FU_DENY` effect into the foe's `CombatantState`, while "Windsweep 3" distributes it into the unit's own `CombatantState`.)
 - `"params"` are parameters specific to the effect type. For example, an `EffectType.PENALTY_NEUT` effect only lists the stats it neutralizes, `params = { "stats": ["atk", "defense"] }`. An effect like `EffectType.PERC_DR_STRIKE`, however, must specify the reduction percentage and which strikes it applies to. If the effect comes from "Remote Sparrow" then `params = { "formula": "", "multiplier": 0, "flat": 30, "min": 30, "max": 30, "strike": "every_strike", "piercable": True }`, but if it comes from "Guard Echo" then `params = { "formula": "", "multiplier": 0, "flat": 20, "min": 20, "max": 20, "strike": "every_strike", "piercable": True }`
 - `"conditions"` describes the activation conditions for the effect (see the [Condition System](#condition-system) section)
 
@@ -74,13 +74,16 @@ At simulation start, the `effects` lists of the equipped `Skill` and `Status` ob
 ```python
 @dataclass
 class Effect:
-    type:       EffectType
-    applied_by: Literal["bonus", "penalty", "self", "foe", "ally", "enemy"]
-    params:     dict
-    conditions: list[Condition]
+    type:         EffectType
+    applied_by:   Literal["self", "foe", "ally", "enemy"]
+    params:       dict
+    conditions:   list[Condition]
+    source_color: Color | None = None
 ```
 
-`applied_by` tracks the **source** of the effect, not its target: `"bonus"` if the effect comes from a bonus status, `"penalty"` from a penalty status, `"self"` from the unit's own skill, `"foe"` from the opponent's skill, `"ally"` from an ally, `"enemy"` from an enemy. This information is useful for example in bonus or penalty neutralization effects.
+`applied_by` tracks the **source** of the effect, not its target: `"self"` if it comes from the holder's own skills or statuses, `"foe"` from the opponent's, `"ally"` from a skill one of the holder's allies has equipped, `"enemy"` from a skill one of the opponent's allies has equipped. Conditions and formulas are always evaluated from the source's point of view (`_owner_and_opponent`), so a `"foe"` or `"enemy"` effect sitting in a unit's list still reads "unit" as the side that produced it.
+
+Allies reach a unit in two ways. `Unit.allies` holds customized support units: only the effects of their skills marked `target: "ally"` (onto the supported unit, as `"ally"`) or `target: "enemy"` (onto its opponent, as `"enemy"`) are distributed, tagged with the ally's colour in `source_color`; their `"self"` / `"foe"` effects stay with the ally, and a unit's own `"ally"` / `"enemy"` effects are ignored in its own combat. `Unit.ally_effects` holds preset supports picked from the UI: `Effect`s already built with `applied_by` `"ally"` or `"enemy"` and an optional `source_color`, copied into the lists at each combat. `source_color` is what `FEUD`'s "disables skills of all blue foes" clause filters on.
 
 ---
 
@@ -521,6 +524,8 @@ For an `Effect` `example`, `example.conditions` is a `list[Condition]`. The list
 - `{ "all_of": [...] }` for an explicit AND (useful nested inside an `any_of`)
 - Nodes are recursive and can be nested
 
+An effect from an ally's skill checks its conditions on the unit it supports: a Spd-based Drive compares the supported unit's Spd. When the skill text means the ally itself ("if foe's Res < unit's Res"), the condition carries `"unit": "giver"`: `{ "type": "visible_stat_check", "unit": "giver", "params": {"stat": "res", "margin": 1} }`. The giver isn't in combat, so only `static` and `post_aoe` conditions can check it.
+
 **Logical encoding example:**
 - `(A or B or C) and (D or E) and G` → `[AnyOf([A, B, C]), AnyOf([D, E]), G]`
 
@@ -674,7 +679,7 @@ At startup, three JSON files are parsed to build the in-memory databases.
 
 **Conditions**: conditions are not compiled when `Skill` and `Status` objects are loaded. They are compiled into `AtomicCondition` objects (with `timing` and `func`) when `Effect` instances are created at the start of each simulation. At that point, `CONDITION_REGISTRY` provides both the timing and the function to produce `func`.
 
-**Validation**: `build_effect` checks each raw effect dict as it is compiled. The `effect` name must be an `EffectType` with an `EFFECT_LIST_MAP` entry, `target` must be `"self"` or `"foe"`, the keys listed for that type in `REQUIRED_PARAMS` (`effects.py`) must be present, and any `strike` / `formula` value must appear in `STRIKE_VALUES` / `FORMULA_NAMES` (`constants.py`; `STRIKE_VALUES` is derived from the `StrikeMatch` enum that `_strike_matches` switches on). A malformed entry raises a `ValueError` naming the effect rather than silently doing nothing. `tests/test_data_integrity.py` runs the same checks over every entry of every JSON file, so a broken skill fails CI before it is ever equipped.
+**Validation**: `build_effect` checks each raw effect dict as it is compiled. The `effect` name must be an `EffectType` with an `EFFECT_LIST_MAP` entry, `target` must be `"self"`, `"foe"`, `"ally"` or `"enemy"`, the keys listed for that type in `REQUIRED_PARAMS` (`effects.py`) must be present, and any `strike` / `formula` value must appear in `STRIKE_VALUES` / `FORMULA_NAMES` (`constants.py`; `STRIKE_VALUES` is derived from the `StrikeMatch` enum that `_strike_matches` switches on). A malformed entry raises a `ValueError` naming the effect rather than silently doing nothing. `tests/test_data_integrity.py` runs the same checks over every entry of every JSON file, so a broken skill fails CI before it is ever equipped.
 
 ---
 
@@ -803,6 +808,7 @@ Processed by `_initialize` before combat begins. These grant visible stats and s
 | `FRINGE_BONUS` | Grants bonus to Atk/Spd/Def/Res+X to unit during combat (X = highest bonus on each stat between unit and allies within 2 spaces of unit; calculates each stat bonus independently). | **Applied to unit**. Per stat, the higher of `visible_buffs_eff` and `Unit.ally_bonuses_within_2_spaces`, a per-stat block the user enters; it is only read while `allies_within_2_spaces > 0`. Stacks like `BONUS_DOUBLER`, but the foe's Lull only zeroes the unit's own half: as long as an ally within 2 spaces supplies a bonus, Fringe keeps granting it. The [Fringe Bonus] status and the Bonus Doubler 4 skill are both this effect. | `{ stats: list[str] }` (optional, default all four) |
 | `PENALTY_DOUBLER` | Inflicts penalty on unit's Atk/Spd/Def/Res during combat = any current penalty on each of those stats. Calculates each stat penalty independently. | **Applied to unit**: the [Foe Penalty Doubler] status is this effect with `target: "self"` on the afflicted unit; a skill inflicting it on the foe uses `target: "foe"`. Reads `visible_debuffs_eff` per stat and subtracts it from combat stats. Inert on the stats the unit's `PENALTY_NEUT` neutralizes. Every source stacks. | `{ stats: list[str] }` (optional, default all four) |
 | `SABOTAGE` | Inflicts penalty on unit's Atk/Spd/Def/Res during combat = any current penalty on each of those stats between unit and allies within 2 spaces of unit. Calculates each stat penalty independently. | **Applied to unit** (the [Sabotage] status, `target: "self"`). Per stat, the higher of `visible_debuffs_eff` and `Unit.ally_penalties_within_2_spaces`, user-entered and only read while `allies_within_2_spaces > 0`. Stacks like `PENALTY_DOUBLER`, but `PENALTY_NEUT` only zeroes the unit's own half: an ally's penalty within 2 spaces still lands. | `{ stats: list[str] }` (optional, default all four) |
+| `FEUD` | Disables skills of unit's allies during combat | **Applied to unit**: sits on the unit whose allies are disabled, so Red Feud 3 uses `target: "foe"` and the [Feud] debuff `target: "self"`. Strips `"ally"` effects on the unit and the `"enemy"` effects those allies put on the foe. Mirrors Blue Feud 3 — *"disables skills of all blue foes, excluding foe in combat. If in combat against a blue foe, disables skills of all foes, excluding foe in combat"* — so with `colors` an ally is disabled if its own colour is listed, or every ally is if the unit itself is of a listed colour; without `colors`, every ally. The skill's "inflicts −4" half is not part of this effect: it lives in the skill's JSON as a `STAT_DAUNT` gated on the `foe_color` condition. Applied after the `static` and `post_aoe` condition passes, so a Feud gated on a later timing never fires. Statuses and Divine Veins are not skills and are never stripped. | `{ colors: list[str] }` (optional, `Color` names) |
 | `PHANTOM_STAT` | If a skill compare unit's stat to a foe's or ally's, treats unit's stat as if granted +X | **Applied to unit**, after `STAT_BOOST` / `STAT_DAUNT`. Accumulates into `phantom_bonus` instead of `combat_stats`, so it is only visible through `CombatantState.cbt_stat_with_phantom()` By calling the right key in the formula used, Dodge-style Spd-difference DR sees it while follow-up eligibility and Potent checks do not. | `{ stats: list[str] } + { formula: str, multiplier: float, flat: int, min: int, max: int }` |
 | `RANGE_EXTENSION` | Unit can attack foes within specific range | **Applied to unit**. Only the initiator's is read, since the initiator's engagement range sets the distance for the whole combat. `min == max` forces the value, otherwise `Unit.chosen_range` (the user's pick) is used. | `{ min: int, max: int }` |
 
@@ -944,9 +950,13 @@ Formula names resolve to raw game quantities; skill-specific offsets and caps li
 | `spaces_moved` | `static` | `{ "target": "self"\|"foe"\|"either"\|"initiator", "min_spaces": int }` |
 | `ally_within_spaces` | `static` | `{ "check": "1_space"\|"2_spaces"\|"3_spaces"\|"3_rows_cols", "min_allies": int, "target": "self"\|"foe" }` |
 | `foe_weapon_type` | `static` | `{ "types": list[str] }` |
+| `foe_color` | `static` | `{ "colors": list[str] }` (`Color` names) |
 | `bonus_penalty_total` | `static` | `{ "min_count": int, "include_foe": bool }` |
 | `is_engaged` | `static` | `{}` |
 | `first_combat_of_turn` | `static` | `{ "target": "self"\|"foe" }` |
+| `is_transformed` | `static` | `{ "target": "self"\|"foe" }` — reads `Unit.is_transformed` |
+| `savior` | `static` | `{ "target": "self"\|"foe" }` — reads `Unit.is_savior` |
+| `turn_window` | `static` | `{ "target": "self"\|"foe" }` — reads `Unit.turn_window_active`: the user says whether a skill's turn range ("turns 1–4") currently holds; the engine never counts turns |
 | `style_enabled` | `static` | `{}` |
 | `potent_patience` | `static` | `{ "spd_threshold": int }` |
 | `visible_stat_check` | `static` | `{ "stat": str, "margin": int, "comparison": "greater_or_equal"\|"lesser_than" }` |

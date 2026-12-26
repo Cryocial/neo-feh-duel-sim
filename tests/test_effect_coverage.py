@@ -54,15 +54,12 @@ UNTESTED_CONDITION_TYPES = frozenset(
         "first_combat_of_turn",
         "foe_weapon_type",
         "potent_patience",
-        "bonus_penalty_total",
-        "cbt_stat_check",
         "cbt_stat_sum_check",
         "potent_spd_check",
         "triggers_brave",
         "ally_within_spaces",
         "foe_initiates",
         "is_engaged",
-        "unit_initiates",
     }
 )
 
