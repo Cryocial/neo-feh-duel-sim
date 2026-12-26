@@ -119,6 +119,13 @@ class Strike:
     potent_mult: float = 1.0
 
 
+def _drop_float_error(value: float) -> float:
+    """`value` without the error a float product carries, to use before rounding
+    it to a whole number: 90 * 0.7 is 62.99999999999999 and must floor to 63,
+    10 * (1 - 0.7) is 3.0000000000000004 and must round up to 3."""
+    return round(value, 9)
+
+
 def _base_combat_range(weapon_type: WeaponType) -> int:
     return (
         2
@@ -524,7 +531,7 @@ class CombatEngine:
                 dr_val = self._resolve_formula(e.params, foe_state, state) / 100.0
                 perc_dr = 1.0 - ((1.0 - perc_dr) * (1.0 - dr_val))
 
-        damage = math.ceil(damage * (1.0 - perc_dr))
+        damage = math.ceil(_drop_float_error(damage * (1.0 - perc_dr)))
 
         flat_dr = sum(
             self._resolve_formula(e.params, foe_state, state)
@@ -1236,9 +1243,11 @@ class CombatEngine:
 
         effective_dr = 1.0 - ((1.0 - perc_dr) * (1.0 - unpierceable_dr))
         damage_multiplier = 1.0 - effective_dr
-        final_damage = math.ceil(final_damage * damage_multiplier)
+        final_damage = math.ceil(_drop_float_error(final_damage * damage_multiplier))
         if strike.strike_type is StrikeType.POTENT:
-            final_damage = math.trunc(final_damage * strike.potent_mult)
+            final_damage = math.trunc(
+                _drop_float_error(final_damage * strike.potent_mult)
+            )
 
         flat_dr = 0
         for effect in target_state.effects_on_strike:
@@ -1653,7 +1662,7 @@ class CombatEngine:
                 case _:
                     raise ValueError(f"Unknown formula '{formula}' in _resolve_formula")
 
-        value = math.floor(variable * multiplier) + flat
+        value = math.floor(_drop_float_error(variable * multiplier)) + flat
         if min_val >= 0:
             value = max(value, min_val)
         if max_val >= 0:
