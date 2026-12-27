@@ -124,7 +124,7 @@ REQUIRED_PARAMS: dict[EffectType, frozenset[str]] = {
 # with a later timing would still be pending when the effect is applied, and
 # the engine has no way to honour it then, so such effects are rejected at load.
 LATEST_TIMING_BY_LIST: dict[str, Timing] = {
-    "effects_start_of_turn": Timing.STATIC,
+    "effects_start_of_turn": Timing.SOT_GRANT,
     "effects_AoE": Timing.STATIC,
     "effects_combat_stats": Timing.POST_AOE,
     "effects_strike_sequence": Timing.POST_COMBAT_STATS,
@@ -137,6 +137,12 @@ LATEST_TIMING_BY_LIST: dict[str, Timing] = {
 LATEST_TIMING_OVERRIDES: dict[EffectType, Timing] = {
     EffectType.RANGE_EXTENSION: Timing.STATIC,   # _range_calculation, right after the static pass
 }
+
+
+def is_grant(effect_type: str) -> bool:
+    """Whether an effect is a start-of-turn grant, applied before any other
+    effect is distributed."""
+    return EFFECT_LIST_MAP.get(effect_type) == "effects_start_of_turn"
 
 
 def latest_condition_timing(effect_type: EffectType) -> Timing:

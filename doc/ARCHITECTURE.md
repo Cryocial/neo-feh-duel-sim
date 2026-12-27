@@ -435,7 +435,7 @@ class CombatantState:
     spaces_moved:            int = 0                   # spaces moved before combat (clash conditions)
     visible_buffs:           StatBlock                 # the Unit's visible buffs merged with start-of-turn grants, highest per stat
     visible_debuffs:         StatBlock                 # same for debuffs
-    visible_stats:           StatBlock = field(default_factory=StatBlock)  # the stat screen (base + Great Talent + skill stats + weapon Might + visible buffs - debuffs, capped at 99); filled by _initialize before and after the start-of-turn grants
+    visible_stats:           StatBlock = field(default_factory=StatBlock)  # the stat screen (base + Great Talent + skill stats + weapon Might + visible buffs - debuffs, capped at 99); filled once the start-of-turn grants have landed
     visible_buffs_eff:       StatBlock | None = None   # visible_buffs minus the stats a BONUS_NEUT on the unit neutralizes; set in _combat_stat_calculations
     visible_debuffs_eff:     StatBlock | None = None   # visible_debuffs minus the stats the unit's PENALTY_NEUT neutralizes
     granted_statuses:        list[Status] = field(default_factory=list)  # statuses granted at start of turn; the `statuses` property adds the Unit's active_statuses
@@ -467,7 +467,8 @@ class CombatantState:
 A condition is a tree made up of two node types:
 
 ```python
-Timing = Literal["static", "post_aoe", "post_combat_stats", "post_strike_sequence"]
+class Timing(IntEnum):  # in the order the passes run
+    SOT_GRANT, STATIC, POST_AOE, POST_COMBAT_STATS, POST_STRIKE_SEQUENCE
 
 @dataclass
 class AtomicCondition:
@@ -489,7 +490,7 @@ Condition = AtomicCondition | AnyOf | AllOf
 
 A **timing** is not a moment of the combat: it is the point at which a set of
 data becomes final. Each one is named after the step whose completion makes it
-so, which is why three of the four carry a `post_` prefix.
+so, which is why most of them carry a `post_` prefix.
 
 The rule that follows is the one thing to remember when adding a condition:
 
@@ -501,18 +502,22 @@ false, it does not undo anything. An effect consumed before its condition is
 evaluated is applied unchecked, and removing it afterwards deletes the
 instruction, not its consequence.
 
-**`static`** : evaluated before anything runs. Covers everything the engine
-never computes — user input, map context, visible stats, bonus and penalty
-counts, base stats, weapon type and range, equipped Special, combat style,
-initiation, spaces moved, Savior, transformation.
+**`SOT_GRANT`** : evaluated while the start-of-turn grants are the only effects
+distributed. It decides which of them are applied.
 
-**`post_aoe`** : evaluated once `_resolve_aoe` is done. Covers HP percentages,
+**`STATIC`** : evaluated once the grants have landed and every other effect is
+distributed. Covers what is fixed from there: user input, map context, base
+stats, weapon type and range, equipped Special, initiation, spaces moved, Savior,
+transformation, and what the grants could change: visible stats, statuses, bonus
+and penalty counts, combat style.
+
+**`POST_AOE`** : evaluated once `_resolve_aoe` is done. Covers HP percentages,
 which AoE damage can change, and whether an AoE fired.
 
-**`post_combat_stats`** : evaluated once `_combat_stat_calculations` is done.
+**`POST_COMBAT_STATS`** : evaluated once `_combat_stat_calculations` is done.
 Covers comparisons of in-combat stats.
 
-**`post_strike_sequence`** : evaluated once `_determine_strike_sequence` is
+**`POST_STRIKE_SEQUENCE`** : evaluated once `_determine_strike_sequence` is
 done. Covers conditions depending on the resolved sequence, for example whether
 the foe triggers the "attacks twice" effect.
 
@@ -531,14 +536,14 @@ For an `Effect` `example`, `example.conditions` is a `list[Condition]`. The list
 1. Deduce the `timing` via `CONDITION_REGISTRY[type][0]`
 2. Retrieve the evaluation function via `CONDITION_REGISTRY[type][1]` and call it with `params` to produce `func`
 
-**Evaluator:** at each timing, for each effect, the evaluator walks through `example.conditions`:
-- `AtomicCondition` of the current timing → evaluates `func`:
+**Evaluator:** at each timing, for each effect, the evaluator walks through `example.conditions`. A condition is due once its timing is the current one or an earlier one: effects that aren't grants are distributed after `SOT_GRANT`, so `STATIC` evaluates their `SOT_GRANT` conditions too.
+- `AtomicCondition` that is due → evaluates `func`:
   - `True`: removes this node from the list
   - `False`: removes the entire effect from its list
-- `AtomicCondition` of another timing → left pending for a later pass
-- `AnyOf` → applies the same logic recursively on children belonging to the current timing
+- `AtomicCondition` of a later timing → left pending
+- `AnyOf` → applies the same logic recursively on the children that are due
 - Empty list → the effect is active
-- `AllOf` → like `AnyOf`, but all current-timing children must pass; recurses on children belonging to the current timing
+- `AllOf` → like `AnyOf`, but every child that is due must pass
 
 
 **Concrete condition examples:**
@@ -549,7 +554,7 @@ For an `Effect` `example`, `example.conditions` is a `list[Condition]`. The list
 ```python
 condition = [
     AnyOf([
-        AtomicCondition("spaces_moved", {}, "static", ...)
+        AtomicCondition("spaces_moved", {}, Timing.STATIC, ...)
     ])
 ]
 ```
@@ -565,8 +570,8 @@ condition = [
 >"If unit is within 3 spaces of an ally [...] and also, if foe triggers the 'attacks twice' effect"
 ```python
 condition = [
-    AtomicCondition("ally_within_spaces", {"min_allies": 1, "spaces": 3}, "static", ...),
-    AtomicCondition("triggers_brave",     {"target": "foe"},              "post_strike_sequence", ...)
+    AtomicCondition("ally_within_spaces", {"min_allies": 1, "spaces": 3}, Timing.STATIC, ...),
+    AtomicCondition("triggers_brave",     {"target": "foe"},              Timing.POST_STRIKE_SEQUENCE, ...)
 ]
 ```
 ```json
@@ -581,8 +586,8 @@ condition = [
 ```python
 condition = [
     AnyOf([
-        AtomicCondition("unit_initiates",     {},                             "static", ...),
-        AtomicCondition("ally_within_spaces", {"min_allies": 1, "spaces": 3}, "static", ...)
+        AtomicCondition("unit_initiates",     {},                             Timing.STATIC, ...),
+        AtomicCondition("ally_within_spaces", {"min_allies": 1, "spaces": 3}, Timing.STATIC, ...)
     ])
 ]
 ```
@@ -599,9 +604,9 @@ condition = [
 >"At start of combat, if unit's HP ≥ 25%, [...] and also, if foe uses sword/lance/axe/dragon/beast and unit's Spd ≥ foe's Spd+5"
 ```python
 condition = [
-    AtomicCondition("hp_above_pct",    {"unit": "self", "threshold": 25},                       "post_aoe",          ...),
-    AtomicCondition("foe_weapon_type", {"types": ["SWORD", "LANCE", "AXE", "DRAGON", "BEAST"]}, "static",            ...),
-    AtomicCondition("cbt_stat_check",  {"stat": "spd", "unit": "self", "margin": -5},          "post_combat_stats", ...)
+    AtomicCondition("hp_above_pct",    {"unit": "self", "threshold": 25},                       Timing.POST_AOE,          ...),
+    AtomicCondition("foe_weapon_type", {"types": ["SWORD", "LANCE", "AXE", "DRAGON", "BEAST"]}, Timing.STATIC,            ...),
+    AtomicCondition("cbt_stat_check",  {"stat": "spd", "unit": "self", "margin": -5},          Timing.POST_COMBAT_STATS, ...)
 ]
 ```
 ```json
@@ -616,7 +621,7 @@ condition = [
 >"At start of combat, if unit's Res > foe's Res"
 ```python
 condition = [
-    AtomicCondition("visible_stat_check", {"stat": "res", "unit": "self", "margin": 0}, "static", ...)
+    AtomicCondition("visible_stat_check", {"stat": "res", "unit": "self", "margin": 0}, Timing.STATIC, ...)
 ]
 ```
 ```json
@@ -643,8 +648,8 @@ def _evaluate_triggers_brave(params: dict) -> Callable:
     return evaluate
 
 CONDITION_REGISTRY: dict[str, tuple[Timing, Callable[[dict], Callable]]] = {
-    "ally_within_spaces": ("static",               _evaluate_ally_within_spaces),
-    "triggers_brave":     ("post_strike_sequence", _evaluate_triggers_brave),
+    "ally_within_spaces": (Timing.STATIC,               _evaluate_ally_within_spaces),
+    "triggers_brave":     (Timing.POST_STRIKE_SEQUENCE, _evaluate_triggers_brave),
     ...
 }
 ```
@@ -677,7 +682,7 @@ At startup, three JSON files are parsed to build the in-memory databases.
 
 **Conditions**: conditions are not compiled when `Skill` and `Status` objects are loaded. They are compiled into `AtomicCondition` objects (with `timing` and `func`) when `Effect` instances are created at the start of each simulation. At that point, `CONDITION_REGISTRY` provides both the timing and the function to produce `func`.
 
-**Validation**: `build_effect` checks each raw effect dict as it is compiled. The `effect` name must be an `EffectType` with an `EFFECT_LIST_MAP` entry, `target` must be `"self"` or `"foe"`, the keys listed for that type in `REQUIRED_PARAMS` (`effects.py`) must be present, and any `strike` / `formula` value must appear in `STRIKE_VALUES` / `FORMULA_NAMES` (`constants.py`; `STRIKE_VALUES` is derived from the `StrikeMatch` enum that `_strike_matches` switches on). Conditions must also resolve in time: each list is consumed right after a particular pass (`effects_start_of_turn` and `effects_AoE` after `static`, `effects_combat_stats` after `post_aoe`, `effects_strike_sequence` after `post_combat_stats`, the rest after `post_strike_sequence`; `RANGE_EXTENSION` is read after `static` regardless of its list), and an effect gated on a condition with a later timing would be applied with the condition still pending, so it is rejected at load (`LATEST_TIMING_BY_LIST` / `LATEST_TIMING_OVERRIDES` in `effects.py`). A malformed entry raises a `ValueError` naming the effect rather than silently doing nothing. `tests/test_data_integrity.py` runs the same checks over every entry of every JSON file, so a broken skill fails CI before it is ever equipped.
+**Validation**: `build_effect` checks each raw effect dict as it is compiled. The `effect` name must be an `EffectType` with an `EFFECT_LIST_MAP` entry, `target` must be `"self"` or `"foe"`, the keys listed for that type in `REQUIRED_PARAMS` (`effects.py`) must be present, and any `strike` / `formula` value must appear in `STRIKE_VALUES` / `FORMULA_NAMES` (`constants.py`; `STRIKE_VALUES` is derived from the `StrikeMatch` enum that `_strike_matches` switches on). Conditions must also resolve in time: each list is consumed right after a particular pass (`effects_start_of_turn` after `SOT_GRANT`, `effects_AoE` after `STATIC`, `effects_combat_stats` after `POST_AOE`, `effects_strike_sequence` after `POST_COMBAT_STATS`, the rest after `POST_STRIKE_SEQUENCE`; `RANGE_EXTENSION` is read after `STATIC` regardless of its list), and an effect gated on a condition with a later timing would be applied with the condition still pending, so it is rejected at load (`LATEST_TIMING_BY_LIST` / `LATEST_TIMING_OVERRIDES` in `effects.py`). A malformed entry raises a `ValueError` naming the effect rather than silently doing nothing. `tests/test_data_integrity.py` runs the same checks over every entry of every JSON file, so a broken skill fails CI before it is ever equipped.
 
 ---
 
@@ -739,31 +744,35 @@ step that consumes it reads it.
 
 1. Build `self.combatant_states` for both units.
 
-2. Call `_initialize`: processes `effects_start_of_turn`, granting visible stats and statuses (every condition is checked before any grant is applied). It fills `visible_stats` before the checks, so they compare the stat screen without this turn's grants, and again once the grants have landed. Its conditions are evaluated eagerly by `_start_of_turn_conditions_pass`, outside the timing system.
+2. Call `_distribute_effects(grants=True)`: parses the start-of-turn grants of both units' skills and their allies' skills. Only a skill can hold a grant.
 
-3. Call `_compute_counts`: tallies `bonus_count` / `penalty_count` from the bonus and penalty statuses, the ones just granted at start of turn included. Visible buffs and debuffs don't count.
+3. Call `_evaluate_conditions(Timing.SOT_GRANT)`: drops the grants that don't apply.
 
-4. Call `_distribute_effects`: parses both units' skills, statuses (granted ones included) and Divine Veins to create `Effect` objects and distribute them into the 7 lists.
+4. Call `_apply_start_of_turn_grants`: applies the remaining `effects_start_of_turn` and fills `visible_stats`. From here on `statuses` holds every status.
 
-5. Call `_evaluate_conditions("static")`: everything the engine never computes — initiation, map context, visible stats, counts, weapon type.
+5. Call `_compute_counts`: tallies `bonus_count` / `penalty_count` from the bonus and penalty statuses, the ones just granted included, and `nb_styles` for the initiator. Visible buffs and debuffs don't count.
 
-6. Call `_range_calculation`: settles the effective range this combat happens at.
+6. Call `_distribute_effects(grants=False)`: parses every other effect of both units' skills, statuses (granted ones included) and Divine Veins, and of their allies' skills.
 
-7. Call `_resolve_aoe`: processes `effects_AoE`, including `TRIGGER_AOE_NEUT`.
+7. Call `_evaluate_conditions(Timing.STATIC)`: everything fixed from here on: initiation, map context, weapon type, visible stats, counts, styles.
 
-8. Call `_evaluate_conditions("post_aoe")`: HP percentages, now that AoE damage has landed.
+8. Call `_range_calculation`: settles the effective range this combat happens at.
 
-9. Call `_combat_stat_calculations`: fills `visible_buffs_eff` / `visible_debuffs_eff` (the visible buffs and debuffs left after `BONUS_NEUT` / `PENALTY_NEUT`), starts the combat stats from `visible_stats` with the neutralized buffs taken off and the neutralized debuffs given back, then processes `effects_combat_stats` and computes the in-combat stats for both units. Everything after this step reads the `_eff` fields; earlier steps (start of turn, AoE) read `visible_buffs` / `visible_debuffs`.
+9. Call `_resolve_aoe`: processes `effects_AoE`, including `TRIGGER_AOE_NEUT`.
 
-10. Call `_evaluate_conditions("post_combat_stats")`: in-combat stat comparisons.
+10. Call `_evaluate_conditions(Timing.POST_AOE)`: HP percentages, now that AoE damage has landed.
 
-11. Call `_determine_strike_sequence`: processes `effects_strike_sequence` to determine the strike sequence.
+11. Call `_combat_stat_calculations`: fills `visible_buffs_eff` / `visible_debuffs_eff` (the visible buffs and debuffs left after `BONUS_NEUT` / `PENALTY_NEUT`), starts the combat stats from `visible_stats` with the neutralized buffs taken off and the neutralized debuffs given back, then processes `effects_combat_stats` and computes the in-combat stats for both units. Everything after this step reads the `_eff` fields; earlier steps (start of turn, AoE) read `visible_buffs` / `visible_debuffs`.
 
-12. Call `_evaluate_conditions("post_strike_sequence")`: conditions reading the resolved sequence, e.g. whether the foe triggers the "attacks twice" effect.
+12. Call `_evaluate_conditions(Timing.POST_COMBAT_STATS)`: in-combat stat comparisons.
 
-13. Call `_resolve_combat`: snapshots `cd_start_of_cbt`, runs `_resolve_pre_combat` (`effects_pre_combat`: Flared Sparrow, BoL, etc.), applies twin, special denial and the defensive stat, then loops over the strike sequence consulting `effects_on_strike`.
+13. Call `_determine_strike_sequence`: processes `effects_strike_sequence` to determine the strike sequence.
 
-14. Call `_resolve_after_combat`: processes `effects_after_combat`.
+14. Call `_evaluate_conditions(Timing.POST_STRIKE_SEQUENCE)`: conditions reading the resolved sequence, e.g. whether the foe triggers the "attacks twice" effect.
+
+15. Call `_resolve_combat`: snapshots `cd_start_of_cbt`, runs `_resolve_pre_combat` (`effects_pre_combat`: Flared Sparrow, BoL, etc.), applies twin, special denial and the defensive stat, then loops over the strike sequence consulting `effects_on_strike`.
+
+16. Call `_resolve_after_combat`: processes `effects_after_combat`.
 
 ---
 
@@ -774,7 +783,7 @@ step that consumes it reads it.
 ---
 #### `effects_start_of_turn`
 
-Processed by `_initialize` before combat begins. These grant visible stats and statuses to a unit (or foe) at the start of the turn. Grants are written per-combat onto the `CombatantState` (`visible_buffs` / `visible_debuffs` / `granted_great_talent` / `granted_statuses`), never mutating the `Unit`, so repeated simulations stay isolated.
+Processed by `_apply_start_of_turn_grants` before combat begins. These grant visible stats and statuses to a unit (or foe) at the start of the turn. Grants are written per-combat onto the `CombatantState` (`visible_buffs` / `visible_debuffs` / `granted_great_talent` / `granted_statuses`), never mutating the `Unit`, so repeated simulations stay isolated.
 
 | Effect | FEH accurate Description | Details | `params`|
 |---|---|---|---|
@@ -808,7 +817,7 @@ Processed by `_initialize` before combat begins. These grant visible stats and s
 | `FRINGE_BONUS` | Grants bonus to Atk/Spd/Def/Res+X to unit during combat (X = highest bonus on each stat between unit and allies within 2 spaces of unit; calculates each stat bonus independently). | **Applied to unit**. Per stat, the higher of `visible_buffs_eff` and `Unit.ally_bonuses_within_2_spaces`, a per-stat block the user enters; it is only read while `allies_within_2_spaces > 0`. Stacks like `BONUS_DOUBLER`, but the foe's Lull only zeroes the unit's own half: as long as an ally within 2 spaces supplies a bonus, Fringe keeps granting it. The [Fringe Bonus] status and the Bonus Doubler 4 skill are both this effect. | `{ stats: list[str] }` (optional, default all four) |
 | `PENALTY_DOUBLER` | Inflicts penalty on unit's Atk/Spd/Def/Res during combat = any current penalty on each of those stats. Calculates each stat penalty independently. | **Applied to unit**: the [Foe Penalty Doubler] status is this effect with `target: "self"` on the afflicted unit; a skill inflicting it on the foe uses `target: "foe"`. Reads `visible_debuffs_eff` per stat and subtracts it from combat stats. Inert on the stats the unit's `PENALTY_NEUT` neutralizes. Every source stacks. | `{ stats: list[str] }` (optional, default all four) |
 | `SABOTAGE` | Inflicts penalty on unit's Atk/Spd/Def/Res during combat = any current penalty on each of those stats between unit and allies within 2 spaces of unit. Calculates each stat penalty independently. | **Applied to unit** (the [Sabotage] status, `target: "self"`). Per stat, the higher of `visible_debuffs_eff` and `Unit.ally_penalties_within_2_spaces`, user-entered and only read while `allies_within_2_spaces > 0`. Stacks like `PENALTY_DOUBLER`, but `PENALTY_NEUT` only zeroes the unit's own half: an ally's penalty within 2 spaces still lands. | `{ stats: list[str] }` (optional, default all four) |
-| `FEUD` | Disables skills of unit's allies during combat | **Applied to unit**: sits on the unit whose allies are disabled, so Red Feud 3 uses `target: "foe"` and the [Feud] debuff `target: "self"`. Strips `"ally"` effects on the unit and the `"enemy"` effects those allies put on the foe. Mirrors Blue Feud 3 — *"disables skills of all blue foes, excluding foe in combat. If in combat against a blue foe, disables skills of all foes, excluding foe in combat"* — so with `colors` an ally is disabled if its own colour is listed, or every ally is if the unit itself is of a listed colour; without `colors`, every ally. The skill's "inflicts −4" half is not part of this effect: it lives in the skill's JSON as a `STAT_DAUNT` gated on the `foe_color` condition. Applied after the `static` and `post_aoe` condition passes; a Feud gated on a later timing is rejected at load. Statuses and Divine Veins are not skills and are never stripped. | `{ colors: list[str] }` (optional, `Color` names) |
+| `FEUD` | Disables skills of unit's allies during combat | **Applied to unit**: sits on the unit whose allies are disabled, so Red Feud 3 uses `target: "foe"` and the [Feud] debuff `target: "self"`. Strips `"ally"` effects on the unit and the `"enemy"` effects those allies put on the foe. Mirrors Blue Feud 3 — *"disables skills of all blue foes, excluding foe in combat. If in combat against a blue foe, disables skills of all foes, excluding foe in combat"* — so with `colors` an ally is disabled if its own colour is listed, or every ally is if the unit itself is of a listed colour; without `colors`, every ally. The skill's "inflicts −4" half is not part of this effect: it lives in the skill's JSON as a `STAT_DAUNT` gated on the `foe_color` condition. Applied after the `STATIC` and `POST_AOE` condition passes; a Feud gated on a later timing is rejected at load. Statuses and Divine Veins are not skills and are never stripped. | `{ colors: list[str] }` (optional, `Color` names) |
 | `PHANTOM_STAT` | If a skill compare unit's stat to a foe's or ally's, treats unit's stat as if granted +X | **Applied to unit**, after `STAT_BOOST` / `STAT_DAUNT`. Accumulates into `phantom_bonus` instead of `combat_stats`, so it is only visible through `CombatantState.cbt_stat_with_phantom()` By calling the right key in the formula used, Dodge-style Spd-difference DR sees it while follow-up eligibility and Potent checks do not. | `{ stats: list[str] } + { formula: str, multiplier: float, flat: int, min: int, max: int }` |
 | `RANGE_EXTENSION` | Unit can attack foes within specific range | **Applied to unit**. Only the initiator's is read, since the initiator's engagement range sets the distance for the whole combat. `min == max` forces the value, otherwise `Unit.chosen_range` (the user's pick) is used. | `{ min: int, max: int }` |
 
@@ -945,27 +954,27 @@ Formula names resolve to raw game quantities; skill-specific offsets and caps li
 
 | Condition | Timing | `params` |
 |---|---|---|
-| `unit_initiates` | `static` | `{}` |
-| `foe_initiates` | `static` | `{}` |
-| `spaces_moved` | `static` | `{ "target": "self"\|"foe"\|"either"\|"initiator", "min_spaces": int }` |
-| `ally_within_spaces` | `static` | `{ "check": "1_space"\|"2_spaces"\|"3_spaces"\|"3_rows_cols", "min_allies": int, "target": "self"\|"foe" }` |
-| `foe_weapon_type` | `static` | `{ "types": list[str] }` |
-| `foe_color` | `static` | `{ "colors": list[str] }` (`Color` names) |
-| `bonus_penalty_total` | `static` | `{ "min_count": int, "include_foe": bool }` |
-| `is_engaged` | `static` | `{}` |
-| `first_combat_of_turn` | `static` | `{ "target": "self"\|"foe" }` |
-| `is_transformed` | `static` | `{ "target": "self"\|"foe" }` — reads `Unit.is_transformed` |
-| `savior` | `static` | `{ "target": "self"\|"foe" }` — reads `Unit.is_savior` |
-| `turn_window` | `static` | `{ "target": "self"\|"foe" }` — reads `Unit.turn_window_active`: the user says whether a skill's turn range ("turns 1–4") currently holds; the engine never counts turns |
-| `style_enabled` | `static` | `{}` |
-| `potent_patience` | `static` | `{ "spd_threshold": int }` |
-| `visible_stat_check` | `static` | `{ "stat": str, "margin": int, "comparison": "greater_or_equal"\|"lesser_than" }` |
-| `hp_above_pct` | `post_aoe` | `{ "unit": "self"\|"foe", "threshold": int }` |
-| `hp_below_pct` | `post_aoe` | `{ "unit": "self"\|"foe", "threshold": int }` |
-| `cbt_stat_check` | `post_combat_stats` | `{ "stat": str, "unit": "self"\|"foe", "margin": int, "comparison": "greater_or_equal"\|"lesser_than" }` |
-| `cbt_stat_sum_check` | `post_combat_stats` | `{ "stats": list[str], "margin": int, "comparison": "greater_or_equal"\|"lesser_than" }` |
-| `potent_spd_check` | `post_combat_stats` | `{ "spd_lower": int }` |
-| `triggers_brave` | `post_strike_sequence` | `{ "target": "self"\|"foe" }` |
+| `unit_initiates` | `STATIC` | `{}` |
+| `foe_initiates` | `STATIC` | `{}` |
+| `spaces_moved` | `STATIC` | `{ "target": "self"\|"foe"\|"either"\|"initiator", "min_spaces": int }` |
+| `ally_within_spaces` | `STATIC` | `{ "check": "1_space"\|"2_spaces"\|"3_spaces"\|"3_rows_cols", "min_allies": int, "target": "self"\|"foe" }` |
+| `foe_weapon_type` | `STATIC` | `{ "types": list[str] }` |
+| `foe_color` | `STATIC` | `{ "colors": list[str] }` (`Color` names) |
+| `bonus_penalty_total` | `STATIC` | `{ "min_count": int, "include_foe": bool }` |
+| `is_engaged` | `STATIC` | `{}` |
+| `first_combat_of_turn` | `STATIC` | `{ "target": "self"\|"foe" }` |
+| `is_transformed` | `STATIC` | `{ "target": "self"\|"foe" }` — reads `Unit.is_transformed` |
+| `savior` | `STATIC` | `{ "target": "self"\|"foe" }` — reads `Unit.is_savior` |
+| `turn_window` | `STATIC` | `{ "target": "self"\|"foe" }` — reads `Unit.turn_window_active`: the user says whether a skill's turn range ("turns 1–4") currently holds; the engine never counts turns |
+| `style_enabled` | `STATIC` | `{}` |
+| `potent_patience` | `STATIC` | `{ "spd_threshold": int }` |
+| `visible_stat_check` | `STATIC` | `{ "stat": str, "margin": int, "comparison": "greater_or_equal"\|"lesser_than" }` |
+| `hp_above_pct` | `POST_AOE` | `{ "unit": "self"\|"foe", "threshold": int }` |
+| `hp_below_pct` | `POST_AOE` | `{ "unit": "self"\|"foe", "threshold": int }` |
+| `cbt_stat_check` | `POST_COMBAT_STATS` | `{ "stat": str, "unit": "self"\|"foe", "margin": int, "comparison": "greater_or_equal"\|"lesser_than" }` |
+| `cbt_stat_sum_check` | `POST_COMBAT_STATS` | `{ "stats": list[str], "margin": int, "comparison": "greater_or_equal"\|"lesser_than" }` |
+| `potent_spd_check` | `POST_COMBAT_STATS` | `{ "spd_lower": int }` |
+| `triggers_brave` | `POST_STRIKE_SEQUENCE` | `{ "target": "self"\|"foe" }` |
 
 
 

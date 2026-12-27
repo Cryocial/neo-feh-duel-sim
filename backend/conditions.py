@@ -10,8 +10,13 @@ if TYPE_CHECKING:
 
 class Timing(IntEnum):
     """The condition passes, declared in the order they run, so timings
-    compare directly: an earlier pass is a smaller value."""
+    compare directly: an earlier pass is a smaller value.
 
+    SOT_GRANT runs while the start-of-turn grants are the only effects
+    distributed, and decides which of them are applied. STATIC is what is fixed
+    once they are."""
+
+    SOT_GRANT = auto()
     STATIC = auto()
     POST_AOE = auto()
     POST_COMBAT_STATS = auto()
@@ -155,15 +160,8 @@ _evaluate_hp_below_pct = _make_hp_pct_evaluator(lambda pct, threshold: pct < thr
 
 
 def _evaluate_visible_stat_check(params: dict) -> Callable:
-    """Generic visible-stat comparison (Ploy, Eldhrimnir, etc.).
-
-    Used by start-of-turn grants, which are evaluated eagerly outside the
-    timing system (see CombatEngine._start_of_turn_conditions_pass, which
-    calls cond.func directly). Reads CombatantState.visible_stats, which
-    _initialize fills before any start-of-turn grant lands and again after,
-    so a start-of-turn check sees none of them and a check during combat sees
-    them all.
-    """
+    """Generic visible-stat comparison (Eldhrimnir, etc.), on the stat screen
+    with this turn's grants included."""
     stat = params.get("stat", "res")
     margin = params.get("margin", 0)
     comparison = params.get("comparison", "greater_or_equal")
@@ -365,8 +363,11 @@ def check_condition(
     unit: CombatantState,
     foe: CombatantState,
 ) -> bool | None:
+    """True or False once decided, None while a later pass is needed. Every
+    condition due by `timing` is evaluated, not only this pass's own: STATIC also
+    settles the SOT_GRANT conditions of the effects that aren't grants."""
     if isinstance(cond, AtomicCondition):
-        if cond.timing != timing:
+        if cond.timing > timing:
             return None
         return cond.func(unit, foe)
     if isinstance(cond, AllOf):

@@ -2,7 +2,7 @@ import math
 from dataclasses import dataclass, field, replace
 from typing import Literal
 
-from .build import Unit, StatBlock, Status, DivineVein, cap_visible_stat
+from .build import Skill, Unit, StatBlock, Status, DivineVein, cap_visible_stat
 from .constants import (
     COMBAT_STATS,
     Color,
@@ -12,7 +12,7 @@ from .constants import (
     StrikeType,
     WeaponType,
 )
-from .effects import Effect, build_effect, EFFECT_LIST_MAP
+from .effects import Effect, build_effect, is_grant, EFFECT_LIST_MAP
 from .conditions import Timing, Condition, check_condition
 from .jsonbootupstuff import BONUS_DATABASE, PENALTY_DATABASE
 
@@ -20,6 +20,7 @@ UnitRole = Literal["attacker", "defender"]
 StrikeRole = Literal["striker", "target"]
 
 EFFECT_LISTS = (
+    "effects_start_of_turn",
     "effects_AoE",
     "effects_combat_stats",
     "effects_strike_sequence",
@@ -137,30 +138,42 @@ def _base_combat_range(weapon_type: WeaponType) -> int:
     )
 
 
-def _distribute_effects(attacker: CombatantState, defender: CombatantState) -> None:
+def _distribute_effects(
+    attacker: CombatantState, defender: CombatantState, *, grants: bool
+) -> None:
+    """Distributes the start-of-turn grants, or every other effect. The grants go
+    first, on their own: once applied, `statuses` holds every status."""
     for own, other in ((attacker, defender), (defender, attacker)):
-        _distribute_from(own.unit.equipped_items, own, other)
-        _distribute_from(own.statuses, own, other)
+        _distribute_from(own.unit.equipped_items, own, other, grants=grants)
+        _distribute_from(own.statuses, own, other, grants=grants)
         if own.active_ally_divine_vein:
-            _distribute_from([own.active_ally_divine_vein], own, other)
+            _distribute_from([own.active_ally_divine_vein], own, other, grants=grants)
         for ally in own.unit.allies:
-            _distribute_from(ally.equipped_items, own, other, ally.color, from_ally=True)
+            _distribute_from(
+                ally.equipped_items, own, other, ally.color, from_ally=True, grants=grants
+            )
         for e in own.unit.ally_effects:
-            _add_to_bucket(own if e.applied_by == "ally" else other, replace(e))
-        # Styles are a player-phase action: only the initiator's count.
-        if own.is_initiator:
-            own.nb_styles += sum(s.grants_style for s in own.unit.equipped_items)
-            own.nb_styles += sum(s.grants_style for s in own.statuses)
+            if is_grant(e.type) == grants:
+                _add_to_bucket(own if e.applied_by == "ally" else other, replace(e))
 
 
-def _distribute_from(sources, own, other, source_color=None, from_ally: bool = False):
+def _distribute_from(
+    sources, own, other, source_color=None, from_ally: bool = False, *, grants: bool
+):
     """Routes each source's effects. For the unit's own sources, target "self"
     lands on `own` and "foe" on `other`; support targets are skipped. With
     `from_ally`, the sources belong to an ally of `own`: target "ally" lands on
     `own` and "enemy" on `other`, tagged with the ally's `source_color`, and the
-    ally's own "self" / "foe" effects are skipped."""
+    ally's own "self" / "foe" effects are skipped. Only the grants are routed, or
+    only the other effects, as `grants` says."""
     for source in sources:
         for desc in source.effects:
+            grant = is_grant(desc.get("effect"))
+            if grant and not isinstance(source, Skill):
+                # A status granted this turn arrives too late to grant anything.
+                raise ValueError(f"{source.name}: only a skill can hold {desc['effect']}")
+            if grant != grants:
+                continue
             match desc["target"]:
                 case "self":
                     if from_ally:
@@ -267,13 +280,18 @@ class CombatEngine:
                 else self.defender.special.special_type,
             ),
         }
-        self._initialize()
+        attacker = self.combatant_states["attacker"]
+        defender = self.combatant_states["defender"]
+
+        _distribute_effects(attacker, defender, grants=True)
+
+        self._evaluate_conditions(Timing.SOT_GRANT)
+
+        self._apply_start_of_turn_grants()
 
         self._compute_counts()
 
-        _distribute_effects(
-            self.combatant_states["attacker"], self.combatant_states["defender"]
-        )
+        _distribute_effects(attacker, defender, grants=False)
 
         self._evaluate_conditions(Timing.STATIC)
 
@@ -306,64 +324,17 @@ class CombatEngine:
 
     # ── Start of turn ────────────────────────────────────────────────────────────
 
-    def _initialize(self):
-        """Grants visible stats and statuses at start of turn (Hone, Ploy, etc.).
+    def _apply_start_of_turn_grants(self):
+        """Applies the start-of-turn grants that passed SOT_GRANT (Hone, Ploy,
+        etc.).
 
-        Start-of-turn skills activate simultaneously, so every condition is
-        checked before any grant lands: Ploy compares Res without the Res
-        buffs or penalties granted on the same turn. Grants are written
-        per-combat onto CombatantState, never mutating the Unit, so repeated
-        simulate() calls stay isolated.
+        Grants are written per-combat onto CombatantState, never mutating the
+        Unit, so repeated simulate() calls stay isolated.
         """
-        for role, foe_role in (("attacker", "defender"), ("defender", "attacker")):
-            state = self.combatant_states[role]
-            foe = self.combatant_states[foe_role]
-            for skill in state.unit.equipped_items:
-                for desc in skill.effects:
-                    if desc.get("effect") not in (
-                        "GRANT_VISIBLE_BUFF",
-                        "INFLICT_VISIBLE_DEBUFF",
-                        "GRANT_STATUS",
-                        "GRANT_GREAT_TALENT",
-                    ):
-                        continue
-                    match desc["target"]:
-                        case "self":
-                            applied_by = "self"
-                            target = state
-                        case "foe":
-                            applied_by = "foe"
-                            target = foe
-                        case _:
-                            continue
-                    effect = build_effect(desc, applied_by=applied_by)
-                    target.effects_start_of_turn.append(effect)
-
         for state in self.combatant_states.values():
-            state.fill_visible_stats()
-
-        activated = []
-        for role, foe_role in (("attacker", "defender"), ("defender", "attacker")):
-            state = self.combatant_states[role]
-            foe = self.combatant_states[foe_role]
             for effect in state.effects_start_of_turn:
-                owner, opponent = _owner_and_opponent(effect, state, foe)
-                if self._start_of_turn_conditions_pass(effect, owner, opponent):
-                    activated.append((effect, state))
-
-        for effect, state in activated:
-            self._apply_grant(effect, state)
-
-        for state in self.combatant_states.values():
+                self._apply_grant(effect, state)
             state.fill_visible_stats()
-
-    def _start_of_turn_conditions_pass(self, effect, owner, opponent) -> bool:
-        """Evaluates a start-of-turn effect's conditions (all must hold).
-        Handles only flat atomic conditions; AnyOf/AllOf on grants not yet supported."""
-        for cond in effect.conditions:
-            if not cond.func(owner, opponent):
-                return False
-        return True
 
     def _apply_grant(self, effect, target_state):
         """Applies a single start-of-turn effect to the target. Visible buffs and
@@ -415,8 +386,8 @@ class CombatEngine:
             state.granted_great_talent = replace(state.granted_great_talent, **updates)
 
     def _compute_counts(self):
-        """Counts the bonus and penalty statuses on each unit. Visible buffs and
-        debuffs are not statuses and don't count."""
+        """Counts the bonus and penalty statuses on each unit, and its styles.
+        Visible buffs and debuffs are not statuses and don't count."""
         for role in ("attacker", "defender"):
             state = self.combatant_states[role]
             bonuses = penalties = 0
@@ -427,6 +398,11 @@ class CombatEngine:
                     penalties += 1
             state.bonus_count = bonuses
             state.penalty_count = penalties
+            # Styles are a player-phase action: only the initiator's count.
+            if state.is_initiator:
+                state.nb_styles = sum(
+                    s.grants_style for s in (*state.unit.equipped_items, *state.statuses)
+                )
 
     # ── Condition evaluation ─────────────────────────────────────────────────────
 

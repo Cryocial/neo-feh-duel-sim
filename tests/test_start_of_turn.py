@@ -1,25 +1,17 @@
 """
-End-to-end tests for the start-of-turn phase (_initialize +
-_apply_grant + CombatantState.visible_stats + _compute_counts).
+End-to-end tests for the start of turn: grants are distributed and applied
+first, so every other effect and condition sees them.
 
-The headline scenario is Ploy: at start of turn, if the unit's visible Res
-beats the foe's, inflict a visible stat penalty on the foe. This exercises the
-whole chain:
-  - INFLICT_VISIBLE_DEBUFF effect with target "foe"
-  - a visible_stat_check condition gating it
-  - the grant landing in the foe's visible_debuffs (per-combat)
-  - CombatantState.visible_stats reflecting the debuff
-  - _compute_counts not tallying it: it is a debuff, not a penalty status
-
-Requires (must be present in source):
-  - EffectType.GRANT_VISIBLE_BUFF / EffectType.INFLICT_VISIBLE_DEBUFF
-  - "visible_stat_check" condition registered under the "start_of_turn" phase
-  - _apply_grant / _initialize wired into simulate()
+    grants -> SOT_GRANT -> apply -> count -> other effects -> STATIC -> ...
 """
 
-from backend.build import Unit, Skill, StatBlock
+import pytest
+
+from backend.build import Unit, Skill, StatBlock, Status
 from backend.constants import MovementType, WeaponType, Color
 from backend.combatcalculator import CombatEngine
+from backend.effects import build_effect
+from backend.jsonbootupstuff import BONUS_DATABASE
 
 
 def make_unit(name, res=20, **stats):
@@ -35,8 +27,7 @@ def make_unit(name, res=20, **stats):
 
 
 def atk_ploy_skill():
-    """A C-slot 'Atk Ploy': if unit's visible Res >= foe's Res, inflict Atk-5
-    on the foe at start of turn."""
+    """A C-slot 'Atk Ploy': inflicts Atk-5 on the foe at start of turn."""
     return Skill(
         name="Atk Ploy",
         slot="c_slot",
@@ -49,16 +40,7 @@ def atk_ploy_skill():
                 "effect": "INFLICT_VISIBLE_DEBUFF",
                 "target": "foe",
                 "params": {"stats": {"atk": 5}},
-                "conditions": [
-                    {
-                        "type": "visible_stat_check",
-                        "params": {
-                            "stat": "res",
-                            "margin": 0,
-                            "comparison": "greater_or_equal",
-                        },
-                    }
-                ],
+                "conditions": [],
             }
         ],
         allowed_movement_types=[],
@@ -95,11 +77,10 @@ def run(attacker, defender):
     return eng
 
 
-# ── Ploy triggers (unit's Res wins) ───────────────────────────────────────────
+# ── Ploy debuff ───────────────────────────────────────────────────────────────
 
 
-def test_ploy_inflicts_debuff_when_res_wins():
-    # attacker Res 30 vs defender Res 20 -> Ploy fires
+def test_ploy_inflicts_debuff():
     attacker = make_unit("A", res=30)
     attacker.c_slot = atk_ploy_skill()
     defender = make_unit("D", res=20)
@@ -123,37 +104,6 @@ def test_ploy_debuff_is_not_a_penalty_status():
     assert eng.combatant_states["defender"].penalty_count == 0
 
 
-# ── Ploy does NOT trigger (unit's Res loses) ──────────────────────────────────
-
-
-def test_ploy_no_debuff_when_res_loses():
-    # attacker Res 15 vs defender Res 20 -> Ploy condition fails. The Res+6
-    # the attacker grants itself on the same turn doesn't count: start-of-turn
-    # skills activate together, so Ploy compares 15, not 21.
-    attacker = make_unit("A", res=15)
-    attacker.c_slot = atk_ploy_skill()
-    attacker.a_slot = self_hone_skill({"res": 6}, slot="a_slot")
-    defender = make_unit("D", res=20)
-
-    eng = run(attacker, defender)
-    def_state = eng.combatant_states["defender"]
-
-    assert eng.combatant_states["attacker"].visible_stats.res == 21
-    assert def_state.visible_debuffs.atk == 0
-    assert def_state.visible_stats.atk == 30  # unchanged
-    assert def_state.penalty_count == 0
-
-
-def test_ploy_boundary_equal_res_triggers():
-    # equal Res, greater_or_equal -> Ploy fires (>= includes ties)
-    attacker = make_unit("A", res=20)
-    attacker.c_slot = atk_ploy_skill()
-    defender = make_unit("D", res=20)
-
-    eng = run(attacker, defender)
-    assert eng.combatant_states["defender"].visible_debuffs.atk == 5
-
-
 # ── a self-targeted grant (Hone-style) ────────────────────────────────────────
 
 
@@ -171,3 +121,114 @@ def test_self_visible_grant():
     assert atk_state.visible_stats.atk == 36  # 30 + 6
     # visible buffs are not bonus statuses
     assert atk_state.bonus_count == 0
+
+
+# ── everything else sees what was granted ─────────────────────────────────────
+
+
+def skill(name, slot, effects):
+    return Skill(
+        name=name, slot=slot, might=0, slaying=0, cooldown=0,
+        visible_stats=StatBlock(), effects=effects,
+        allowed_movement_types=[], allowed_weapon_types=[],
+    )
+
+
+def atk_boost(condition):
+    return {
+        "effect": "STAT_BOOST", "target": "self",
+        "params": {"stats": ["atk"], "flat": 10}, "conditions": [condition],
+    }
+
+
+def grant_status(name):
+    return {"effect": "GRANT_STATUS", "target": "self",
+            "params": {"status": name}, "conditions": []}
+
+
+def test_visible_stat_check_sees_the_grants():
+    """15 Res + 6 granted beats 20, so the in-combat boost applies."""
+    attacker = make_unit("A", res=15)
+    attacker.a_slot = skill("Res check", "a", [
+        atk_boost({"type": "visible_stat_check", "params": {"stat": "res"}})
+    ])
+    defender = make_unit("D", res=20)
+
+    assert run(attacker, defender).combatant_states["attacker"].combat_stats.atk == 30
+    attacker.c_slot = self_hone_skill({"res": 6})
+    assert run(attacker, defender).combatant_states["attacker"].combat_stats.atk == 40
+
+
+@pytest.mark.parametrize("transformed,atk", [(False, 30), (True, 40)])
+def test_static_conditions_of_a_granted_status_are_checked(monkeypatch, transformed, atk):
+    status = Status(name="Test Status", type="bonus", effects=[
+        atk_boost({"type": "is_transformed", "params": {}})
+    ])
+    monkeypatch.setitem(BONUS_DATABASE, status.name, status)
+    attacker = make_unit("A")
+    attacker.is_transformed = transformed
+    attacker.c_slot = skill("Granter", "c", [grant_status(status.name)])
+
+    state = run(attacker, make_unit("D")).combatant_states["attacker"]
+    assert state.combat_stats.atk == atk
+
+
+def test_a_granted_status_can_give_a_style(monkeypatch):
+    status = Status(name="Test Style", type="bonus", grants_style=True, effects=[
+        atk_boost({"type": "style_enabled", "params": {}})
+    ])
+    monkeypatch.setitem(BONUS_DATABASE, status.name, status)
+    attacker = make_unit("A")
+    attacker.style_enabled = True
+    attacker.c_slot = skill("Granter", "c", [grant_status(status.name)])
+
+    state = run(attacker, make_unit("D")).combatant_states["attacker"]
+    assert state.nb_styles == 1
+    assert state.combat_stats.atk == 40
+
+
+# ── grants from allies ────────────────────────────────────────────────────────
+
+
+def test_grants_from_an_ally_land():
+    """An ally's Hone reaches the unit and its Ploy the foe. What the ally
+    grants itself stays with it."""
+    def buff(effect, target, stats):
+        return {"effect": effect, "target": target,
+                "params": {"stats": stats}, "conditions": []}
+
+    ally = make_unit("Ally")
+    ally.c_slot = skill("Support", "c", [
+        buff("GRANT_VISIBLE_BUFF", "ally", {"atk": 6}),
+        buff("GRANT_VISIBLE_BUFF", "self", {"spd": 6}),
+        buff("INFLICT_VISIBLE_DEBUFF", "enemy", {"defense": 5}),
+    ])
+    attacker = make_unit("A")
+    attacker.allies.append(ally)
+
+    states = run(attacker, make_unit("D")).combatant_states
+    assert states["attacker"].visible_buffs == StatBlock(atk=6)
+    assert states["defender"].visible_debuffs == StatBlock(defense=5)
+
+
+def test_grants_preset_in_ally_effects_land():
+    attacker = make_unit("A")
+    attacker.ally_effects.append(build_effect(
+        {"effect": "GRANT_VISIBLE_BUFF", "target": "ally", "params": {"stats": {"atk": 6}}},
+        applied_by="ally",
+    ))
+    assert run(attacker, make_unit("D")).combatant_states["attacker"].visible_buffs.atk == 6
+
+
+@pytest.mark.parametrize("granted", [False, True])
+def test_a_status_cannot_hold_a_grant(monkeypatch, granted):
+    """Whether the unit came with it or was granted it this turn."""
+    status = Status(name="Test Status", type="bonus", effects=[grant_status("Dodge")])
+    monkeypatch.setitem(BONUS_DATABASE, status.name, status)
+    attacker = make_unit("A")
+    if granted:
+        attacker.c_slot = skill("Granter", "c", [grant_status(status.name)])
+    else:
+        attacker.active_statuses.append(status)
+    with pytest.raises(ValueError, match="only a skill can hold"):
+        run(attacker, make_unit("D"))
