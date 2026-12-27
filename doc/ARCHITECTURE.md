@@ -505,7 +505,8 @@ evaluated is applied unchecked, and removing it afterwards deletes the
 instruction, not its consequence.
 
 **`SOT_GRANT`** : evaluated while the start-of-turn grants are the only effects
-distributed. It decides which of them are applied.
+distributed. It decides which of them are applied, from the user's answers (see
+[Start-of-turn conditions](#start-of-turn-conditions)).
 
 **`STATIC`** : evaluated once the grants have landed and every other effect is
 distributed. Covers what is fixed from there: user input, map context, base
@@ -531,26 +532,6 @@ before each strike, on the HP the units have as it begins. Only effects of
 `effects_on_strike` accept them, Deep Wounds excepted: it also blocks healing
 before the first strike. "At start of combat, if unit's HP ≥ X%" is
 `start_hp_above_pct`.
-
-**Start-of-turn conditions** are never evaluated by the engine. It simulates one
-combat, not a game: units may have moved or lost HP since the start of turn. The
-skill lists those conditions in `user_questions`, the interface shows a
-true/false menu for each, and effects read the answer with `user_answer`:
-
-```json
-"user_questions": { "hp": "At start of turn, if unit's HP ≥ 25%" },
-"effects": [
-    { "effect": "GRANT_VISIBLE_BUFF", "target": "self", "params": { "stats": { "atk": 6 } },
-      "conditions": [ { "type": "user_answer", "params": { "key": "hp" } } ] }
-]
-```
-
-Effects sharing a key share the menu. Answers are kept per unit in
-`Unit.user_answers[skill name][key]`, on the ally itself for an ally's skill, and
-an unanswered question counts as true. An answer means "is this active for this
-combat": the defender's grants come from an earlier turn. `user_answer` is the
-only `SOT_GRANT` condition, so a grant gated on any other type is rejected at
-load, its timing being too late.
 
 For an `Effect` `example`, `example.conditions` is a `list[Condition]`. The list is an implicit **AND** at the root level.
 
@@ -699,6 +680,35 @@ def _build_atomic_condition(data: dict) -> AtomicCondition:
     )
 ```
 
+### Start-of-turn conditions
+
+The engine never evaluates start-of-turn conditions: the user says whether each
+one held. This is a design choice.
+
+The engine simulates one combat and only knows the units as they are when it
+starts. HP, positions and nearby allies may have been different at the start of
+turn, and the defender's grants come from an earlier turn. Evaluating these
+conditions would mean filling in a whole start-of-turn scenario for both units,
+which is of no use to the rest of the simulation. A true/false answer gives the
+engine all it needs.
+
+The skill lists those conditions in `user_questions`, the interface shows a
+true/false menu for each, and effects read the answer with `user_answer`:
+
+```json
+"user_questions": { "hp": "At start of turn, if unit's HP ≥ 25%" },
+"effects": [
+    { "effect": "GRANT_VISIBLE_BUFF", "target": "self", "params": { "stats": { "atk": 6 } },
+      "conditions": [ { "type": "user_answer", "params": { "key": "hp" } } ] }
+]
+```
+
+Effects sharing a key share the menu. Answers are kept per unit in
+`Unit.user_answers[skill name][key]`, on the ally itself for an ally's skill, and
+an unanswered question counts as true. An answer means "is this active for this
+combat". `user_answer` is the only `SOT_GRANT` condition, so a grant gated on any
+other type is rejected at load, its timing being too late.
+
 ---
 
 ## JSON Parsing
@@ -721,7 +731,8 @@ At startup, three JSON files are parsed to build the in-memory databases.
 
 1. **Startup**: JSON files are read. `SKILL_DATABASE`, `BONUS_DATABASE`, `PENALTY_DATABASE`, and `UNIT_DATABASE` are built in memory. `BONUS_DATABASE` and `PENALTY_DATABASE` are fed from a single status JSON.
 2. **Team building**: the user selects a unit → a `Unit` instance is created from `UNIT_DATABASE` data. The user assigns skills → `Unit` slots receive references to `Skill` objects from `SKILL_DATABASE`. The user adds statuses → `unit.active_statuses` receives references to `Status` objects from `BONUS_DATABASE` or `PENALTY_DATABASE`.
-3. **Simulation launch**: the `Skill` and `Status` objects of both units are read to instantiate `Effect` objects (with condition compilation) and distribute them into the 7 lists of each `CombatantState`.
+3. **Start-of-turn answers**: the user answers the `user_questions` of the equipped skills and of the allies' skills → `unit.user_answers` (see [Start-of-turn conditions](#start-of-turn-conditions)).
+4. **Simulation launch**: the `Skill` and `Status` objects of both units are read to instantiate `Effect` objects (with condition compilation) and distribute them into the 7 lists of each `CombatantState`.
 
 ---
 ## Damage Calculation Pipeline
