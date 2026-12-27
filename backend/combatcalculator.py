@@ -144,13 +144,17 @@ def _distribute_effects(
     """Distributes the start-of-turn grants, or every other effect. The grants go
     first, on their own: once applied, `statuses` holds every status."""
     for own, other in ((attacker, defender), (defender, attacker)):
-        _distribute_from(own.unit.equipped_items, own, other, grants=grants)
+        _distribute_from(
+            own.unit.equipped_items, own, other,
+            user_answers=own.unit.user_answers, grants=grants,
+        )
         _distribute_from(own.statuses, own, other, grants=grants)
         if own.active_ally_divine_vein:
             _distribute_from([own.active_ally_divine_vein], own, other, grants=grants)
         for ally in own.unit.allies:
             _distribute_from(
-                ally.equipped_items, own, other, ally.color, from_ally=True, grants=grants
+                ally.equipped_items, own, other, ally.color,
+                from_ally=True, user_answers=ally.user_answers, grants=grants,
             )
         for e in own.unit.ally_effects:
             if is_grant(e.type) == grants:
@@ -158,15 +162,19 @@ def _distribute_effects(
 
 
 def _distribute_from(
-    sources, own, other, source_color=None, from_ally: bool = False, *, grants: bool
+    sources, own, other, source_color=None, from_ally: bool = False,
+    user_answers=None, *, grants: bool,
 ):
     """Routes each source's effects. For the unit's own sources, target "self"
     lands on `own` and "foe" on `other`; support targets are skipped. With
     `from_ally`, the sources belong to an ally of `own`: target "ally" lands on
     `own` and "enemy" on `other`, tagged with the ally's `source_color`, and the
-    ally's own "self" / "foe" effects are skipped. Only the grants are routed, or
-    only the other effects, as `grants` says."""
+    ally's own "self" / "foe" effects are skipped. `user_answers` are those of
+    the unit holding the sources. Only the grants are routed, or only the other
+    effects, as `grants` says."""
     for source in sources:
+        given = (user_answers or {}).get(source.name, {})
+        answers = {key: given.get(key, True) for key in getattr(source, "user_questions", {})}
         for desc in source.effects:
             grant = is_grant(desc.get("effect"))
             if grant and not isinstance(source, Skill):
@@ -198,7 +206,7 @@ def _distribute_from(
                 case _:
                     raise ValueError(f"Unknown target value {desc['target']}")
             effect = build_effect(
-                desc, applied_by=applied_by, source_color=source_color
+                desc, applied_by=applied_by, source_color=source_color, answers=answers
             )
             _add_to_bucket(target, effect)
 

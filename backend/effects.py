@@ -151,14 +151,15 @@ def latest_condition_timing(effect_type: EffectType) -> Timing:
     )
 
 
-def _condition_timings(conditions: list[dict]):
+def atomic_conditions(conditions: list[dict]):
+    """Every atomic condition in a condition list, nested ones included."""
     for cond in conditions:
         if "any_of" in cond:
-            yield from _condition_timings(cond["any_of"])
+            yield from atomic_conditions(cond["any_of"])
         elif "all_of" in cond:
-            yield from _condition_timings(cond["all_of"])
-        elif cond.get("type") in CONDITION_REGISTRY:
-            yield CONDITION_REGISTRY[cond["type"]][0]
+            yield from atomic_conditions(cond["all_of"])
+        else:
+            yield cond
 
 
 def _formula_names(params: dict):
@@ -180,9 +181,10 @@ def validate_effect_desc(desc: dict) -> list[str]:
         problems.append(f"{effect_type.value} has no EFFECT_LIST_MAP entry")
     else:
         limit = latest_condition_timing(effect_type)
+        types = {c.get("type") for c in atomic_conditions(desc.get("conditions", []))}
         too_late = sorted({
-            t for t in _condition_timings(desc.get("conditions", []))
-            if t > limit
+            CONDITION_REGISTRY[t][0] for t in types
+            if t in CONDITION_REGISTRY and CONDITION_REGISTRY[t][0] > limit
         })
         if too_late:
             problems.append(
@@ -227,7 +229,12 @@ def validate_effect_desc(desc: dict) -> list[str]:
     return problems
 
 
-def build_effect(desc: dict, applied_by: str, source_color: Color | None = None) -> Effect:
+def build_effect(
+    desc: dict,
+    applied_by: str,
+    source_color: Color | None = None,
+    answers: dict[str, bool] | None = None,
+) -> Effect:
     problems = validate_effect_desc(desc)
     if problems:
         raise ValueError(
@@ -237,6 +244,6 @@ def build_effect(desc: dict, applied_by: str, source_color: Color | None = None)
         type=EffectType(desc["effect"]),
         applied_by=applied_by,
         params=desc.get("params", {}),
-        conditions=build_conditions(desc.get("conditions", [])),
+        conditions=build_conditions(desc.get("conditions", []), answers),
         source_color=source_color,
     )

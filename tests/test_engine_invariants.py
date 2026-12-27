@@ -199,6 +199,24 @@ def test_simulate_is_repeatable_and_leaves_units_untouched():
             },
             "only BURN_HEAL can read it",
         ),
+        (
+            {
+                "effect": "GRANT_VISIBLE_BUFF",
+                "target": "self",
+                "params": {"stats": {"atk": 6}},
+                "conditions": [{"any_of": [{"type": "unit_initiates"}]}],
+            },
+            "cannot be gated on",
+        ),
+        (
+            {
+                "effect": "GRANT_VISIBLE_BUFF",
+                "target": "self",
+                "params": {"stats": {"atk": 6}},
+                "conditions": [{"type": "user_answer", "params": {"key": "hp"}}],
+            },
+            "not in user_questions",
+        ),
     ],
 )
 def test_build_effect_rejects_malformed_descriptions(desc, message):

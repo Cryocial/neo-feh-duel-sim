@@ -13,8 +13,10 @@ class Timing(IntEnum):
     compare directly: an earlier pass is a smaller value.
 
     SOT_GRANT runs while the start-of-turn grants are the only effects
-    distributed, and decides which of them are applied. STATIC is what is fixed
-    once they are."""
+    distributed, and decides which of them are applied. The engine only knows the
+    state at combat, and units may have moved or lost HP since the start of turn,
+    so only the user's answers resolve that early. STATIC is what is fixed once
+    the grants are applied."""
 
     SOT_GRANT = auto()
     STATIC = auto()
@@ -113,6 +115,17 @@ def _make_unit_flag_evaluator(attr: str) -> Callable[[dict], Callable]:
 _evaluate_is_transformed = _make_unit_flag_evaluator("is_transformed")
 _evaluate_savior = _make_unit_flag_evaluator("is_savior")
 _evaluate_turn_window = _make_unit_flag_evaluator("turn_window_active")
+
+
+def _evaluate_user_answer(params: dict) -> Callable:
+    """What the user answered to one of the skill's `user_questions`. `answer`
+    is filled in when the condition is built, from the unit holding the skill."""
+    answer = params["answer"]
+
+    def evaluate(unit: CombatantState, foe: CombatantState) -> bool:
+        return answer
+
+    return evaluate
 
 
 def _evaluate_foe_weapon_type(params: dict) -> Callable:
@@ -310,6 +323,7 @@ def _evaluate_style_enabled(params: dict) -> Callable:
 
 
 CONDITION_REGISTRY: dict[str, tuple[Timing, Callable[[dict], Callable]]] = {
+    "user_answer": (Timing.SOT_GRANT, _evaluate_user_answer),
     "unit_initiates": (Timing.STATIC, _evaluate_unit_initiates),
     "foe_initiates": (Timing.STATIC, _evaluate_foe_initiates),
     "spaces_moved": (Timing.STATIC, _evaluate_spaces_moved),
@@ -416,12 +430,18 @@ def _check_allof(
 # ── builders ─────────────────────────────────────────────────────────────────
 
 
-def _build_atomic_condition(data: dict) -> AtomicCondition:
+def _build_atomic_condition(data: dict, answers: dict[str, bool]) -> AtomicCondition:
     c_type = data["type"]
     params = data.get("params", {})
 
     if c_type not in CONDITION_REGISTRY:
         raise ValueError(f"Unknown condition type: {c_type}")
+
+    if c_type == "user_answer":
+        key = params.get("key")
+        if key not in answers:
+            raise ValueError(f"user_answer reads {key!r}, which is not in user_questions")
+        params = {**params, "answer": answers[key]}
 
     timing, func_builder = CONDITION_REGISTRY[c_type]
 
@@ -433,13 +453,16 @@ def _build_atomic_condition(data: dict) -> AtomicCondition:
     )
 
 
-def _build_condition(data: dict) -> Condition:
+def _build_condition(data: dict, answers: dict[str, bool]) -> Condition:
     if "any_of" in data:
-        return AnyOf(conditions=[_build_condition(c) for c in data["any_of"]])
+        return AnyOf(conditions=[_build_condition(c, answers) for c in data["any_of"]])
     if "all_of" in data:
-        return AllOf(conditions=[_build_condition(c) for c in data["all_of"]])
-    return _build_atomic_condition(data)
+        return AllOf(conditions=[_build_condition(c, answers) for c in data["all_of"]])
+    return _build_atomic_condition(data, answers)
 
 
-def build_conditions(data_list: list[dict]) -> list[Condition]:
-    return [_build_condition(c) for c in data_list]
+def build_conditions(
+    data_list: list[dict], answers: dict[str, bool] | None = None
+) -> list[Condition]:
+    """`answers` holds the answer to each of the source skill's questions."""
+    return [_build_condition(c, answers or {}) for c in data_list]

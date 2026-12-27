@@ -105,6 +105,7 @@ class Skill:
     is_prf:                  bool = False           # only certain units can equip it
     grants_style:            bool = False           # skill grants a combat Style
     special_type:            SpecialType = SpecialType.NONE   # AOE / OFF / DEF / OTHER, NONE for non-Specials
+    user_questions:          dict[str, str] = field(default_factory=dict)  # start-of-turn conditions the user answers: key -> text
 ```
 
 **JSON encoding example for a skill:**
@@ -403,6 +404,7 @@ class Unit:
     x_slot:           Skill | None
     prf_skills:       list[str]      # names of prf skills equippable by this unit (from UNIT_DATABASE)
     active_statuses:  list[Status]
+    user_answers:     dict[str, dict[str, bool]]  # skill name -> question key -> answer; unanswered = true
     visible_buffs:    StatBlock
     visible_debuffs:  StatBlock
     max_cooldown:     int           # computed from the equipped Special and slaying effects
@@ -520,6 +522,26 @@ Covers comparisons of in-combat stats.
 **`POST_STRIKE_SEQUENCE`** : evaluated once `_determine_strike_sequence` is
 done. Covers conditions depending on the resolved sequence, for example whether
 the foe triggers the "attacks twice" effect.
+
+**Start-of-turn conditions** are never evaluated by the engine. It simulates one
+combat, not a game: units may have moved or lost HP since the start of turn. The
+skill lists those conditions in `user_questions`, the interface shows a
+true/false menu for each, and effects read the answer with `user_answer`:
+
+```json
+"user_questions": { "hp": "At start of turn, if unit's HP ≥ 25%" },
+"effects": [
+    { "effect": "GRANT_VISIBLE_BUFF", "target": "self", "params": { "stats": { "atk": 6 } },
+      "conditions": [ { "type": "user_answer", "params": { "key": "hp" } } ] }
+]
+```
+
+Effects sharing a key share the menu. Answers are kept per unit in
+`Unit.user_answers[skill name][key]`, on the ally itself for an ally's skill, and
+an unanswered question counts as true. An answer means "is this active for this
+combat": the defender's grants come from an earlier turn. `user_answer` is the
+only `SOT_GRANT` condition, so a grant gated on any other type is rejected at
+load, its timing being too late.
 
 For an `Effect` `example`, `example.conditions` is a `list[Condition]`. The list is an implicit **AND** at the root level.
 
@@ -954,6 +976,7 @@ Formula names resolve to raw game quantities; skill-specific offsets and caps li
 
 | Condition | Timing | `params` |
 |---|---|---|
+| `user_answer` | `SOT_GRANT` | `{ "key": str }` — a key of the skill's `user_questions`; reads `Unit.user_answers` of the unit holding the skill |
 | `unit_initiates` | `STATIC` | `{}` |
 | `foe_initiates` | `STATIC` | `{}` |
 | `spaces_moved` | `STATIC` | `{ "target": "self"\|"foe"\|"either"\|"initiator", "min_spaces": int }` |

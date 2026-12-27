@@ -49,6 +49,7 @@ def _load_skills(path: str) -> None:
             is_prf=entry.get("is_prf", False),
             grants_style=entry.get("grants_style", False),
             special_type=SpecialType[entry.get("special_type", "NONE")],
+            user_questions=entry.get("user_questions", {}),
         )
 
 

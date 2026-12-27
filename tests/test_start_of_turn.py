@@ -3,7 +3,12 @@ End-to-end tests for the start of turn: grants are distributed and applied
 first, so every other effect and condition sees them.
 
     grants -> SOT_GRANT -> apply -> count -> other effects -> STATIC -> ...
+
+The engine never evaluates a start-of-turn condition: the skill lists it in
+user_questions and the user answers it in Unit.user_answers.
 """
+
+from dataclasses import replace
 
 import pytest
 
@@ -193,15 +198,12 @@ def test_a_granted_status_can_give_a_style(monkeypatch):
 def test_grants_from_an_ally_land():
     """An ally's Hone reaches the unit and its Ploy the foe. What the ally
     grants itself stays with it."""
-    def buff(effect, target, stats):
-        return {"effect": effect, "target": target,
-                "params": {"stats": stats}, "conditions": []}
-
     ally = make_unit("Ally")
     ally.c_slot = skill("Support", "c", [
-        buff("GRANT_VISIBLE_BUFF", "ally", {"atk": 6}),
-        buff("GRANT_VISIBLE_BUFF", "self", {"spd": 6}),
-        buff("INFLICT_VISIBLE_DEBUFF", "enemy", {"defense": 5}),
+        buff({"atk": 6}, target="ally"),
+        buff({"spd": 6}),
+        {"effect": "INFLICT_VISIBLE_DEBUFF", "target": "enemy",
+         "params": {"stats": {"defense": 5}}, "conditions": []},
     ])
     attacker = make_unit("A")
     attacker.allies.append(ally)
@@ -232,3 +234,77 @@ def test_a_status_cannot_hold_a_grant(monkeypatch, granted):
         attacker.active_statuses.append(status)
     with pytest.raises(ValueError, match="only a skill can hold"):
         run(attacker, make_unit("D"))
+
+
+# ── conditions the user answers ───────────────────────────────────────────────
+
+
+def answered(key):
+    return {"type": "user_answer", "params": {"key": key}}
+
+
+def buff(stats, *conditions, target="self"):
+    return {"effect": "GRANT_VISIBLE_BUFF", "target": target,
+            "params": {"stats": stats}, "conditions": list(conditions)}
+
+
+def two_question_skill():
+    """If A, grants Atk+6 and Spd+6. If C, grants Def+6. If A or C, Res+6."""
+    return replace(
+        skill("Questions", "c", [
+            buff({"atk": 6}, answered("a")),
+            buff({"spd": 6}, answered("a")),
+            buff({"defense": 6}, answered("c")),
+            buff({"res": 6}, {"any_of": [answered("a"), answered("c")]}),
+        ]),
+        user_questions={"a": "At start of turn, if A", "c": "At start of turn, if C"},
+    )
+
+
+@pytest.mark.parametrize("answers,buffs", [
+    ({}, StatBlock(atk=6, spd=6, defense=6, res=6)),  # unanswered counts as true
+    ({"a": True, "c": False}, StatBlock(atk=6, spd=6, res=6)),
+    ({"a": False, "c": True}, StatBlock(defense=6, res=6)),
+    ({"a": False, "c": False}, StatBlock()),
+])
+def test_grants_follow_the_users_answers(answers, buffs):
+    attacker = make_unit("A")
+    attacker.c_slot = two_question_skill()
+    attacker.user_answers["Questions"] = answers
+
+    assert run(attacker, make_unit("D")).combatant_states["attacker"].visible_buffs == buffs
+
+
+def test_each_unit_answers_for_its_own_skills():
+    """Same skill on both sides and on an ally: three separate answers."""
+    support = replace(
+        skill("Questions", "c", [buff({"spd": 4}, answered("a"), target="ally")]),
+        user_questions={"a": "At start of turn, if A"},
+    )
+    ally = make_unit("Ally")
+    ally.c_slot = support
+    attacker, defender = make_unit("A"), make_unit("D")
+    attacker.c_slot = defender.c_slot = two_question_skill()
+    attacker.allies.append(ally)
+    attacker.user_answers["Questions"] = {"a": False, "c": False}
+
+    states = run(attacker, defender).combatant_states
+    assert states["attacker"].visible_buffs == StatBlock(spd=4)
+    assert states["defender"].visible_buffs == StatBlock(atk=6, spd=6, defense=6, res=6)
+
+    ally.user_answers["Questions"] = {"a": False}
+    assert run(attacker, defender).combatant_states["attacker"].visible_buffs == StatBlock()
+
+
+@pytest.mark.parametrize("answer,atk", [(True, 40), (False, 30)])
+def test_an_effect_that_is_not_a_grant_can_read_an_answer(answer, atk):
+    """It is distributed after SOT_GRANT, so STATIC settles it."""
+    attacker = make_unit("A")
+    attacker.c_slot = replace(
+        skill("Questions", "c", [atk_boost(answered("a"))]),
+        user_questions={"a": "At start of turn, if A"},
+    )
+    attacker.user_answers["Questions"] = {"a": answer}
+
+    state = run(attacker, make_unit("D")).combatant_states["attacker"]
+    assert state.combat_stats.atk == atk
