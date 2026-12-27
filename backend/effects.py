@@ -129,13 +129,17 @@ LATEST_TIMING_BY_LIST: dict[str, Timing] = {
     "effects_combat_stats": Timing.POST_AOE,
     "effects_strike_sequence": Timing.POST_COMBAT_STATS,
     "effects_pre_combat": Timing.POST_STRIKE_SEQUENCE,
-    "effects_on_strike": Timing.POST_STRIKE_SEQUENCE,
+    "effects_on_strike": Timing.EACH_STRIKE,
     "effects_after_combat": Timing.POST_STRIKE_SEQUENCE,
 }
 
-# Effects read earlier than the rest of their list.
+# Effects read earlier than the rest of their list. Deep Wounds also blocks the
+# healing that happens before the first strike.
 LATEST_TIMING_OVERRIDES: dict[EffectType, Timing] = {
     EffectType.RANGE_EXTENSION: Timing.STATIC,   # _range_calculation, right after the static pass
+    EffectType.DEEP_WOUNDS_IN_CBT: Timing.POST_STRIKE_SEQUENCE,
+    EffectType.NEUT_DEEP_WOUNDS_IN_CBT: Timing.POST_STRIKE_SEQUENCE,
+    EffectType.REDUCE_DEEP_WOUNDS_IN_CBT: Timing.POST_STRIKE_SEQUENCE,
 }
 
 

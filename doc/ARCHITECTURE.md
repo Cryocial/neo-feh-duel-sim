@@ -228,7 +228,7 @@ class Skill:
       },
       "conditions": [
         {
-          "type": "hp_above_pct", 
+          "type": "start_hp_above_pct", 
           "params": {
             "unit": "self",
             "threshold": 25
@@ -250,7 +250,7 @@ class Skill:
       },
       "conditions": [
         {
-          "type": "hp_above_pct", 
+          "type": "start_hp_above_pct", 
           "params": {
             "unit": "self",
             "threshold": 25
@@ -273,7 +273,7 @@ class Skill:
       },
       "conditions": [
         {
-          "type": "hp_above_pct", 
+          "type": "start_hp_above_pct", 
           "params": {
             "unit": "self",
             "threshold": 25
@@ -290,7 +290,7 @@ class Skill:
       },
       "conditions": [
         {
-          "type": "hp_above_pct", 
+          "type": "start_hp_above_pct", 
           "params": {
             "unit": "self",
             "threshold": 25
@@ -470,11 +470,11 @@ A condition is a tree made up of two node types:
 
 ```python
 class Timing(IntEnum):  # in the order the passes run
-    SOT_GRANT, STATIC, POST_AOE, POST_COMBAT_STATS, POST_STRIKE_SEQUENCE
+    SOT_GRANT, STATIC, POST_AOE, POST_COMBAT_STATS, POST_STRIKE_SEQUENCE, EACH_STRIKE
 
 @dataclass
 class AtomicCondition:
-    type:   str       # "ally_within_spaces", "unit_initiates", "hp_above_pct", "triggers_brave"...
+    type:   str       # "ally_within_spaces", "unit_initiates", "start_hp_above_pct", "triggers_brave"...
     params: dict      # {"min_allies": 1, "spaces": 3}, {"threshold": 25}, {}...
     timing: Timing    # deduced from the type at startup via CONDITION_REGISTRY, not stored in JSON
     func:   Callable  # (unit: CombatantState, foe: CombatantState) -> bool
@@ -522,6 +522,15 @@ Covers comparisons of in-combat stats.
 **`POST_STRIKE_SEQUENCE`** : evaluated once `_determine_strike_sequence` is
 done. Covers conditions depending on the resolved sequence, for example whether
 the foe triggers the "attacks twice" effect.
+
+**`EACH_STRIKE`** : not a pass. HP moves with every strike, so skills that read
+it during combat (Flare: "if unit's HP ≥ 70% when Special triggers"; Everliving
+Domain: "if unit's HP ≥ 75% and foe would reduce unit's HP to 0") use
+`cbt_hp_above_pct` / `cbt_hp_below_pct`. `_select_strike_effects` checks them
+before each strike, on the HP the units have as it begins. Only effects of
+`effects_on_strike` accept them, Deep Wounds excepted: it also blocks healing
+before the first strike. "At start of combat, if unit's HP ≥ X%" is
+`start_hp_above_pct`.
 
 **Start-of-turn conditions** are never evaluated by the engine. It simulates one
 combat, not a game: units may have moved or lost HP since the start of turn. The
@@ -626,14 +635,14 @@ condition = [
 >"At start of combat, if unit's HP ≥ 25%, [...] and also, if foe uses sword/lance/axe/dragon/beast and unit's Spd ≥ foe's Spd+5"
 ```python
 condition = [
-    AtomicCondition("hp_above_pct",    {"unit": "self", "threshold": 25},                       Timing.POST_AOE,          ...),
+    AtomicCondition("start_hp_above_pct",    {"unit": "self", "threshold": 25},                       Timing.POST_AOE,          ...),
     AtomicCondition("foe_weapon_type", {"types": ["SWORD", "LANCE", "AXE", "DRAGON", "BEAST"]}, Timing.STATIC,            ...),
     AtomicCondition("cbt_stat_check",  {"stat": "spd", "unit": "self", "margin": -5},          Timing.POST_COMBAT_STATS, ...)
 ]
 ```
 ```json
 [
-    { "type": "hp_above_pct",     "params": { "unit": "self", "threshold": 25 } },
+    { "type": "start_hp_above_pct",     "params": { "unit": "self", "threshold": 25 } },
     { "type": "foe_weapon_type",  "params": { "types": ["SWORD", "LANCE", "AXE", "DRAGON", "BEAST"] } },
     { "type": "cbt_stat_check",   "params": { "stat": "spd", "unit": "self", "margin": -5 } }
 ]
@@ -704,7 +713,7 @@ At startup, three JSON files are parsed to build the in-memory databases.
 
 **Conditions**: conditions are not compiled when `Skill` and `Status` objects are loaded. They are compiled into `AtomicCondition` objects (with `timing` and `func`) when `Effect` instances are created at the start of each simulation. At that point, `CONDITION_REGISTRY` provides both the timing and the function to produce `func`.
 
-**Validation**: `build_effect` checks each raw effect dict as it is compiled. The `effect` name must be an `EffectType` with an `EFFECT_LIST_MAP` entry, `target` must be `"self"` or `"foe"`, the keys listed for that type in `REQUIRED_PARAMS` (`effects.py`) must be present, and any `strike` / `formula` value must appear in `STRIKE_VALUES` / `FORMULA_NAMES` (`constants.py`; `STRIKE_VALUES` is derived from the `StrikeMatch` enum that `_strike_matches` switches on). Conditions must also resolve in time: each list is consumed right after a particular pass (`effects_start_of_turn` after `SOT_GRANT`, `effects_AoE` after `STATIC`, `effects_combat_stats` after `POST_AOE`, `effects_strike_sequence` after `POST_COMBAT_STATS`, the rest after `POST_STRIKE_SEQUENCE`; `RANGE_EXTENSION` is read after `STATIC` regardless of its list), and an effect gated on a condition with a later timing would be applied with the condition still pending, so it is rejected at load (`LATEST_TIMING_BY_LIST` / `LATEST_TIMING_OVERRIDES` in `effects.py`). A malformed entry raises a `ValueError` naming the effect rather than silently doing nothing. `tests/test_data_integrity.py` runs the same checks over every entry of every JSON file, so a broken skill fails CI before it is ever equipped.
+**Validation**: `build_effect` checks each raw effect dict as it is compiled. The `effect` name must be an `EffectType` with an `EFFECT_LIST_MAP` entry, `target` must be `"self"` or `"foe"`, the keys listed for that type in `REQUIRED_PARAMS` (`effects.py`) must be present, and any `strike` / `formula` value must appear in `STRIKE_VALUES` / `FORMULA_NAMES` (`constants.py`; `STRIKE_VALUES` is derived from the `StrikeMatch` enum that `_strike_matches` switches on). Conditions must also resolve in time: each list is consumed right after a particular pass (`effects_start_of_turn` after `SOT_GRANT`, `effects_AoE` after `STATIC`, `effects_combat_stats` after `POST_AOE`, `effects_strike_sequence` after `POST_COMBAT_STATS`, `effects_on_strike` before each strike (`EACH_STRIKE`), the rest after `POST_STRIKE_SEQUENCE`; `RANGE_EXTENSION` is read after `STATIC` and in-combat Deep Wounds after `POST_STRIKE_SEQUENCE`, regardless of their list), and an effect gated on a condition with a later timing would be applied with the condition still pending, so it is rejected at load (`LATEST_TIMING_BY_LIST` / `LATEST_TIMING_OVERRIDES` in `effects.py`). A malformed entry raises a `ValueError` naming the effect rather than silently doing nothing. `tests/test_data_integrity.py` runs the same checks over every entry of every JSON file, so a broken skill fails CI before it is ever equipped.
 
 ---
 
@@ -792,7 +801,7 @@ step that consumes it reads it.
 
 14. Call `_evaluate_conditions(Timing.POST_STRIKE_SEQUENCE)`: conditions reading the resolved sequence, e.g. whether the foe triggers the "attacks twice" effect.
 
-15. Call `_resolve_combat`: snapshots `cd_start_of_cbt`, runs `_resolve_pre_combat` (`effects_pre_combat`: Flared Sparrow, BoL, etc.), applies twin, special denial and the defensive stat, then loops over the strike sequence consulting `effects_on_strike`.
+15. Call `_resolve_combat`: snapshots `cd_start_of_cbt`, runs `_resolve_pre_combat` (`effects_pre_combat`: Flared Sparrow, BoL, etc.), applies twin, special denial and the defensive stat, then loops over the strike sequence: `_select_strike_effects` keeps the `effects_on_strike` whose `EACH_STRIKE` conditions hold, and `_process_strike` consults them.
 
 16. Call `_resolve_after_combat`: processes `effects_after_combat`.
 
@@ -992,12 +1001,14 @@ Formula names resolve to raw game quantities; skill-specific offsets and caps li
 | `style_enabled` | `STATIC` | `{}` |
 | `potent_patience` | `STATIC` | `{ "spd_threshold": int }` |
 | `visible_stat_check` | `STATIC` | `{ "stat": str, "margin": int, "comparison": "greater_or_equal"\|"lesser_than" }` |
-| `hp_above_pct` | `POST_AOE` | `{ "unit": "self"\|"foe", "threshold": int }` |
-| `hp_below_pct` | `POST_AOE` | `{ "unit": "self"\|"foe", "threshold": int }` |
+| `start_hp_above_pct` | `POST_AOE` | `{ "target": "self"\|"foe", "threshold": int }` |
+| `start_hp_below_pct` | `POST_AOE` | `{ "target": "self"\|"foe", "threshold": int }` |
 | `cbt_stat_check` | `POST_COMBAT_STATS` | `{ "stat": str, "unit": "self"\|"foe", "margin": int, "comparison": "greater_or_equal"\|"lesser_than" }` |
 | `cbt_stat_sum_check` | `POST_COMBAT_STATS` | `{ "stats": list[str], "margin": int, "comparison": "greater_or_equal"\|"lesser_than" }` |
 | `potent_spd_check` | `POST_COMBAT_STATS` | `{ "spd_lower": int }` |
 | `triggers_brave` | `POST_STRIKE_SEQUENCE` | `{ "target": "self"\|"foe" }` |
+| `cbt_hp_above_pct` | `EACH_STRIKE` | `{ "target": "self"\|"foe", "threshold": int }` |
+| `cbt_hp_below_pct` | `EACH_STRIKE` | `{ "target": "self"\|"foe", "threshold": int }` |
 
 
 

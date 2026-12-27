@@ -65,7 +65,7 @@
         },
         "conditions": [
           {
-            "type": "hp_below_pct",
+            "type": "start_hp_below_pct",
             "params": {
               "threshold": 100,
               "target": "self"
@@ -79,7 +79,7 @@
         "params": {},
         "conditions": [
           {
-            "type": "hp_below_pct",
+            "type": "start_hp_below_pct",
             "params": {
               "threshold": 100,
               "target": "self"

@@ -37,7 +37,6 @@ UNTESTED_EFFECT_TYPES = frozenset(
         "DEF_GUARD",
         "GUARD_NEUT",
         "DR_FLOOR",
-        "DEEP_WOUNDS_IN_CBT",
         "NEUT_DEEP_WOUNDS_IN_CBT",
         "REDUCE_DEEP_WOUNDS_IN_CBT",
         "STAFF_FULL_DAMAGE",

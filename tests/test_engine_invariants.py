@@ -108,7 +108,7 @@ def loaded_matchup():
                 "effect": "FLAT_DAMAGE_STRIKE",
                 "target": "self",
                 "params": {"flat": 10, "strike": "every_strike"},
-                "conditions": [{"type": "hp_below_pct", "params": {"threshold": 100}}],
+                "conditions": [{"type": "start_hp_below_pct", "params": {"threshold": 100}}],
             }
         ],
     )
@@ -216,6 +216,23 @@ def test_simulate_is_repeatable_and_leaves_units_untouched():
                 "conditions": [{"type": "user_answer", "params": {"key": "hp"}}],
             },
             "not in user_questions",
+        ),
+        (
+            {
+                "effect": "STAT_BOOST",
+                "target": "self",
+                "params": {"stats": ["atk"], "flat": 6},
+                "conditions": [{"type": "cbt_hp_above_pct", "params": {"threshold": 70}}],
+            },
+            "cannot be gated on",
+        ),
+        (
+            {
+                "effect": "DEEP_WOUNDS_IN_CBT",
+                "target": "foe",
+                "conditions": [{"type": "cbt_hp_above_pct", "params": {"threshold": 70}}],
+            },
+            "cannot be gated on",
         ),
     ],
 )

@@ -13,7 +13,7 @@ from .constants import (
     WeaponType,
 )
 from .effects import Effect, build_effect, is_grant, EFFECT_LIST_MAP
-from .conditions import Timing, Condition, check_condition
+from .conditions import Timing, Condition, check_condition, holds_now
 from .jsonbootupstuff import BONUS_DATABASE, PENALTY_DATABASE
 
 UnitRole = Literal["attacker", "defender"]
@@ -973,13 +973,29 @@ class CombatEngine:
             target_state=self.combatant_states["attacker"],
         )
 
+        strike_effects = {
+            role: state.effects_on_strike for role, state in self.combatant_states.items()
+        }
         while (
             len(strike_sequence) > 0
             and self.combatant_states["attacker"].current_hp > 0
             and self.combatant_states["defender"].current_hp > 0
         ):
             strike = strike_sequence.pop(0)
+            self._select_strike_effects(strike_effects)
             self._process_strike(strike)
+
+    def _select_strike_effects(self, strike_effects: dict[UnitRole, list[Effect]]):
+        """Keeps in effects_on_strike the effects whose EACH_STRIKE conditions
+        hold as this strike begins, picked from all of `strike_effects`: one that
+        was off for a strike can come back for the next."""
+        for role, foe_role in (("attacker", "defender"), ("defender", "attacker")):
+            state = self.combatant_states[role]
+            foe = self.combatant_states[foe_role]
+            state.effects_on_strike = [
+                e for e in strike_effects[role]
+                if all(holds_now(c, *_owner_and_opponent(e, state, foe)) for c in e.conditions)
+            ]
 
     def _resolve_pre_combat(self):
         """Processes BURN_DAMAGE, then BURN_HEAL.

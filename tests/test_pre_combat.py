@@ -282,7 +282,7 @@ def hp_gated_defender():
         effects=[{
             "effect": "STAT_BOOST", "target": "self",
             "params": {"stats": ["atk"], "flat": 6},
-            "conditions": [{"type": "hp_above_pct", "params": {"threshold": 90}}],
+            "conditions": [{"type": "start_hp_above_pct", "params": {"threshold": 90}}],
         }],
     )
     return unit

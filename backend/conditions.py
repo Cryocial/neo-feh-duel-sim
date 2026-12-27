@@ -16,13 +16,17 @@ class Timing(IntEnum):
     distributed, and decides which of them are applied. The engine only knows the
     state at combat, and units may have moved or lost HP since the start of turn,
     so only the user's answers resolve that early. STATIC is what is fixed once
-    the grants are applied."""
+    the grants are applied.
+
+    EACH_STRIKE is not a pass: its conditions change as strikes land, so
+    holds_now checks them again before every strike."""
 
     SOT_GRANT = auto()
     STATIC = auto()
     POST_AOE = auto()
     POST_COMBAT_STATS = auto()
     POST_STRIKE_SEQUENCE = auto()
+    EACH_STRIKE = auto()
 
 # ── evaluator functions ──────────────────────────────────────────────────────
 
@@ -152,7 +156,8 @@ def _evaluate_foe_color(params: dict) -> Callable:
 def _make_hp_pct_evaluator(
     compare: Callable[[float, float], bool],
 ) -> Callable[[dict], Callable]:
-    """Factory for HP-percentage-threshold conditions (hp_above_pct / hp_below_pct)."""
+    """Factory for HP-percentage-threshold conditions. start_hp_* and cbt_hp_*
+    share it: both read the current HP, only their timing differs."""
 
     def builder(params: dict) -> Callable:
         threshold = params.get("threshold", 0)
@@ -339,12 +344,14 @@ CONDITION_REGISTRY: dict[str, tuple[Timing, Callable[[dict], Callable]]] = {
     "potent_patience": (Timing.STATIC, _evaluate_potent_patience),
     "visible_stat_check": (Timing.STATIC, _evaluate_visible_stat_check),
     "bonus_penalty_total": (Timing.STATIC, _evaluate_num_bonus_penalty_total),
-    "hp_above_pct": (Timing.POST_AOE, _evaluate_hp_above_pct),
-    "hp_below_pct": (Timing.POST_AOE, _evaluate_hp_below_pct),
+    "start_hp_above_pct": (Timing.POST_AOE, _evaluate_hp_above_pct),
+    "start_hp_below_pct": (Timing.POST_AOE, _evaluate_hp_below_pct),
     "cbt_stat_check": (Timing.POST_COMBAT_STATS, _evaluate_cbt_stat_check),
     "cbt_stat_sum_check": (Timing.POST_COMBAT_STATS, _evaluate_cbt_stat_sum_check),
     "potent_spd_check": (Timing.POST_COMBAT_STATS, _evaluate_potent_spd_check),
     "triggers_brave": (Timing.POST_STRIKE_SEQUENCE, _evaluate_triggers_brave),
+    "cbt_hp_above_pct": (Timing.EACH_STRIKE, _evaluate_hp_above_pct),
+    "cbt_hp_below_pct": (Timing.EACH_STRIKE, _evaluate_hp_below_pct),
 }
 
 # ── classes ─────────────────────────────────────────────────────────────────
@@ -387,6 +394,15 @@ def check_condition(
     if isinstance(cond, AllOf):
         return _check_allof(cond, timing, unit, foe)
     return _check_anyof(cond, timing, unit, foe)
+
+
+def holds_now(cond: Condition, unit: CombatantState, foe: CombatantState) -> bool:
+    """Whether a condition the passes left pending holds at this strike. Unlike
+    check_condition it never prunes: the next strike asks again."""
+    if isinstance(cond, AtomicCondition):
+        return cond.func(unit, foe)
+    combine = all if isinstance(cond, AllOf) else any
+    return combine(holds_now(c, unit, foe) for c in cond.conditions)
 
 
 def _check_anyof(

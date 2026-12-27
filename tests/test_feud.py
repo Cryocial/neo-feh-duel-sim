@@ -229,9 +229,9 @@ def test_feud_gated_on_a_post_aoe_condition_still_applies():
     """The HP% check resolves in the post_aoe pass; Feud is re-applied right
     after it, so the Drive is stripped before combat stats are computed."""
     attacker = with_feud(
-        ["BLUE"], conditions=[{"type": "hp_below_pct", "params": {"threshold": 100}}]
+        ["BLUE"], conditions=[{"type": "start_hp_below_pct", "params": {"threshold": 100}}]
     )
-    attacker.current_hp = 40                 # 80%, so hp_below_pct 100 holds
+    attacker.current_hp = 40                 # 80%, so start_hp_below_pct 100 holds
 
     result = CombatEngine(attacker, supported(Color.BLUE, Color.RED)).simulate()
 
