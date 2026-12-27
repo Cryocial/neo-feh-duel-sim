@@ -178,7 +178,6 @@ def _distribute_from(
         for desc in source.effects:
             grant = is_grant(desc.get("effect"))
             if grant and not isinstance(source, Skill):
-                # A status granted this turn arrives too late to grant anything.
                 raise ValueError(f"{source.name}: only a skill can hold {desc['effect']}")
             if grant != grants:
                 continue

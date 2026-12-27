@@ -76,8 +76,6 @@ class Skill:
     is_prf: bool = False
     grants_style: bool = False
     special_type: SpecialType = SpecialType.NONE
-    # Start-of-turn conditions the engine doesn't evaluate: key -> text to show
-    # the user. Effects read the answer with a user_answer condition.
     user_questions: dict[str, str] = field(default_factory=dict)
 
 
@@ -169,8 +167,7 @@ class Unit:
         self.is_transformed = False
         self.is_savior = False
         self.turn_window_active = False
-        # Skill name -> question key -> does it hold for this combat?
-        # Unanswered questions count as true.
+        # skill name -> question key -> answer, true if missing
         self.user_answers: dict[str, dict[str, bool]] = {}
         self.style_enabled = False
         self.chosen_range: int | None = None
