@@ -8,6 +8,7 @@ from .constants import (
     SpecialType,
     WeaponType,
 )
+from .effects import Effect
 
 
 def cap_visible_stat(name: str, value: int) -> int:
@@ -151,6 +152,9 @@ class Unit:
         self.visible_buffs = StatBlock()
         self.visible_debuffs = StatBlock()
         self.active_statuses: list[Status] = []
+
+        self.ally_effects: list[Effect] = []
+        self.allies: list[Unit] = []
 
         self._max_cooldown_override: int | None = None
         self.pre_charge = 0
