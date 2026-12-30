@@ -206,3 +206,17 @@ def test_unknown_formula_raises(engine, plain_unit, plain_foe):
     params = {"formula": "this_formula_does_not_exist", "multiplier": 5, "flat": 3}
     with pytest.raises(ValueError):
         engine._resolve_formula(params, make_state(plain_unit), make_state(plain_foe))
+
+
+def test_foes_within_3_rows_cols_reads_the_count_the_user_entered(
+    engine, plain_unit, plain_foe
+):
+    """Great Aether E heals "number of foes within 3 rows or 3 columns centered
+    on unit x 5, + 10". The foe in combat counts, so the default is 1."""
+    params = {"formula": "foes_within_3_rows_cols", "multiplier": 5, "flat": 10}
+    unit, foe = make_state(plain_unit), make_state(plain_foe)
+
+    assert engine._resolve_formula(params, unit, foe) == 15
+
+    plain_unit.foes_within_3_rows_cols = 3
+    assert engine._resolve_formula(params, unit, foe) == 25
