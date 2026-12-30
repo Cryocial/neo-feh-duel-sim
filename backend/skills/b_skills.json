@@ -1,0 +1,1048 @@
+{
+  "A/D Detect Aerial": {
+    "type": "passive_b",
+    "visible": {"might": 0, "range": 0, "slaying": 0, "cooldown": 0, "grants": {}},
+    "allowed_movement_types": ["CAVALRY", "FLIER"],
+    "allowed_weapon_types": ["BOW", "DAGGER", "TOME"],
+    "is_arcane": false,
+    "is_prf": false,
+    "effects": [
+      {"effect": "STAT_DAUNT", "target": "foe", "params": {"stats": ["atk", "defense"], "flat": 5}, "conditions": [{"type": "visible_stat_check", "params": {"stat": "res", "margin": 1}}]},
+      {"effect": "BONUS_NEUT", "target": "foe", "params": {"stats": ["atk", "defense"]}, "conditions": [{"type": "visible_stat_check", "params": {"stat": "res", "margin": 1}}]},
+      {"effect": "FLAT_DAMAGE_STRIKE", "target": "self", "params": {"flat": 10, "strike": "every_strike"}, "conditions": [{"type": "visible_stat_check", "params": {"stat": "res", "margin": 1}}]},
+      {"effect": "STAT_DAUNT", "target": "foe", "params": {"stats": ["atk", "defense"], "flat": 4}, "conditions": []},
+      {"effect": "FLAT_DAMAGE_STRIKE", "target": "self", "params": {"flat": 8, "strike": "every_strike"}, "conditions": []},
+      {"effect": "STAT_DAUNT", "target": "enemy", "params": {"stats": ["atk", "defense"], "flat": 5}, "conditions": [{"type": "visible_stat_check", "unit": "giver", "params": {"stat": "res", "margin": 1}}]},
+      {"effect": "BONUS_NEUT", "target": "enemy", "params": {"stats": ["atk", "defense"]}, "conditions": [{"type": "visible_stat_check", "unit": "giver", "params": {"stat": "res", "margin": 1}}]},
+      {"effect": "FLAT_DAMAGE_STRIKE", "target": "ally", "params": {"flat": 10, "strike": "every_strike"}, "conditions": [{"type": "visible_stat_check", "unit": "giver", "params": {"stat": "res", "margin": 1}}]}
+    ]
+  },
+  "A/R Detect Aerial": {
+    "type": "passive_b",
+    "visible": {"might": 0, "range": 0, "slaying": 0, "cooldown": 0, "grants": {}},
+    "allowed_movement_types": ["CAVALRY", "FLIER"],
+    "allowed_weapon_types": ["BOW", "DAGGER", "TOME"],
+    "is_arcane": false,
+    "is_prf": false,
+    "effects": [
+      {"effect": "STAT_DAUNT", "target": "foe", "params": {"stats": ["atk", "res"], "flat": 5}, "conditions": [{"type": "visible_stat_check", "params": {"stat": "res", "margin": 1}}]},
+      {"effect": "BONUS_NEUT", "target": "foe", "params": {"stats": ["atk", "res"]}, "conditions": [{"type": "visible_stat_check", "params": {"stat": "res", "margin": 1}}]},
+      {"effect": "FLAT_DAMAGE_STRIKE", "target": "self", "params": {"flat": 10, "strike": "every_strike"}, "conditions": [{"type": "visible_stat_check", "params": {"stat": "res", "margin": 1}}]},
+      {"effect": "STAT_DAUNT", "target": "foe", "params": {"stats": ["atk", "res"], "flat": 4}, "conditions": []},
+      {"effect": "FLAT_DAMAGE_STRIKE", "target": "self", "params": {"flat": 8, "strike": "every_strike"}, "conditions": []},
+      {"effect": "STAT_DAUNT", "target": "enemy", "params": {"stats": ["atk", "res"], "flat": 5}, "conditions": [{"type": "visible_stat_check", "unit": "giver", "params": {"stat": "res", "margin": 1}}]},
+      {"effect": "BONUS_NEUT", "target": "enemy", "params": {"stats": ["atk", "res"]}, "conditions": [{"type": "visible_stat_check", "unit": "giver", "params": {"stat": "res", "margin": 1}}]},
+      {"effect": "FLAT_DAMAGE_STRIKE", "target": "ally", "params": {"flat": 10, "strike": "every_strike"}, "conditions": [{"type": "visible_stat_check", "unit": "giver", "params": {"stat": "res", "margin": 1}}]}
+    ]
+  },
+  "A/R Lull Finish": {
+    "type": "passive_b",
+    "visible": {"might": 0, "range": 0, "slaying": 0, "cooldown": 0, "grants": {}},
+    "allowed_movement_types": ["INFANTRY"],
+    "allowed_weapon_types": [],
+    "is_arcane": false,
+    "is_prf": false,
+    "effects": [
+      {"effect": "STAT_DAUNT", "target": "foe", "params": {"stats": ["atk", "res"], "flat": 4}, "conditions": []},
+      {"effect": "STAT_DAUNT", "target": "foe", "params": {"stats": ["atk", "res"], "formula": "foe_bonus_count", "multiplier": 1, "max": 4}, "conditions": []},
+      {"effect": "BONUS_NEUT", "target": "foe", "params": {"stats": ["atk", "res"]}, "conditions": []},
+      {"effect": "FLAT_DR_STRIKE", "target": "self", "params": {"flat": 7, "strike": "every_strike"}, "conditions": []},
+      {"effect": "FLAT_DAMAGE_STRIKE", "target": "self", "params": {"flat": 15, "strike": "unit_special_ready_or_triggered"}, "conditions": []},
+      {"effect": "HEAL_STRIKE", "target": "self", "params": {"flat": 7, "strike": "unit_special_ready_or_triggered"}, "conditions": []}
+    ]
+  },
+  "A/S Taker Burst": {
+    "type": "passive_b",
+    "visible": {"might": 0, "range": 0, "slaying": 0, "cooldown": 0, "grants": {}},
+    "allowed_movement_types": ["INFANTRY"],
+    "allowed_weapon_types": ["SWORD", "LANCE", "AXE", "BOW", "DAGGER", "BEAST"],
+    "is_arcane": false,
+    "is_prf": false,
+    "effects": [
+      {"effect": "GRANT_GREAT_TALENT", "target": "self", "params": {"stats": {"atk": 1, "spd": 1}, "max": 20}, "conditions": []},
+      {"effect": "GRANT_GREAT_TALENT_POST_CBT", "target": "self", "params": {"stats": {"atk": 4, "spd": 4}, "max": 20}, "conditions": [{"type": "unit_attacked", "params": {}}]},
+      {"effect": "STAT_DAUNT", "target": "foe", "params": {"stats": ["spd", "defense"], "flat": 4}, "conditions": []},
+      {"effect": "PENALTY_NEUT", "target": "self", "params": {"stats": ["atk", "spd"]}, "conditions": []},
+      {"effect": "FLAT_DAMAGE_STRIKE", "target": "self", "params": {"formula": "unit_cbt_spd", "multiplier": 0.2, "strike": "every_strike"}, "conditions": []},
+      {"effect": "FLAT_DR_STRIKE", "target": "self", "params": {"formula": "unit_cbt_spd", "multiplier": 0.2, "strike": "every_strike"}, "conditions": []},
+      {"effect": "GUARD_NEUT", "target": "self", "params": {}, "conditions": []},
+      {"effect": "PULSE_STRIKE", "target": "self", "params": {"flat": 1, "strike": "first_strike", "attacker": "unit"}, "conditions": []}
+    ]
+  },
+  "As Eldie Would": {
+    "type": "passive_b",
+    "visible": {"might": 0, "range": 0, "slaying": 0, "cooldown": 0, "grants": {}},
+    "allowed_movement_types": [],
+    "allowed_weapon_types": [],
+    "is_arcane": false,
+    "is_prf": true,
+    "effects": [
+      {"effect": "INFLICT_VISIBLE_DEBUFF", "target": "foe", "params": {"stats": {"spd": 7, "defense": 7, "res": 7}}, "conditions": []},
+      {"effect": "GRANT_STATUS", "target": "foe", "params": {"status": "Exposure"}, "conditions": []},
+      {"effect": "GRANT_STATUS", "target": "foe", "params": {"status": "Discord"}, "conditions": []},
+      {"effect": "STAT_DAUNT", "target": "foe", "params": {"stats": ["atk", "spd", "defense", "res"], "flat": 5}, "conditions": []},
+      {"effect": "FLAT_DAMAGE_STRIKE", "target": "self", "params": {"formula": "unit_cbt_spd", "multiplier": 0.2, "strike": "every_strike"}, "conditions": []},
+      {"effect": "FLAT_DR_STRIKE", "target": "self", "params": {"formula": "unit_cbt_spd", "multiplier": 0.2, "strike": "every_strike"}, "conditions": []},
+      {"effect": "DEF_NFU", "target": "self", "params": {}, "conditions": []},
+      {"effect": "OFF_NFU", "target": "self", "params": {}, "conditions": []},
+      {"effect": "PULSE_STRIKE", "target": "self", "params": {"formula": "initiator_spaces_moved", "multiplier": 1, "max": 2, "strike": "first_strike", "attacker": "unit"}, "conditions": []}
+    ]
+  },
+  "Atk/Def Tempo 1": {
+    "type": "passive_b",
+    "visible": {"might": 0, "range": 0, "slaying": 0, "cooldown": 0, "grants": {}},
+    "allowed_movement_types": ["INFANTRY"],
+    "allowed_weapon_types": [],
+    "is_arcane": false,
+    "is_prf": false,
+    "effects": [
+      {"effect": "STAT_DAUNT", "target": "foe", "params": {"stats": ["atk", "defense"], "flat": 1}, "conditions": []},
+      {"effect": "BREATH_NEUT", "target": "foe", "params": {}, "conditions": []},
+      {"effect": "GUARD_NEUT", "target": "self", "params": {}, "conditions": []}
+    ]
+  },
+  "Atk/Def Tempo 2": {
+    "type": "passive_b",
+    "visible": {"might": 0, "range": 0, "slaying": 0, "cooldown": 0, "grants": {}},
+    "allowed_movement_types": ["INFANTRY"],
+    "allowed_weapon_types": [],
+    "is_arcane": false,
+    "is_prf": false,
+    "effects": [
+      {"effect": "STAT_DAUNT", "target": "foe", "params": {"stats": ["atk", "defense"], "flat": 2}, "conditions": []},
+      {"effect": "BREATH_NEUT", "target": "foe", "params": {}, "conditions": []},
+      {"effect": "GUARD_NEUT", "target": "self", "params": {}, "conditions": []}
+    ]
+  },
+  "Atk/Def Tempo 3": {
+    "type": "passive_b",
+    "visible": {"might": 0, "range": 0, "slaying": 0, "cooldown": 0, "grants": {}},
+    "allowed_movement_types": ["INFANTRY"],
+    "allowed_weapon_types": [],
+    "is_arcane": false,
+    "is_prf": false,
+    "effects": [
+      {"effect": "STAT_DAUNT", "target": "foe", "params": {"stats": ["atk", "defense"], "flat": 3}, "conditions": []},
+      {"effect": "BREATH_NEUT", "target": "foe", "params": {}, "conditions": []},
+      {"effect": "GUARD_NEUT", "target": "self", "params": {}, "conditions": []}
+    ]
+  },
+  "Atk/Res Favor": {
+    "type": "passive_b",
+    "visible": {"might": 0, "range": 0, "slaying": 0, "cooldown": 0, "grants": {}},
+    "allowed_movement_types": [],
+    "allowed_weapon_types": ["SWORD", "LANCE", "AXE", "BOW", "DAGGER", "TOME", "DRAGON", "BEAST"],
+    "is_arcane": false,
+    "is_prf": false,
+    "not_modelled": ["depends on allies on the map"],
+    "set_by_hand": ["buffs from Assist skills or a second action"],
+    "effects": [
+      {"effect": "STAT_DAUNT", "target": "foe", "params": {"stats": ["atk", "defense", "res"], "flat": 4}, "conditions": []},
+      {"effect": "FLAT_DAMAGE_STRIKE", "target": "ally", "params": {"flat": 7, "strike": "every_strike"}, "conditions": [{"type": "has_status", "params": {"status": "Empathy"}}]}
+    ]
+  },
+  "Atk/Res Unrest": {
+    "type": "passive_b",
+    "visible": {"might": 0, "range": 0, "slaying": 0, "cooldown": 0, "grants": {}},
+    "allowed_movement_types": ["INFANTRY"],
+    "allowed_weapon_types": ["BOW", "DAGGER", "TOME", "STAFF"],
+    "is_arcane": false,
+    "is_prf": false,
+    "effects": [
+      {"effect": "STAT_DAUNT", "target": "foe", "params": {"stats": ["atk", "res"], "formula": "all_bonus_penalty_both", "multiplier": 1, "max": 7}, "conditions": [{"type": "visible_stat_check", "params": {"stat": "res", "margin": 1}}]},
+      {"effect": "DEEP_WOUNDS_IN_CBT", "target": "foe", "params": {}, "conditions": [{"type": "visible_stat_check", "params": {"stat": "res", "margin": 1}}]},
+      {"effect": "DEEP_WOUNDS_POST_CBT", "target": "foe", "params": {}, "conditions": [{"type": "visible_stat_check", "params": {"stat": "res", "margin": 1}}]},
+      {"effect": "STAT_DAUNT", "target": "foe", "params": {"stats": ["atk", "res"], "flat": 4}, "conditions": []},
+      {"effect": "FLAT_DAMAGE_STRIKE", "target": "self", "params": {"formula": "unit_cbt_res", "multiplier": 0.2, "strike": "every_strike"}, "conditions": []},
+      {"effect": "FLAT_DR_STRIKE", "target": "self", "params": {"formula": "unit_cbt_res", "multiplier": 0.2, "strike": "every_strike"}, "conditions": []},
+      {"effect": "STAT_DAUNT", "target": "enemy", "params": {"stats": ["atk", "res"], "formula": "all_bonus_penalty_both", "multiplier": 1, "max": 7}, "conditions": [{"type": "visible_stat_check", "unit": "giver", "params": {"stat": "res", "margin": 1}}]},
+      {"effect": "DEEP_WOUNDS_IN_CBT", "target": "enemy", "params": {}, "conditions": [{"type": "visible_stat_check", "unit": "giver", "params": {"stat": "res", "margin": 1}}]},
+      {"effect": "DEEP_WOUNDS_POST_CBT", "target": "enemy", "params": {}, "conditions": [{"type": "visible_stat_check", "unit": "giver", "params": {"stat": "res", "margin": 1}}]}
+    ]
+  },
+  "Azure Impetus": {
+    "type": "passive_b",
+    "visible": {"might": 0, "range": 0, "slaying": 0, "cooldown": 0, "grants": {}},
+    "allowed_movement_types": ["INFANTRY", "CAVALRY", "FLIER"],
+    "allowed_weapon_types": ["LANCE", "AXE", "DRAGON", "BEAST"],
+    "allowed_weapon_colors": ["BLUE", "GREEN", "COLORLESS"],
+    "is_arcane": false,
+    "is_prf": false,
+    "effects": [
+      {"effect": "STAT_DAUNT", "target": "foe", "params": {"stats": ["spd", "defense", "res"], "flat": 4}, "conditions": []},
+      {"effect": "FLAT_DAMAGE_STRIKE", "target": "self", "params": {"formula": "initiator_spaces_moved", "multiplier": 5, "max": 20, "strike": "every_strike"}, "conditions": []},
+      {"effect": "FLAT_DAMAGE_AOE", "target": "self", "params": {"formula": "initiator_spaces_moved", "multiplier": 5, "max": 20}, "conditions": []},
+      {"effect": "FLAT_DR_STRIKE", "target": "self", "params": {"flat": 10, "strike": "every_strike"}, "conditions": []},
+      {"effect": "PULSE_AOE", "target": "self", "params": {"flat": 2}, "conditions": [{"type": "unit_initiates", "params": {}}, {"type": "spaces_moved", "params": {"min_spaces": 1}}, {"type": "spaces_moved", "params": {"min_spaces": 3}}]},
+      {"effect": "PULSE_AOE", "target": "self", "params": {"flat": 1}, "conditions": [{"type": "unit_initiates", "params": {}}, {"type": "spaces_moved", "params": {"min_spaces": 1}}, {"not": {"type": "spaces_moved", "params": {"min_spaces": 3}}}]},
+      {"effect": "PULSE_STRIKE", "target": "self", "params": {"flat": 2, "strike": "first_strike", "attacker": "unit"}, "conditions": [{"type": "unit_initiates", "params": {}}, {"type": "spaces_moved", "params": {"min_spaces": 1}}, {"type": "special_type", "params": {"types": ["OFF"]}}, {"type": "spaces_moved", "params": {"min_spaces": 3}}]},
+      {"effect": "PULSE_STRIKE", "target": "self", "params": {"flat": 1, "strike": "first_strike", "attacker": "unit"}, "conditions": [{"type": "unit_initiates", "params": {}}, {"type": "spaces_moved", "params": {"min_spaces": 1}}, {"type": "special_type", "params": {"types": ["OFF"]}}, {"not": {"type": "spaces_moved", "params": {"min_spaces": 3}}}]},
+      {"effect": "FEUD", "target": "foe", "params": {}, "conditions": [{"type": "unit_initiates", "params": {}}, {"type": "foe_color", "params": {"colors": ["BLUE"]}}]},
+      {"effect": "FEUD", "target": "foe", "params": {"colors": ["BLUE"]}, "conditions": [{"type": "unit_initiates", "params": {}}]}
+    ]
+  },
+  "Binding Barrier": {
+    "type": "passive_b",
+    "visible": {"might": 0, "range": 0, "slaying": 0, "cooldown": 0, "grants": {}},
+    "allowed_movement_types": [],
+    "allowed_weapon_types": ["SWORD", "LANCE", "AXE", "BOW", "DAGGER", "TOME", "DRAGON", "BEAST"],
+    "is_arcane": false,
+    "is_prf": true,
+    "not_modelled": ["depends on the turn number", "reads allies' or nearby foes' bonuses", "uncommon rule"],
+    "effects": [
+      {"effect": "STAT_DAUNT", "target": "foe", "params": {"stats": ["atk", "spd", "defense"], "flat": 5}, "conditions": []},
+      {"effect": "FLAT_DAMAGE_STRIKE", "target": "self", "params": {"formula": "unit_cbt_spd", "multiplier": 0.2, "strike": "every_strike"}, "conditions": []},
+      {"effect": "FLAT_DR_STRIKE", "target": "self", "params": {"formula": "unit_cbt_spd", "multiplier": 0.2, "strike": "every_strike"}, "conditions": []},
+      {"effect": "HEAL_STRIKE", "target": "self", "params": {"flat": 7, "strike": "every_strike"}, "conditions": []},
+      {"effect": "POTENT", "target": "self", "params": {"damage_pct": 100}, "conditions": [{"type": "potent_spd_check", "params": {"spd_lower": 10}}]}
+    ]
+  },
+  "Black Eagle Reign": {
+    "type": "passive_b",
+    "visible": {"might": 0, "range": 0, "slaying": 0, "cooldown": 0, "grants": {}},
+    "allowed_movement_types": [],
+    "allowed_weapon_types": [],
+    "is_arcane": false,
+    "is_prf": true,
+    "not_modelled": ["halves damage dealt or taken"],
+    "effects": [
+      {"effect": "COUNTERATTACK", "target": "self", "params": {}, "conditions": []},
+      {"effect": "STAT_DAUNT", "target": "foe", "params": {"stats": ["atk", "spd", "defense", "res"], "formula": "all_bonus_penalty_both", "multiplier": 1, "max": 7}, "conditions": [{"type": "visible_stat_check", "params": {"stat": "res", "margin": 1}}]},
+      {"effect": "BONUS_NEUT", "target": "foe", "params": {"stats": ["atk", "spd", "defense", "res"]}, "conditions": [{"type": "visible_stat_check", "params": {"stat": "res", "margin": 1}}]},
+      {"effect": "DR_PIERCE", "target": "self", "params": {"value": 50, "strike": "every_strike"}, "conditions": [{"type": "visible_stat_check", "params": {"stat": "res", "margin": 1}}]},
+      {"effect": "STAT_DAUNT", "target": "foe", "params": {"stats": ["atk", "defense"], "flat": 5}, "conditions": []},
+      {"effect": "FLAT_DAMAGE_STRIKE", "target": "self", "params": {"formula": "unit_cbt_def", "multiplier": 0.25, "strike": "every_strike"}, "conditions": []},
+      {"effect": "FLAT_DR_STRIKE", "target": "self", "params": {"formula": "unit_cbt_def", "multiplier": 0.25, "strike": "every_strike"}, "conditions": []},
+      {"effect": "FLASH_NEUT", "target": "self", "params": {}, "conditions": []},
+      {"effect": "STAT_DAUNT", "target": "enemy", "params": {"stats": ["atk", "spd", "defense", "res"], "formula": "all_bonus_penalty_both", "multiplier": 1, "max": 7}, "conditions": [{"type": "visible_stat_check", "unit": "giver", "params": {"stat": "res", "margin": 1}}]},
+      {"effect": "BONUS_NEUT", "target": "enemy", "params": {"stats": ["atk", "spd", "defense", "res"]}, "conditions": [{"type": "visible_stat_check", "unit": "giver", "params": {"stat": "res", "margin": 1}}]},
+      {"effect": "DR_PIERCE", "target": "ally", "params": {"value": 50, "strike": "every_strike"}, "conditions": [{"type": "visible_stat_check", "unit": "giver", "params": {"stat": "res", "margin": 1}}]}
+    ]
+  },
+  "Blue Lion Reign": {
+    "type": "passive_b",
+    "visible": {"might": 0, "range": 0, "slaying": 0, "cooldown": 0, "grants": {}},
+    "allowed_movement_types": [],
+    "allowed_weapon_types": [],
+    "is_arcane": false,
+    "is_prf": true,
+    "set_by_hand": ["buffs from Assist skills or a second action", "start-of-turn Special charge: set pre_charge"],
+    "effects": [
+      {"effect": "GRANT_STATUS", "target": "self", "params": {"status": "Prof's Guidance Skill"}, "conditions": []},
+      {"effect": "GRANT_STATUS", "target": "self", "params": {"status": "Union"}, "conditions": []},
+      {"effect": "PERC_DR_AOE", "target": "self", "params": {"flat": 80}, "conditions": []},
+      {"effect": "STAT_DAUNT", "target": "foe", "params": {"stats": ["atk", "spd", "defense"], "flat": 5}, "conditions": []},
+      {"effect": "FLAT_DAMAGE_STRIKE", "target": "self", "params": {"formula": "unit_cbt_atk", "multiplier": 0.25, "strike": "every_strike"}, "conditions": []},
+      {"effect": "FLAT_DR_STRIKE", "target": "self", "params": {"formula": "greater_of", "of": [{"formula": "unit_cbt_spd", "multiplier": 1}, {"formula": "unit_cbt_def", "multiplier": 1}], "multiplier": 0.2, "strike": "every_strike"}, "conditions": []},
+      {"effect": "POTENT", "target": "self", "params": {"damage_pct": 100, "damage_pct_if_fu": 50}, "conditions": [{"type": "potent_spd_check", "params": {"spd_lower": 25}}]},
+      {"effect": "POTENT", "target": "self", "params": {"damage_pct": 100}, "conditions": [{"type": "potent_spd_check", "params": {"spd_lower": 25}}, {"type": "cbt_stat_sum_check", "params": {"stats": ["spd", "defense"], "margin": -10}}]},
+      {"effect": "DEF_FROZEN", "target": "foe", "params": {"flat": 20}, "conditions": [{"type": "cbt_stat_sum_check", "params": {"stats": ["spd", "defense"], "margin": -10}}]},
+      {"effect": "FLAT_DAMAGE_STRIKE", "target": "ally", "params": {"flat": 10, "strike": "every_strike"}, "conditions": [{"type": "has_status", "params": {"status": "Union"}}]},
+      {"effect": "FLAT_DR_STRIKE", "target": "ally", "params": {"flat": 10, "strike": "every_strike"}, "conditions": [{"type": "has_status", "params": {"status": "Union"}}]}
+    ]
+  },
+  "Blue-Sky Wyvern": {
+    "type": "passive_b",
+    "visible": {"might": 0, "range": 0, "slaying": 0, "cooldown": 0, "grants": {}},
+    "allowed_movement_types": ["FLIER"],
+    "allowed_weapon_types": ["SWORD", "LANCE", "AXE"],
+    "is_arcane": false,
+    "is_prf": false,
+    "effects": [
+      {"effect": "STAT_DAUNT", "target": "foe", "params": {"stats": ["atk", "spd", "defense"], "flat": 4}, "conditions": []},
+      {"effect": "FU_DENY", "target": "foe", "params": {}, "conditions": []},
+      {"effect": "FLAT_DAMAGE_STRIKE", "target": "self", "params": {"formula": "greater_of", "of": [{"formula": "unit_cbt_spd", "multiplier": 1}, {"formula": "unit_cbt_def", "multiplier": 1}], "multiplier": 0.2, "strike": "every_strike"}, "conditions": []},
+      {"effect": "FLAT_DR_STRIKE", "target": "self", "params": {"formula": "greater_of", "of": [{"formula": "unit_cbt_spd", "multiplier": 1}, {"formula": "unit_cbt_def", "multiplier": 1}], "multiplier": 0.2, "strike": "every_strike"}, "conditions": []},
+      {"effect": "POTENT", "target": "self", "params": {"damage_pct": 100, "damage_pct_if_fu": 50}, "conditions": [{"type": "potent_spd_check", "params": {"spd_lower": 25}}]},
+      {"effect": "POTENT", "target": "self", "params": {"damage_pct": 100}, "conditions": [{"type": "potent_spd_check", "params": {"spd_lower": 25}}, {"type": "cbt_stat_sum_check", "params": {"stats": ["spd", "defense"], "margin": -10}}]},
+      {"effect": "DEF_FROZEN", "target": "foe", "params": {"flat": 20}, "conditions": [{"type": "cbt_stat_sum_check", "params": {"stats": ["spd", "defense"], "margin": -10}}]}
+    ]
+  },
+  "Bold Stance": {
+    "type": "passive_b",
+    "visible": {"might": 0, "range": 0, "slaying": 0, "cooldown": 0, "grants": {}},
+    "allowed_movement_types": [],
+    "allowed_weapon_types": [],
+    "is_arcane": false,
+    "is_prf": true,
+    "not_modelled": ["depends on support partner or Dragonflowers"],
+    "effects": [
+      {"effect": "STAT_DAUNT", "target": "foe", "params": {"stats": ["atk", "spd", "defense", "res"], "flat": 5}, "conditions": []},
+      {"effect": "BONUS_NEUT", "target": "foe", "params": {"stats": ["atk", "spd", "defense", "res"]}, "conditions": []},
+      {"effect": "DEF_FROZEN", "target": "foe", "params": {"flat": 10}, "conditions": []},
+      {"effect": "STAT_DAUNT", "target": "enemy", "range": {"rows_cols": 3}, "params": {"stats": ["atk", "spd", "defense", "res"], "flat": 5}, "conditions": []},
+      {"effect": "BONUS_NEUT", "target": "enemy", "range": {"rows_cols": 3}, "params": {"stats": ["atk", "spd", "defense", "res"]}, "conditions": []},
+      {"effect": "DEF_FROZEN", "target": "enemy", "range": {"rows_cols": 3}, "params": {"flat": 10}, "conditions": []}
+    ]
+  },
+  "Chaos Torrent": {
+    "type": "passive_b",
+    "visible": {"might": 0, "range": 0, "slaying": 0, "cooldown": 0, "grants": {}},
+    "allowed_movement_types": [],
+    "allowed_weapon_types": [],
+    "is_arcane": false,
+    "is_prf": true,
+    "not_modelled": ["depends on earlier actions this turn"],
+    "effects": [
+      {"effect": "INFLICT_VISIBLE_DEBUFF", "target": "foe", "params": {"stats": {"atk": 7, "defense": 7}}, "conditions": []},
+      {"effect": "GRANT_STATUS", "target": "foe", "params": {"status": "Frozen"}, "conditions": []},
+      {"effect": "GRANT_STATUS", "target": "foe", "params": {"status": "Sabotage"}, "conditions": []},
+      {"effect": "STAT_DAUNT", "target": "foe", "params": {"stats": ["atk", "spd", "defense"], "flat": 5}, "conditions": []},
+      {"effect": "FLAT_DAMAGE_STRIKE", "target": "self", "params": {"formula": "unit_cbt_def", "multiplier": 0.2, "strike": "every_strike"}, "conditions": []},
+      {"effect": "FLAT_DR_STRIKE", "target": "self", "params": {"formula": "unit_cbt_def", "multiplier": 0.2, "strike": "every_strike"}, "conditions": []}
+    ]
+  },
+  "Collapsed Star": {
+    "type": "passive_b",
+    "visible": {"might": 0, "range": 0, "slaying": 0, "cooldown": 0, "grants": {}},
+    "allowed_movement_types": [],
+    "allowed_weapon_types": [],
+    "is_arcane": false,
+    "is_prf": true,
+    "effects": [
+      {"effect": "STAT_DAUNT", "target": "foe", "params": {"stats": ["atk", "spd", "defense"], "flat": 5}, "conditions": []},
+      {"effect": "FLAT_DAMAGE_STRIKE", "target": "self", "params": {"formula": "unit_cbt_spd", "multiplier": 0.2, "strike": "every_strike"}, "conditions": []},
+      {"effect": "FLAT_DR_STRIKE", "target": "self", "params": {"formula": "unit_cbt_spd", "multiplier": 0.2, "strike": "every_strike"}, "conditions": []},
+      {"effect": "GUARD_NEUT", "target": "self", "params": {}, "conditions": []},
+      {"effect": "POTENT", "target": "self", "params": {"damage_pct": 100}, "conditions": [{"type": "potent_spd_check", "params": {"spd_lower": 10}}]},
+      {"effect": "DR_FLOOR", "target": "self", "params": {"flat": 1, "strike": "first_attack"}, "conditions": [{"type": "first_combat_of_turn", "params": {}}, {"type": "unit_initiates", "params": {}}, {"type": "cbt_stat_check", "params": {"stat": "spd", "margin": 5}}]}
+    ]
+  },
+  "Counter Dull": {
+    "type": "passive_b",
+    "visible": {"might": 0, "range": 0, "slaying": 0, "cooldown": 0, "grants": {}},
+    "allowed_movement_types": ["INFANTRY"],
+    "allowed_weapon_types": ["SWORD", "LANCE", "AXE"],
+    "is_arcane": false,
+    "is_prf": false,
+    "effects": [
+      {"effect": "PHANTOM_STAT", "target": "self", "params": {"stats": ["spd"], "flat": 7}, "conditions": []},
+      {"effect": "PERC_DR_AOE", "target": "self", "params": {"flat": 80}, "conditions": []},
+      {"effect": "STAT_DAUNT", "target": "foe", "params": {"stats": ["atk", "spd", "defense"], "flat": 4}, "conditions": []},
+      {"effect": "BONUS_NEUT", "target": "foe", "params": {"stats": ["atk", "spd", "defense", "res"]}, "conditions": []},
+      {"effect": "FLAT_DAMAGE_STRIKE", "target": "self", "params": {"formula": "unit_cbt_spd", "multiplier": 0.2, "strike": "every_strike"}, "conditions": []},
+      {"effect": "FLAT_DR_STRIKE", "target": "self", "params": {"formula": "unit_cbt_spd", "multiplier": 0.2, "strike": "every_strike"}, "conditions": []},
+      {"effect": "FLASH_NEUT", "target": "self", "params": {}, "conditions": []}
+    ]
+  },
+  "Counter Savvy": {
+    "type": "passive_b",
+    "visible": {"might": 0, "range": 0, "slaying": 0, "cooldown": 0, "grants": {}},
+    "allowed_movement_types": ["ARMOR"],
+    "allowed_weapon_types": [],
+    "is_arcane": false,
+    "is_prf": false,
+    "effects": [
+      {"effect": "STAT_DAUNT", "target": "foe", "params": {"stats": ["atk", "spd", "defense", "res"], "flat": 4}, "conditions": [{"any_of": [{"type": "foe_initiates", "params": {}}, {"type": "hp_above_pct", "params": {"threshold": 25, "target": "self"}}]}]},
+      {"effect": "FLAT_DAMAGE_STRIKE", "target": "self", "params": {"formula": "unit_cbt_atk", "multiplier": 0.2, "strike": "every_strike"}, "conditions": [{"any_of": [{"type": "foe_initiates", "params": {}}, {"type": "hp_above_pct", "params": {"threshold": 25, "target": "self"}}]}]},
+      {"effect": "FLAT_DR_STRIKE", "target": "self", "params": {"formula": "unit_cbt_atk", "multiplier": 0.2, "strike": "every_strike"}, "conditions": [{"any_of": [{"type": "foe_initiates", "params": {}}, {"type": "hp_above_pct", "params": {"threshold": 25, "target": "self"}}]}]},
+      {"effect": "FLASH_NEUT", "target": "self", "params": {}, "conditions": [{"any_of": [{"type": "foe_initiates", "params": {}}, {"type": "hp_above_pct", "params": {"threshold": 25, "target": "self"}}]}]},
+      {"effect": "PULSE_STRIKE", "target": "self", "params": {"flat": 2, "strike": "first_strike", "attacker": "foe"}, "conditions": [{"any_of": [{"type": "foe_initiates", "params": {}}, {"type": "hp_above_pct", "params": {"threshold": 25, "target": "self"}}]}, {"type": "special_type", "params": {"types": ["OFF"]}}]},
+      {"effect": "PULSE_STRIKE", "target": "self", "params": {"flat": 2, "strike": "first_follow_up", "attacker": "foe"}, "conditions": [{"any_of": [{"type": "foe_initiates", "params": {}}, {"type": "hp_above_pct", "params": {"threshold": 25, "target": "self"}}]}, {"type": "special_type", "params": {"types": ["OFF"]}}]}
+    ]
+  },
+  "Crimson Impetus": {
+    "type": "passive_b",
+    "visible": {"might": 0, "range": 0, "slaying": 0, "cooldown": 0, "grants": {}},
+    "allowed_movement_types": ["INFANTRY", "CAVALRY", "FLIER"],
+    "allowed_weapon_types": ["SWORD", "LANCE", "DRAGON", "BEAST"],
+    "allowed_weapon_colors": ["RED", "BLUE", "COLORLESS"],
+    "is_arcane": false,
+    "is_prf": false,
+    "effects": [
+      {"effect": "STAT_DAUNT", "target": "foe", "params": {"stats": ["spd", "defense", "res"], "flat": 4}, "conditions": []},
+      {"effect": "FLAT_DAMAGE_STRIKE", "target": "self", "params": {"formula": "initiator_spaces_moved", "multiplier": 5, "max": 20, "strike": "every_strike"}, "conditions": []},
+      {"effect": "FLAT_DAMAGE_AOE", "target": "self", "params": {"formula": "initiator_spaces_moved", "multiplier": 5, "max": 20}, "conditions": []},
+      {"effect": "FLAT_DR_STRIKE", "target": "self", "params": {"flat": 10, "strike": "every_strike"}, "conditions": []},
+      {"effect": "PULSE_AOE", "target": "self", "params": {"flat": 2}, "conditions": [{"type": "unit_initiates", "params": {}}, {"type": "spaces_moved", "params": {"min_spaces": 1}}, {"type": "spaces_moved", "params": {"min_spaces": 3}}]},
+      {"effect": "PULSE_AOE", "target": "self", "params": {"flat": 1}, "conditions": [{"type": "unit_initiates", "params": {}}, {"type": "spaces_moved", "params": {"min_spaces": 1}}, {"not": {"type": "spaces_moved", "params": {"min_spaces": 3}}}]},
+      {"effect": "PULSE_STRIKE", "target": "self", "params": {"flat": 2, "strike": "first_strike", "attacker": "unit"}, "conditions": [{"type": "unit_initiates", "params": {}}, {"type": "spaces_moved", "params": {"min_spaces": 1}}, {"type": "special_type", "params": {"types": ["OFF"]}}, {"type": "spaces_moved", "params": {"min_spaces": 3}}]},
+      {"effect": "PULSE_STRIKE", "target": "self", "params": {"flat": 1, "strike": "first_strike", "attacker": "unit"}, "conditions": [{"type": "unit_initiates", "params": {}}, {"type": "spaces_moved", "params": {"min_spaces": 1}}, {"type": "special_type", "params": {"types": ["OFF"]}}, {"not": {"type": "spaces_moved", "params": {"min_spaces": 3}}}]},
+      {"effect": "FEUD", "target": "foe", "params": {}, "conditions": [{"type": "unit_initiates", "params": {}}, {"type": "foe_color", "params": {"colors": ["RED"]}}]},
+      {"effect": "FEUD", "target": "foe", "params": {"colors": ["RED"]}, "conditions": [{"type": "unit_initiates", "params": {}}]}
+    ]
+  },
+  "Demonic Force": {
+    "type": "passive_b",
+    "visible": {"might": 0, "range": 0, "slaying": 0, "cooldown": 0, "grants": {}},
+    "allowed_movement_types": [],
+    "allowed_weapon_types": ["TOME"],
+    "is_arcane": false,
+    "is_prf": false,
+    "effects": [
+      {"effect": "STAT_DAUNT", "target": "foe", "params": {"stats": ["spd", "res"], "flat": 4}, "conditions": []},
+      {"effect": "PENALTY_NEUT", "target": "self", "params": {"stats": ["atk", "spd", "defense", "res"]}, "conditions": []},
+      {"effect": "FLAT_DAMAGE_STRIKE", "target": "self", "params": {"formula": "max_cooldown", "multiplier": 5, "strike": "every_strike"}, "conditions": []},
+      {"effect": "FLAT_DR_STRIKE", "target": "self", "params": {"formula": "max_cooldown", "multiplier": 3, "strike": "every_strike"}, "conditions": []},
+      {"effect": "PULSE_STRIKE", "target": "self", "params": {"flat": 1, "strike": "first_strike", "attacker": "unit"}, "conditions": []}
+    ]
+  },
+  "Demonic Shackle": {
+    "type": "passive_b",
+    "visible": {"might": 0, "range": 0, "slaying": 0, "cooldown": 0, "grants": {}},
+    "allowed_movement_types": [],
+    "allowed_weapon_types": ["TOME"],
+    "is_arcane": false,
+    "is_prf": false,
+    "effects": [
+      {"effect": "GRANT_STATUS", "target": "foe", "params": {"status": "Res Shackle"}, "conditions": []},
+      {"effect": "STAT_DAUNT", "target": "foe", "params": {"stats": ["spd", "res"], "flat": 4}, "conditions": []},
+      {"effect": "FLAT_DAMAGE_STRIKE", "target": "self", "params": {"formula": "max_cooldown", "multiplier": 5, "strike": "every_strike"}, "conditions": []},
+      {"effect": "FLAT_DR_STRIKE", "target": "self", "params": {"formula": "max_cooldown", "multiplier": 3, "strike": "every_strike"}, "conditions": []},
+      {"effect": "PULSE_STRIKE", "target": "self", "params": {"flat": 1, "strike": "first_strike", "attacker": "unit"}, "conditions": []}
+    ]
+  },
+  "Dim Smash": {
+    "type": "passive_b",
+    "visible": {"might": 0, "range": 0, "slaying": 0, "cooldown": 0, "grants": {}},
+    "allowed_movement_types": [],
+    "allowed_weapon_types": ["BOW", "DAGGER", "TOME"],
+    "is_arcane": false,
+    "is_prf": false,
+    "not_modelled": ["conditional stat change"],
+    "effects": [
+      {"effect": "STAT_DAUNT", "target": "foe", "params": {"stats": ["atk", "spd", "defense", "res"], "flat": 4}, "conditions": []},
+      {"effect": "FLAT_DAMAGE_STRIKE", "target": "self", "params": {"flat": 15, "strike": "every_strike"}, "conditions": []},
+      {"effect": "FLAT_DR_STRIKE", "target": "self", "params": {"flat": 15, "strike": "every_strike"}, "conditions": []}
+    ]
+  },
+  "Disarm Rumor": {
+    "type": "passive_b",
+    "visible": {"might": 0, "range": 0, "slaying": 0, "cooldown": 0, "grants": {}},
+    "allowed_movement_types": [],
+    "allowed_weapon_types": ["DAGGER"],
+    "is_arcane": false,
+    "is_prf": false,
+    "effects": [
+      {"effect": "INFLICT_VISIBLE_DEBUFF", "target": "foe", "params": {"stats": {"spd": 7, "defense": 7}}, "conditions": []},
+      {"effect": "GRANT_STATUS", "target": "foe", "params": {"status": "Discord"}, "conditions": []},
+      {"effect": "STAT_DAUNT", "target": "foe", "params": {"stats": ["spd", "defense"], "flat": 4}, "conditions": []},
+      {"effect": "FLAT_DAMAGE_STRIKE", "target": "self", "params": {"flat": 15, "strike": "every_strike"}, "conditions": []},
+      {"effect": "FLAT_DR_STRIKE", "target": "self", "params": {"flat": 7, "strike": "first_attack"}, "conditions": []}
+    ]
+  },
+  "Distant Breath": {
+    "type": "passive_b",
+    "visible": {"might": 0, "range": 0, "slaying": 0, "cooldown": 0, "grants": {}},
+    "allowed_movement_types": [],
+    "allowed_weapon_types": ["DRAGON"],
+    "is_arcane": false,
+    "is_prf": false,
+    "set_by_hand": ["Style"],
+    "effects": [
+      {"effect": "STAT_DAUNT", "target": "foe", "params": {"stats": ["atk", "defense", "res"], "flat": 4}, "conditions": []},
+      {"effect": "FLAT_DAMAGE_STRIKE", "target": "self", "params": {"formula": "greater_of", "of": [{"formula": "unit_cbt_def", "multiplier": 1}, {"formula": "unit_cbt_res", "multiplier": 1}], "multiplier": 0.2, "strike": "every_strike"}, "conditions": []},
+      {"effect": "FLAT_DR_STRIKE", "target": "self", "params": {"formula": "greater_of", "of": [{"formula": "unit_cbt_def", "multiplier": 1}, {"formula": "unit_cbt_res", "multiplier": 1}], "multiplier": 0.2, "strike": "every_strike"}, "conditions": []},
+      {"effect": "GFU", "target": "self", "params": {}, "conditions": []}
+    ]
+  },
+  "Dull Suppress": {
+    "type": "passive_b",
+    "visible": {"might": 0, "range": 0, "slaying": 0, "cooldown": 0, "grants": {}},
+    "allowed_movement_types": [],
+    "allowed_weapon_types": ["BOW"],
+    "is_arcane": false,
+    "is_prf": false,
+    "effects": [
+      {"effect": "STAT_DAUNT", "target": "foe", "params": {"stats": ["atk", "spd", "defense"], "flat": 5}, "conditions": []},
+      {"effect": "STAT_DAUNT", "target": "foe", "params": {"stats": ["atk", "spd", "defense"], "flat": 4}, "conditions": []},
+      {"effect": "BONUS_NEUT", "target": "foe", "params": {"stats": ["atk", "spd", "defense", "res"]}, "conditions": []},
+      {"effect": "FLAT_DAMAGE_STRIKE", "target": "self", "params": {"flat": 15, "strike": "every_strike"}, "conditions": []},
+      {"effect": "FLAT_DR_STRIKE", "target": "self", "params": {"flat": 15, "strike": "every_strike"}, "conditions": []},
+      {"effect": "STAT_DAUNT", "target": "enemy", "range": {"rows_cols": 3}, "params": {"stats": ["atk", "spd", "defense"], "flat": 5}, "conditions": []}
+    ]
+  },
+  "Emerald Impetus": {
+    "type": "passive_b",
+    "visible": {"might": 0, "range": 0, "slaying": 0, "cooldown": 0, "grants": {}},
+    "allowed_movement_types": ["INFANTRY", "CAVALRY", "FLIER"],
+    "allowed_weapon_types": ["SWORD", "AXE", "DRAGON", "BEAST"],
+    "allowed_weapon_colors": ["RED", "GREEN", "COLORLESS"],
+    "is_arcane": false,
+    "is_prf": false,
+    "effects": [
+      {"effect": "STAT_DAUNT", "target": "foe", "params": {"stats": ["spd", "defense", "res"], "flat": 4}, "conditions": []},
+      {"effect": "FLAT_DAMAGE_STRIKE", "target": "self", "params": {"formula": "initiator_spaces_moved", "multiplier": 5, "max": 20, "strike": "every_strike"}, "conditions": []},
+      {"effect": "FLAT_DAMAGE_AOE", "target": "self", "params": {"formula": "initiator_spaces_moved", "multiplier": 5, "max": 20}, "conditions": []},
+      {"effect": "FLAT_DR_STRIKE", "target": "self", "params": {"flat": 10, "strike": "every_strike"}, "conditions": []},
+      {"effect": "PULSE_AOE", "target": "self", "params": {"flat": 2}, "conditions": [{"type": "unit_initiates", "params": {}}, {"type": "spaces_moved", "params": {"min_spaces": 1}}, {"type": "spaces_moved", "params": {"min_spaces": 3}}]},
+      {"effect": "PULSE_AOE", "target": "self", "params": {"flat": 1}, "conditions": [{"type": "unit_initiates", "params": {}}, {"type": "spaces_moved", "params": {"min_spaces": 1}}, {"not": {"type": "spaces_moved", "params": {"min_spaces": 3}}}]},
+      {"effect": "PULSE_STRIKE", "target": "self", "params": {"flat": 2, "strike": "first_strike", "attacker": "unit"}, "conditions": [{"type": "unit_initiates", "params": {}}, {"type": "spaces_moved", "params": {"min_spaces": 1}}, {"type": "special_type", "params": {"types": ["OFF"]}}, {"type": "spaces_moved", "params": {"min_spaces": 3}}]},
+      {"effect": "PULSE_STRIKE", "target": "self", "params": {"flat": 1, "strike": "first_strike", "attacker": "unit"}, "conditions": [{"type": "unit_initiates", "params": {}}, {"type": "spaces_moved", "params": {"min_spaces": 1}}, {"type": "special_type", "params": {"types": ["OFF"]}}, {"not": {"type": "spaces_moved", "params": {"min_spaces": 3}}}]},
+      {"effect": "FEUD", "target": "foe", "params": {}, "conditions": [{"type": "unit_initiates", "params": {}}, {"type": "foe_color", "params": {"colors": ["GREEN"]}}]},
+      {"effect": "FEUD", "target": "foe", "params": {"colors": ["GREEN"]}, "conditions": [{"type": "unit_initiates", "params": {}}]}
+    ]
+  },
+  "Festive Report": {
+    "type": "passive_b",
+    "visible": {"might": 0, "range": 0, "slaying": 0, "cooldown": 0, "grants": {}},
+    "allowed_movement_types": [],
+    "allowed_weapon_types": [],
+    "is_arcane": false,
+    "is_prf": true,
+    "not_modelled": ["changes which stat damage uses"],
+    "effects": [
+      {"effect": "GRANT_STATUS", "target": "foe", "params": {"status": "Share Spoils+"}, "conditions": []},
+      {"effect": "STAT_DAUNT", "target": "foe", "params": {"stats": ["atk", "res"], "flat": 5}, "conditions": []},
+      {"effect": "FU_DENY", "target": "foe", "params": {}, "conditions": []},
+      {"effect": "OFF_GUARD", "target": "foe", "params": {}, "conditions": []},
+      {"effect": "DEF_GUARD", "target": "foe", "params": {}, "conditions": []},
+      {"effect": "FLAT_DR_STRIKE", "target": "self", "params": {"formula": "unit_cbt_res", "multiplier": 0.2, "strike": "every_strike"}, "conditions": []}
+    ]
+  },
+  "Fight and Flight": {
+    "type": "passive_b",
+    "visible": {"might": 0, "range": 0, "slaying": 0, "cooldown": 0, "grants": {}},
+    "allowed_movement_types": [],
+    "allowed_weapon_types": [],
+    "is_arcane": false,
+    "is_prf": true,
+    "not_modelled": ["Panic status is recorded but has no combat effect yet"],
+    "effects": [
+      {"effect": "INFLICT_VISIBLE_DEBUFF", "target": "foe", "params": {"stats": {"spd": 7, "defense": 7}}, "conditions": []},
+      {"effect": "GRANT_STATUS", "target": "foe", "params": {"status": "Share Spoils+"}, "conditions": []},
+      {"effect": "GRANT_STATUS", "target": "foe", "params": {"status": "Panic"}, "conditions": []},
+      {"effect": "STAT_DAUNT", "target": "foe", "params": {"stats": ["atk", "spd", "defense"], "flat": 5}, "conditions": []},
+      {"effect": "STAT_DAUNT", "target": "foe", "params": {"stats": ["spd", "defense"], "formula": "foe_highest_penalty_total", "multiplier": 1}, "conditions": []},
+      {"effect": "FLAT_DR_STRIKE", "target": "self", "params": {"formula": "greater_of", "of": [{"formula": "unit_cbt_spd", "multiplier": 1}, {"formula": "unit_cbt_res", "multiplier": 1}], "multiplier": 0.2, "strike": "every_strike"}, "conditions": []}
+    ]
+  },
+  "Fruit of Life+": {
+    "type": "passive_b",
+    "visible": {"might": 0, "range": 0, "slaying": 0, "cooldown": 0, "grants": {}},
+    "allowed_movement_types": [],
+    "allowed_weapon_types": [],
+    "is_arcane": false,
+    "is_prf": true,
+    "effects": [
+      {"effect": "INFLICT_VISIBLE_DEBUFF", "target": "foe", "params": {"stats": {"spd": 7, "defense": 7}}, "conditions": []},
+      {"effect": "GRANT_STATUS", "target": "foe", "params": {"status": "Exposure"}, "conditions": []},
+      {"effect": "GRANT_STATUS", "target": "foe", "params": {"status": "Sabotage"}, "conditions": []},
+      {"effect": "STAT_DAUNT", "target": "foe", "params": {"stats": ["atk", "spd", "defense"], "flat": 5}, "conditions": []},
+      {"effect": "FLAT_DAMAGE_STRIKE", "target": "self", "params": {"formula": "unit_cbt_spd", "multiplier": 0.2, "strike": "every_strike"}, "conditions": []},
+      {"effect": "PERC_DR_STRIKE", "target": "self", "params": {"piercable": true, "flat": 40, "strike": "every_strike"}, "conditions": []},
+      {"effect": "FLAT_DR_STRIKE", "target": "self", "params": {"formula": "unit_cbt_spd", "multiplier": 0.2, "strike": "every_strike"}, "conditions": []},
+      {"effect": "REFLEX", "target": "self", "params": {}, "conditions": []},
+      {"effect": "BREATH_NEUT", "target": "foe", "params": {}, "conditions": []},
+      {"effect": "GUARD_NEUT", "target": "self", "params": {}, "conditions": []}
+    ]
+  },
+  "Heavenly Soar": {
+    "type": "passive_b",
+    "visible": {"might": 0, "range": 0, "slaying": 0, "cooldown": 0, "grants": {}},
+    "allowed_movement_types": ["FLIER"],
+    "allowed_weapon_types": ["SWORD", "LANCE", "AXE"],
+    "is_arcane": false,
+    "is_prf": false,
+    "effects": [
+      {"effect": "STAT_DAUNT", "target": "foe", "params": {"stats": ["atk", "spd", "defense"], "flat": 4}, "conditions": []},
+      {"effect": "BREATH_NEUT", "target": "foe", "params": {}, "conditions": []},
+      {"effect": "FLAT_DAMAGE_STRIKE", "target": "self", "params": {"formula": "greater_of", "of": [{"formula": "unit_cbt_spd", "multiplier": 1}, {"formula": "unit_cbt_def", "multiplier": 1}], "multiplier": 0.2, "strike": "every_strike"}, "conditions": []},
+      {"effect": "FLAT_DR_STRIKE", "target": "self", "params": {"formula": "greater_of", "of": [{"formula": "unit_cbt_spd", "multiplier": 1}, {"formula": "unit_cbt_def", "multiplier": 1}], "multiplier": 0.2, "strike": "every_strike"}, "conditions": []}
+    ]
+  },
+  "Heired Divinity": {
+    "type": "passive_b",
+    "visible": {"might": 0, "range": 0, "slaying": 0, "cooldown": 0, "grants": {}},
+    "allowed_movement_types": [],
+    "allowed_weapon_types": [],
+    "is_arcane": false,
+    "is_prf": true,
+    "effects": [
+      {"effect": "COUNTERATTACK", "target": "self", "params": {}, "conditions": []},
+      {"effect": "PHANTOM_STAT", "target": "self", "params": {"stats": ["res"], "flat": 5}, "conditions": []},
+      {"effect": "STAT_DAUNT", "target": "foe", "params": {"stats": ["atk", "spd", "defense", "res"], "flat": 5}, "conditions": [{"type": "visible_stat_check", "params": {"stat": "res", "margin": 1}}]},
+      {"effect": "FLAT_DAMAGE_STRIKE", "target": "self", "params": {"flat": 10, "strike": "every_strike"}, "conditions": [{"type": "visible_stat_check", "params": {"stat": "res", "margin": 1}}]},
+      {"effect": "FU_DENY", "target": "foe", "params": {}, "conditions": [{"type": "visible_stat_check", "params": {"stat": "res", "margin": 1}}]},
+      {"effect": "GFU", "target": "self", "params": {}, "conditions": [{"type": "visible_stat_check", "params": {"stat": "res", "margin": 1}}]},
+      {"effect": "STAT_DAUNT", "target": "foe", "params": {"stats": ["atk", "defense", "res"], "flat": 5}, "conditions": []},
+      {"effect": "FLAT_DAMAGE_STRIKE", "target": "self", "params": {"formula": "unit_cbt_res", "multiplier": 0.2, "strike": "every_strike"}, "conditions": []},
+      {"effect": "FLAT_DR_STRIKE", "target": "self", "params": {"formula": "unit_cbt_res", "multiplier": 0.2, "strike": "every_strike"}, "conditions": []},
+      {"effect": "PULSE_STRIKE", "target": "self", "params": {"flat": 2, "strike": "first_strike", "attacker": "foe"}, "conditions": []},
+      {"effect": "STAT_DAUNT", "target": "enemy", "params": {"stats": ["atk", "spd", "defense", "res"], "flat": 5}, "conditions": [{"type": "visible_stat_check", "unit": "giver", "params": {"stat": "res", "margin": 1}}]},
+      {"effect": "FLAT_DAMAGE_STRIKE", "target": "ally", "params": {"flat": 10, "strike": "every_strike"}, "conditions": [{"type": "visible_stat_check", "unit": "giver", "params": {"stat": "res", "margin": 1}}]},
+      {"effect": "FU_DENY", "target": "enemy", "params": {}, "conditions": [{"type": "visible_stat_check", "unit": "giver", "params": {"stat": "res", "margin": 1}}]},
+      {"effect": "GFU", "target": "ally", "params": {}, "conditions": [{"type": "visible_stat_check", "unit": "giver", "params": {"stat": "res", "margin": 1}}]}
+    ]
+  },
+  "Impetus Guard": {
+    "type": "passive_b",
+    "visible": {"might": 0, "range": 0, "slaying": 0, "cooldown": 0, "grants": {}},
+    "allowed_movement_types": ["CAVALRY", "FLIER"],
+    "allowed_weapon_types": ["SWORD", "LANCE", "AXE", "DRAGON", "BEAST"],
+    "is_arcane": false,
+    "is_prf": false,
+    "effects": [
+      {"effect": "STAT_DAUNT", "target": "foe", "params": {"stats": ["spd", "defense", "res"], "flat": 4}, "conditions": [{"type": "spaces_moved", "params": {"min_spaces": 1}}]},
+      {"effect": "FLAT_DAMAGE_STRIKE", "target": "self", "params": {"formula": "initiator_spaces_moved", "multiplier": 5, "max": 20, "strike": "every_strike"}, "conditions": [{"type": "spaces_moved", "params": {"min_spaces": 1}}]},
+      {"effect": "FLAT_DAMAGE_AOE", "target": "self", "params": {"formula": "initiator_spaces_moved", "multiplier": 5, "max": 20}, "conditions": [{"type": "spaces_moved", "params": {"min_spaces": 1}}]},
+      {"effect": "FLAT_DR_STRIKE", "target": "self", "params": {"flat": 10, "strike": "every_strike"}, "conditions": [{"type": "spaces_moved", "params": {"min_spaces": 1}}]},
+      {"effect": "OFF_GUARD", "target": "foe", "params": {}, "conditions": [{"type": "spaces_moved", "params": {"min_spaces": 1}}]},
+      {"effect": "DEF_GUARD", "target": "foe", "params": {}, "conditions": [{"type": "spaces_moved", "params": {"min_spaces": 1}}]},
+      {"effect": "SCOWL_STRIKE", "target": "foe", "params": {"flat": 1, "strike": "first_strike", "attacker": "unit"}, "conditions": [{"type": "spaces_moved", "params": {"min_spaces": 1}}, {"type": "unit_initiates", "params": {}}, {"type": "special_type", "params": {"types": ["OFF"], "target": "foe"}}]},
+      {"effect": "PULSE_AOE", "target": "self", "params": {"flat": 2}, "conditions": [{"type": "unit_initiates", "params": {}}, {"type": "spaces_moved", "params": {"min_spaces": 1}}, {"type": "spaces_moved", "params": {"min_spaces": 3}}]},
+      {"effect": "PULSE_AOE", "target": "self", "params": {"flat": 1}, "conditions": [{"type": "unit_initiates", "params": {}}, {"type": "spaces_moved", "params": {"min_spaces": 1}}, {"not": {"type": "spaces_moved", "params": {"min_spaces": 3}}}]},
+      {"effect": "PULSE_STRIKE", "target": "self", "params": {"flat": 2, "strike": "first_strike", "attacker": "unit"}, "conditions": [{"type": "unit_initiates", "params": {}}, {"type": "spaces_moved", "params": {"min_spaces": 1}}, {"type": "special_type", "params": {"types": ["OFF"]}}, {"type": "spaces_moved", "params": {"min_spaces": 3}}]},
+      {"effect": "PULSE_STRIKE", "target": "self", "params": {"flat": 1, "strike": "first_strike", "attacker": "unit"}, "conditions": [{"type": "unit_initiates", "params": {}}, {"type": "spaces_moved", "params": {"min_spaces": 1}}, {"type": "special_type", "params": {"types": ["OFF"]}}, {"not": {"type": "spaces_moved", "params": {"min_spaces": 3}}}]}
+    ]
+  },
+  "Iron Fighter": {
+    "type": "passive_b",
+    "visible": {"might": 0, "range": 0, "slaying": 0, "cooldown": 0, "grants": {}},
+    "allowed_movement_types": ["ARMOR"],
+    "allowed_weapon_types": [],
+    "is_arcane": false,
+    "is_prf": false,
+    "effects": [
+      {"effect": "STAT_DAUNT", "target": "foe", "params": {"stats": ["atk", "defense", "res"], "flat": 4}, "conditions": []},
+      {"effect": "FLAT_DAMAGE_STRIKE", "target": "self", "params": {"formula": "unit_cbt_def", "multiplier": 0.25, "strike": "every_strike"}, "conditions": []},
+      {"effect": "FLAT_DR_STRIKE", "target": "self", "params": {"formula": "unit_cbt_def", "multiplier": 0.25, "strike": "every_strike"}, "conditions": []},
+      {"effect": "GFU", "target": "self", "params": {}, "conditions": []},
+      {"effect": "DR_FLOOR", "target": "self", "params": {"flat": 1, "strike": "follow_up"}, "conditions": [{"type": "foe_initiates", "params": {}}, {"type": "cbt_stat_check", "params": {"stat": "defense", "margin": 5}}, {"all_of": [{"type": "first_combat_of_turn", "params": {}}, {"type": "foe_initiates", "params": {}}]}]}
+    ]
+  },
+  "Maiden of Light": {
+    "type": "passive_b",
+    "visible": {"might": 0, "range": 0, "slaying": 0, "cooldown": 0, "grants": {}},
+    "allowed_movement_types": [],
+    "allowed_weapon_types": [],
+    "is_arcane": false,
+    "is_prf": true,
+    "not_modelled": ["depends on allies on the map", "uncommon rule"],
+    "set_by_hand": ["buffs from Assist skills or a second action"],
+    "effects": [
+      {"effect": "STAT_DAUNT", "target": "foe", "params": {"stats": ["atk", "spd", "res"], "flat": 5}, "conditions": []},
+      {"effect": "FLAT_DR_STRIKE", "target": "self", "params": {"flat": 15, "strike": "every_strike"}, "conditions": []},
+      {"effect": "DEF_NFU", "target": "self", "params": {}, "conditions": []},
+      {"effect": "OFF_NFU", "target": "self", "params": {}, "conditions": []},
+      {"effect": "OFF_BREATH", "target": "self", "params": {}, "conditions": []},
+      {"effect": "DEF_BREATH", "target": "self", "params": {}, "conditions": []},
+      {"effect": "FLAT_DAMAGE_STRIKE", "target": "ally", "params": {"flat": 10, "strike": "every_strike"}, "conditions": [{"type": "has_status", "params": {"status": "Empathy"}}, {"not": {"type": "has_status", "params": {"status": "Coax"}}}]}
+    ]
+  },
+  "Matchless Wolf": {
+    "type": "passive_b",
+    "visible": {"might": 0, "range": 0, "slaying": 0, "cooldown": 0, "grants": {}},
+    "allowed_movement_types": [],
+    "allowed_weapon_types": [],
+    "is_arcane": false,
+    "is_prf": true,
+    "not_modelled": ["depends on earlier actions this turn"],
+    "effects": [
+      {"effect": "PHANTOM_STAT", "target": "self", "params": {"stats": ["spd"], "flat": 7}, "conditions": []},
+      {"effect": "STAT_DAUNT", "target": "foe", "params": {"stats": ["atk", "spd", "defense", "res"], "flat": 5}, "conditions": []},
+      {"effect": "FLAT_DAMAGE_STRIKE", "target": "self", "params": {"formula": "unit_cbt_spd", "multiplier": 0.2, "strike": "every_strike"}, "conditions": []},
+      {"effect": "FLAT_DAMAGE_AOE", "target": "self", "params": {"formula": "unit_cbt_spd", "multiplier": 0.2}, "conditions": []},
+      {"effect": "FLAT_DR_STRIKE", "target": "self", "params": {"formula": "unit_cbt_spd", "multiplier": 0.2, "strike": "every_strike"}, "conditions": []},
+      {"effect": "FLAT_DR_STRIKE", "target": "self", "params": {"formula": "unit_cbt_spd", "multiplier": 0.2, "strike": "foe_special_triggers"}, "conditions": []},
+      {"effect": "FLAT_DR_AOE", "target": "self", "params": {"formula": "unit_cbt_spd", "multiplier": 0.2}, "conditions": []},
+      {"effect": "POTENT", "target": "self", "params": {"damage_pct": 100}, "conditions": [{"type": "potent_spd_check", "params": {"spd_lower": 10}}]}
+    ]
+  },
+  "Mounted Push": {
+    "type": "passive_b",
+    "visible": {"might": 0, "range": 0, "slaying": 0, "cooldown": 0, "grants": {}},
+    "allowed_movement_types": [],
+    "allowed_weapon_types": [],
+    "is_arcane": false,
+    "is_prf": true,
+    "effects": [
+      {"effect": "INFLICT_VISIBLE_DEBUFF", "target": "foe", "params": {"stats": {"atk": 7, "spd": 7, "defense": 7}}, "conditions": []},
+      {"effect": "GRANT_STATUS", "target": "foe", "params": {"status": "Frozen"}, "conditions": []},
+      {"effect": "GRANT_STATUS", "target": "foe", "params": {"status": "Sabotage"}, "conditions": []},
+      {"effect": "STAT_DAUNT", "target": "foe", "params": {"stats": ["atk", "spd", "defense"], "flat": 5}, "conditions": []},
+      {"effect": "FLAT_DAMAGE_STRIKE", "target": "self", "params": {"formula": "greater_of", "of": [{"formula": "unit_cbt_spd", "multiplier": 1}, {"formula": "unit_cbt_def", "multiplier": 1}], "multiplier": 0.2, "strike": "every_strike"}, "conditions": []},
+      {"effect": "FLAT_DR_STRIKE", "target": "self", "params": {"formula": "greater_of", "of": [{"formula": "unit_cbt_spd", "multiplier": 1}, {"formula": "unit_cbt_def", "multiplier": 1}], "multiplier": 0.2, "strike": "every_strike"}, "conditions": []},
+      {"effect": "PULSE_STRIKE", "target": "self", "params": {"formula": "initiator_spaces_moved", "multiplier": 1, "max": 2, "strike": "first_strike", "attacker": "unit"}, "conditions": []},
+      {"effect": "PULSE_STRIKE", "target": "self", "params": {"formula": "initiator_spaces_moved", "multiplier": 1, "max": 2, "strike": "first_follow_up", "attacker": "unit"}, "conditions": []},
+      {"effect": "BRAVE", "target": "self", "params": {}, "conditions": [{"any_of": [{"type": "cbt_stat_check", "params": {"stat": "spd", "margin": 1}}, {"type": "cbt_stat_check", "params": {"stat": "defense", "margin": 1}}]}]},
+      {"effect": "SPECIAL_TRIGGER_NEUT", "target": "foe", "params": {"off": true, "def": true, "aoe": false}, "conditions": [{"type": "unit_initiates", "params": {}}, {"type": "special_type", "params": {"types": ["OFF"], "target": "foe"}}]}
+    ]
+  },
+  "No Risk...": {
+    "type": "passive_b",
+    "visible": {"might": 0, "range": 0, "slaying": 0, "cooldown": 0, "grants": {}},
+    "allowed_movement_types": ["CAVALRY", "FLIER"],
+    "allowed_weapon_types": [],
+    "is_arcane": false,
+    "is_prf": false,
+    "effects": [
+      {"effect": "STAT_DAUNT", "target": "foe", "params": {"stats": ["atk", "defense", "res"], "flat": 4}, "conditions": [{"type": "potent_patience", "params": {}}]},
+      {"effect": "FLAT_DAMAGE_STRIKE", "target": "self", "params": {"formula": "unit_cbt_def", "multiplier": 0.2, "strike": "every_strike"}, "conditions": [{"type": "potent_patience", "params": {}}]},
+      {"effect": "FLAT_DR_STRIKE", "target": "self", "params": {"formula": "unit_cbt_def", "multiplier": 0.2, "strike": "every_strike"}, "conditions": [{"type": "potent_patience", "params": {}}]},
+      {"effect": "BRIAR", "target": "self", "params": {"flat": 40}, "conditions": [{"type": "potent_patience", "params": {}}]},
+      {"effect": "POTENT", "target": "self", "params": {"damage_pct": 100, "damage_pct_if_fu": 50}, "conditions": [{"type": "potent_patience", "params": {}}, {"type": "cbt_stat_check", "params": {"stat": "defense", "margin": 1}}]}
+    ]
+  },
+  "Pegasus Skies": {
+    "type": "passive_b",
+    "visible": {"might": 0, "range": 0, "slaying": 0, "cooldown": 0, "grants": {}},
+    "allowed_movement_types": ["FLIER"],
+    "allowed_weapon_types": ["SWORD", "LANCE", "AXE"],
+    "is_arcane": false,
+    "is_prf": false,
+    "effects": [
+      {"effect": "STAT_DAUNT", "target": "foe", "params": {"stats": ["atk", "spd", "defense", "res"], "flat": 4}, "conditions": []},
+      {"effect": "FLAT_DAMAGE_STRIKE", "target": "self", "params": {"formula": "greater_of", "of": [{"formula": "unit_cbt_spd", "multiplier": 1}, {"formula": "unit_cbt_res", "multiplier": 1}], "multiplier": 0.2, "strike": "every_strike"}, "conditions": []},
+      {"effect": "FLAT_DR_STRIKE", "target": "self", "params": {"formula": "greater_of", "of": [{"formula": "unit_cbt_spd", "multiplier": 1}, {"formula": "unit_cbt_res", "multiplier": 1}], "multiplier": 0.2, "strike": "every_strike"}, "conditions": []},
+      {"effect": "DEF_NFU", "target": "self", "params": {}, "conditions": [{"type": "cbt_stat_check", "params": {"stat": "spd", "margin": 1}}]},
+      {"effect": "OFF_NFU", "target": "self", "params": {}, "conditions": [{"type": "cbt_stat_check", "params": {"stat": "spd", "margin": 1}}]},
+      {"effect": "POTENT", "target": "self", "params": {"damage_pct": 100, "damage_pct_if_fu": 50}, "conditions": [{"type": "potent_spd_check", "params": {"spd_lower": 25}}]},
+      {"effect": "POTENT", "target": "self", "params": {"damage_pct": 100}, "conditions": [{"type": "potent_spd_check", "params": {"spd_lower": 25}}, {"type": "cbt_stat_sum_check", "params": {"stats": ["spd", "res"], "margin": -10}}]},
+      {"effect": "DEF_FROZEN", "target": "foe", "params": {"flat": 20}, "conditions": [{"type": "cbt_stat_sum_check", "params": {"stats": ["spd", "res"], "margin": -10}}]}
+    ]
+  },
+  "Perfect Plan": {
+    "type": "passive_b",
+    "visible": {"might": 0, "range": 0, "slaying": 0, "cooldown": 0, "grants": {}},
+    "allowed_movement_types": [],
+    "allowed_weapon_types": [],
+    "is_arcane": false,
+    "is_prf": true,
+    "not_modelled": ["depends on the turn number", "damage cap for allies with Rally Spectrum"],
+    "set_by_hand": ["buffs from Assist skills or a second action"],
+    "effects": [
+      {"effect": "GRANT_STATUS", "target": "self", "params": {"status": "Rally Spectrum"}, "conditions": []},
+      {"effect": "GRANT_STATUS", "target": "foe", "params": {"status": "Hush Spectrum"}, "conditions": []},
+      {"effect": "STAT_DAUNT", "target": "foe", "params": {"stats": ["atk", "spd", "res"], "flat": 5}, "conditions": []},
+      {"effect": "FLAT_DAMAGE_STRIKE", "target": "self", "params": {"formula": "sum_of", "of": [{"formula": "bonus_count", "multiplier": 1}, {"formula": "foe_penalty_count", "multiplier": 1}], "multiplier": 5, "max": 25, "strike": "every_strike"}, "conditions": []},
+      {"effect": "FLAT_DR_STRIKE", "target": "self", "params": {"formula": "sum_of", "of": [{"formula": "bonus_count", "multiplier": 1}, {"formula": "foe_penalty_count", "multiplier": 1}], "multiplier": 3, "max": 15, "strike": "every_strike"}, "conditions": []},
+      {"effect": "POTENT", "target": "self", "params": {"damage_pct": 100}, "conditions": [{"type": "potent_spd_check", "params": {"spd_lower": 10}}]}
+    ]
+  },
+  "Preempt Amplify": {
+    "type": "passive_b",
+    "visible": {"might": 0, "range": 0, "slaying": 0, "cooldown": 0, "grants": {}},
+    "allowed_movement_types": [],
+    "allowed_weapon_types": ["STAFF"],
+    "is_arcane": false,
+    "is_prf": false,
+    "set_by_hand": ["buffs from Assist skills or a second action"],
+    "effects": [
+      {"effect": "STAT_DAUNT", "target": "foe", "params": {"stats": ["spd", "res"], "flat": 4}, "conditions": []},
+      {"effect": "FLAT_DAMAGE_STRIKE", "target": "self", "params": {"formula": "allies_with_status", "multiplier": 5, "status": "Preempt Pulse", "max": 15, "strike": "every_strike"}, "conditions": []},
+      {"effect": "FLAT_DAMAGE_STRIKE", "target": "ally", "params": {"flat": 7, "strike": "every_strike"}, "conditions": [{"type": "has_status", "params": {"status": "Preempt Pulse"}}]}
+    ]
+  },
+  "Puissant Squall": {
+    "type": "passive_b",
+    "visible": {"might": 0, "range": 0, "slaying": 0, "cooldown": 0, "grants": {}},
+    "allowed_movement_types": ["INFANTRY"],
+    "allowed_weapon_types": ["SWORD", "LANCE", "AXE", "BEAST"],
+    "is_arcane": false,
+    "is_prf": false,
+    "not_modelled": ["Potent rule"],
+    "set_by_hand": ["buffs from Assist skills or a second action"],
+    "effects": [
+      {"effect": "STAT_DAUNT", "target": "foe", "params": {"stats": ["spd", "defense"], "flat": 4}, "conditions": []},
+      {"effect": "FLAT_DAMAGE_STRIKE", "target": "self", "params": {"formula": "unit_cbt_spd", "multiplier": 0.2, "strike": "every_strike"}, "conditions": []},
+      {"effect": "FLAT_DAMAGE_AOE", "target": "self", "params": {"formula": "unit_cbt_spd", "multiplier": 0.2}, "conditions": []},
+      {"effect": "FLAT_DR_STRIKE", "target": "self", "params": {"formula": "unit_cbt_spd", "multiplier": 0.2, "strike": "every_strike"}, "conditions": []}
+    ]
+  },
+  "Rejuvenate": {
+    "type": "passive_b",
+    "visible": {"might": 0, "range": 0, "slaying": 0, "cooldown": 0, "grants": {}},
+    "allowed_movement_types": ["INFANTRY"],
+    "allowed_weapon_types": ["SWORD", "LANCE", "AXE", "DRAGON", "BEAST"],
+    "is_arcane": false,
+    "is_prf": false,
+    "effects": [
+      {"effect": "STAT_DAUNT", "target": "foe", "params": {"stats": ["atk", "defense", "res"], "flat": 4}, "conditions": [{"any_of": [{"type": "unit_initiates", "params": {}}, {"type": "ally_within_spaces", "params": {"check": "3_spaces", "min_allies": 1}}]}]},
+      {"effect": "OFF_GUARD", "target": "foe", "params": {}, "conditions": [{"any_of": [{"type": "unit_initiates", "params": {}}, {"type": "ally_within_spaces", "params": {"check": "3_spaces", "min_allies": 1}}]}]},
+      {"effect": "DEF_GUARD", "target": "foe", "params": {}, "conditions": [{"any_of": [{"type": "unit_initiates", "params": {}}, {"type": "ally_within_spaces", "params": {"check": "3_spaces", "min_allies": 1}}]}]},
+      {"effect": "FLAT_DAMAGE_STRIKE", "target": "self", "params": {"formula": "unit_cbt_def", "multiplier": 0.2, "strike": "every_strike"}, "conditions": [{"any_of": [{"type": "unit_initiates", "params": {}}, {"type": "ally_within_spaces", "params": {"check": "3_spaces", "min_allies": 1}}]}]},
+      {"effect": "FLAT_DR_STRIKE", "target": "self", "params": {"formula": "unit_cbt_def", "multiplier": 0.2, "strike": "every_strike"}, "conditions": [{"any_of": [{"type": "unit_initiates", "params": {}}, {"type": "ally_within_spaces", "params": {"check": "3_spaces", "min_allies": 1}}]}]},
+      {"effect": "FLASH_NEUT", "target": "self", "params": {}, "conditions": [{"any_of": [{"type": "unit_initiates", "params": {}}, {"type": "ally_within_spaces", "params": {"check": "3_spaces", "min_allies": 1}}]}]},
+      {"effect": "HEAL_POST_CBT", "target": "self", "params": {"flat": 7}, "conditions": [{"any_of": [{"type": "unit_initiates", "params": {}}, {"type": "ally_within_spaces", "params": {"check": "3_spaces", "min_allies": 1}}]}]}
+    ]
+  },
+  "Riptide Despair": {
+    "type": "passive_b",
+    "visible": {"might": 0, "range": 0, "slaying": 0, "cooldown": 0, "grants": {}},
+    "allowed_movement_types": ["CAVALRY", "FLIER"],
+    "allowed_weapon_types": ["SWORD", "LANCE", "AXE", "DRAGON", "BEAST"],
+    "is_arcane": false,
+    "is_prf": false,
+    "effects": [
+      {"effect": "STAT_DAUNT", "target": "foe", "params": {"stats": ["atk", "spd", "defense", "res"], "flat": 4}, "conditions": []},
+      {"effect": "FLAT_DAMAGE_STRIKE", "target": "self", "params": {"formula": "greater_of", "of": [{"formula": "unit_cbt_spd", "multiplier": 1}, {"formula": "unit_cbt_def", "multiplier": 1}], "multiplier": 0.2, "strike": "every_strike"}, "conditions": []},
+      {"effect": "FLAT_DR_STRIKE", "target": "self", "params": {"formula": "greater_of", "of": [{"formula": "unit_cbt_spd", "multiplier": 1}, {"formula": "unit_cbt_def", "multiplier": 1}], "multiplier": 0.2, "strike": "every_strike"}, "conditions": []},
+      {"effect": "DEF_NFU", "target": "self", "params": {}, "conditions": []},
+      {"effect": "OFF_NFU", "target": "self", "params": {}, "conditions": []},
+      {"effect": "DESPERATION", "target": "self", "params": {}, "conditions": [{"type": "unit_initiates", "params": {}}]}
+    ]
+  },
+  "Riptide Guard": {
+    "type": "passive_b",
+    "visible": {"might": 0, "range": 0, "slaying": 0, "cooldown": 0, "grants": {}},
+    "allowed_movement_types": ["CAVALRY", "FLIER"],
+    "allowed_weapon_types": ["SWORD", "LANCE", "AXE", "DRAGON", "BEAST"],
+    "is_arcane": false,
+    "is_prf": false,
+    "effects": [
+      {"effect": "STAT_DAUNT", "target": "foe", "params": {"stats": ["atk", "spd", "defense", "res"], "flat": 4}, "conditions": []},
+      {"effect": "FLAT_DAMAGE_STRIKE", "target": "self", "params": {"formula": "greater_of", "of": [{"formula": "unit_cbt_spd", "multiplier": 1}, {"formula": "unit_cbt_def", "multiplier": 1}], "multiplier": 0.2, "strike": "every_strike"}, "conditions": []},
+      {"effect": "FLAT_DR_STRIKE", "target": "self", "params": {"formula": "greater_of", "of": [{"formula": "unit_cbt_spd", "multiplier": 1}, {"formula": "unit_cbt_def", "multiplier": 1}], "multiplier": 0.2, "strike": "every_strike"}, "conditions": []},
+      {"effect": "DEF_NFU", "target": "self", "params": {}, "conditions": []},
+      {"effect": "OFF_NFU", "target": "self", "params": {}, "conditions": []},
+      {"effect": "BREATH_NEUT", "target": "foe", "params": {}, "conditions": []},
+      {"effect": "OFF_GUARD", "target": "foe", "params": {}, "conditions": []},
+      {"effect": "DEF_GUARD", "target": "foe", "params": {}, "conditions": []},
+      {"effect": "SCOWL_STRIKE", "target": "foe", "params": {"flat": 1, "strike": "first_strike", "attacker": "unit"}, "conditions": [{"type": "unit_initiates", "params": {}}, {"type": "special_type", "params": {"types": ["OFF"], "target": "foe"}}]}
+    ]
+  },
+  "S/D Detect Aerial": {
+    "type": "passive_b",
+    "visible": {"might": 0, "range": 0, "slaying": 0, "cooldown": 0, "grants": {}},
+    "allowed_movement_types": ["CAVALRY", "FLIER"],
+    "allowed_weapon_types": ["BOW", "DAGGER", "TOME"],
+    "is_arcane": false,
+    "is_prf": false,
+    "effects": [
+      {"effect": "STAT_DAUNT", "target": "foe", "params": {"stats": ["spd", "defense"], "flat": 5}, "conditions": [{"type": "visible_stat_check", "params": {"stat": "res", "margin": 1}}]},
+      {"effect": "BONUS_NEUT", "target": "foe", "params": {"stats": ["spd", "defense"]}, "conditions": [{"type": "visible_stat_check", "params": {"stat": "res", "margin": 1}}]},
+      {"effect": "FLAT_DAMAGE_STRIKE", "target": "self", "params": {"flat": 10, "strike": "every_strike"}, "conditions": [{"type": "visible_stat_check", "params": {"stat": "res", "margin": 1}}]},
+      {"effect": "STAT_DAUNT", "target": "foe", "params": {"stats": ["spd", "defense"], "flat": 4}, "conditions": []},
+      {"effect": "FLAT_DAMAGE_STRIKE", "target": "self", "params": {"flat": 8, "strike": "every_strike"}, "conditions": []},
+      {"effect": "STAT_DAUNT", "target": "enemy", "params": {"stats": ["spd", "defense"], "flat": 5}, "conditions": [{"type": "visible_stat_check", "unit": "giver", "params": {"stat": "res", "margin": 1}}]},
+      {"effect": "BONUS_NEUT", "target": "enemy", "params": {"stats": ["spd", "defense"]}, "conditions": [{"type": "visible_stat_check", "unit": "giver", "params": {"stat": "res", "margin": 1}}]},
+      {"effect": "FLAT_DAMAGE_STRIKE", "target": "ally", "params": {"flat": 10, "strike": "every_strike"}, "conditions": [{"type": "visible_stat_check", "unit": "giver", "params": {"stat": "res", "margin": 1}}]}
+    ]
+  },
+  "S/R Detect Aerial": {
+    "type": "passive_b",
+    "visible": {"might": 0, "range": 0, "slaying": 0, "cooldown": 0, "grants": {}},
+    "allowed_movement_types": ["CAVALRY", "FLIER"],
+    "allowed_weapon_types": ["BOW", "DAGGER", "TOME"],
+    "is_arcane": false,
+    "is_prf": false,
+    "effects": [
+      {"effect": "STAT_DAUNT", "target": "foe", "params": {"stats": ["spd", "res"], "flat": 5}, "conditions": [{"type": "visible_stat_check", "params": {"stat": "res", "margin": 1}}]},
+      {"effect": "BONUS_NEUT", "target": "foe", "params": {"stats": ["spd", "res"]}, "conditions": [{"type": "visible_stat_check", "params": {"stat": "res", "margin": 1}}]},
+      {"effect": "FLAT_DAMAGE_STRIKE", "target": "self", "params": {"flat": 10, "strike": "every_strike"}, "conditions": [{"type": "visible_stat_check", "params": {"stat": "res", "margin": 1}}]},
+      {"effect": "STAT_DAUNT", "target": "foe", "params": {"stats": ["spd", "res"], "flat": 4}, "conditions": []},
+      {"effect": "FLAT_DAMAGE_STRIKE", "target": "self", "params": {"flat": 8, "strike": "every_strike"}, "conditions": []},
+      {"effect": "STAT_DAUNT", "target": "enemy", "params": {"stats": ["spd", "res"], "flat": 5}, "conditions": [{"type": "visible_stat_check", "unit": "giver", "params": {"stat": "res", "margin": 1}}]},
+      {"effect": "BONUS_NEUT", "target": "enemy", "params": {"stats": ["spd", "res"]}, "conditions": [{"type": "visible_stat_check", "unit": "giver", "params": {"stat": "res", "margin": 1}}]},
+      {"effect": "FLAT_DAMAGE_STRIKE", "target": "ally", "params": {"flat": 10, "strike": "every_strike"}, "conditions": [{"type": "visible_stat_check", "unit": "giver", "params": {"stat": "res", "margin": 1}}]}
+    ]
+  },
+  "Spd/Def Allure": {
+    "type": "passive_b",
+    "visible": {"might": 0, "range": 0, "slaying": 0, "cooldown": 0, "grants": {}},
+    "allowed_movement_types": [],
+    "allowed_weapon_types": ["SWORD", "LANCE", "AXE", "BOW", "DAGGER", "TOME", "DRAGON", "BEAST"],
+    "is_arcane": false,
+    "is_prf": false,
+    "not_modelled": ["conditional stat change", "depends on earlier actions this turn", "timing tied to the Special", "uncommon rule"],
+    "effects": [
+      {"effect": "STAT_DAUNT", "target": "foe", "params": {"stats": ["spd", "defense"], "flat": 7}, "conditions": []},
+      {"effect": "FLAT_DAMAGE_STRIKE", "target": "self", "params": {"flat": 15, "strike": "every_strike"}, "conditions": []},
+      {"effect": "FLAT_DR_STRIKE", "target": "self", "params": {"flat": 7, "strike": "first_attack"}, "conditions": []},
+      {"effect": "DEF_NFU", "target": "self", "params": {}, "conditions": [{"type": "cbt_stat_check", "params": {"stat": "spd", "margin": 1}}]},
+      {"effect": "OFF_NFU", "target": "self", "params": {}, "conditions": [{"type": "cbt_stat_check", "params": {"stat": "spd", "margin": 1}}]}
+    ]
+  },
+  "Spd/Def Havoc": {
+    "type": "passive_b",
+    "visible": {"might": 0, "range": 0, "slaying": 0, "cooldown": 0, "grants": {}},
+    "allowed_movement_types": ["INFANTRY", "FLIER"],
+    "allowed_weapon_types": [],
+    "is_arcane": false,
+    "is_prf": false,
+    "not_modelled": ["Schism status is recorded but has no combat effect yet"],
+    "effects": [
+      {"effect": "INFLICT_VISIBLE_DEBUFF", "target": "foe", "params": {"stats": {"spd": 7, "defense": 7}}, "conditions": []},
+      {"effect": "GRANT_STATUS", "target": "foe", "params": {"status": "Sabotage"}, "conditions": []},
+      {"effect": "GRANT_STATUS", "target": "foe", "params": {"status": "Schism"}, "conditions": []},
+      {"effect": "STAT_DAUNT", "target": "foe", "params": {"stats": ["spd", "defense"], "flat": 4}, "conditions": []},
+      {"effect": "FLAT_DAMAGE_STRIKE", "target": "self", "params": {"formula": "unit_cbt_res", "multiplier": 0.2, "strike": "every_strike"}, "conditions": []}
+    ]
+  },
+  "Spd/Def Union": {
+    "type": "passive_b",
+    "visible": {"might": 0, "range": 0, "slaying": 0, "cooldown": 0, "grants": {}},
+    "allowed_movement_types": [],
+    "allowed_weapon_types": ["SWORD", "LANCE", "AXE", "BOW", "DAGGER", "TOME", "DRAGON", "BEAST"],
+    "is_arcane": false,
+    "is_prf": false,
+    "effects": [
+      {"effect": "GRANT_STATUS", "target": "self", "params": {"status": "Union"}, "conditions": []},
+      {"effect": "FLAT_DAMAGE_STRIKE", "target": "self", "params": {"formula": "sum_of", "of": [{"formula": "allies_with_status", "multiplier": 1, "flat": 1, "status": "Union"}], "multiplier": 3, "max": 12, "strike": "every_strike"}, "conditions": [{"type": "has_status", "params": {"status": "Union"}}]},
+      {"effect": "GUARD_NEUT", "target": "self", "params": {}, "conditions": [{"type": "has_status", "params": {"status": "Union"}}]},
+      {"effect": "DR_PIERCE", "target": "self", "params": {"value": 50, "strike": "every_strike"}, "conditions": [{"type": "has_status", "params": {"status": "Union"}}]},
+      {"effect": "STAT_DAUNT", "target": "foe", "params": {"stats": ["spd", "defense"], "flat": 4}, "conditions": []},
+      {"effect": "FLAT_DAMAGE_STRIKE", "target": "self", "params": {"flat": 10, "strike": "every_strike"}, "conditions": []},
+      {"effect": "FLAT_DR_STRIKE", "target": "self", "params": {"flat": 10, "strike": "every_strike"}, "conditions": []},
+      {"effect": "FLAT_DAMAGE_STRIKE", "target": "ally", "params": {"formula": "sum_of", "of": [{"formula": "allies_with_status", "multiplier": 1, "flat": 1, "status": "Union"}], "multiplier": 3, "max": 12, "strike": "every_strike"}, "conditions": [{"type": "has_status", "params": {"status": "Union"}}]},
+      {"effect": "GUARD_NEUT", "target": "ally", "params": {}, "conditions": [{"type": "has_status", "params": {"status": "Union"}}]},
+      {"effect": "DR_PIERCE", "target": "ally", "params": {"value": 50, "strike": "every_strike"}, "conditions": [{"type": "has_status", "params": {"status": "Union"}}]}
+    ]
+  },
+  "Spd/Res Union": {
+    "type": "passive_b",
+    "visible": {"might": 0, "range": 0, "slaying": 0, "cooldown": 0, "grants": {}},
+    "allowed_movement_types": [],
+    "allowed_weapon_types": ["SWORD", "LANCE", "AXE", "BOW", "DAGGER", "TOME", "DRAGON", "BEAST"],
+    "is_arcane": false,
+    "is_prf": false,
+    "effects": [
+      {"effect": "GRANT_STATUS", "target": "self", "params": {"status": "Union"}, "conditions": []},
+      {"effect": "FLAT_DAMAGE_STRIKE", "target": "self", "params": {"formula": "sum_of", "of": [{"formula": "allies_with_status", "multiplier": 1, "flat": 1, "status": "Union"}], "multiplier": 3, "max": 12, "strike": "every_strike"}, "conditions": [{"type": "has_status", "params": {"status": "Union"}}]},
+      {"effect": "GUARD_NEUT", "target": "self", "params": {}, "conditions": [{"type": "has_status", "params": {"status": "Union"}}]},
+      {"effect": "DR_PIERCE", "target": "self", "params": {"value": 50, "strike": "every_strike"}, "conditions": [{"type": "has_status", "params": {"status": "Union"}}]},
+      {"effect": "STAT_DAUNT", "target": "foe", "params": {"stats": ["spd", "res"], "flat": 4}, "conditions": []},
+      {"effect": "FLAT_DAMAGE_STRIKE", "target": "self", "params": {"flat": 10, "strike": "every_strike"}, "conditions": []},
+      {"effect": "FLAT_DR_STRIKE", "target": "self", "params": {"flat": 10, "strike": "every_strike"}, "conditions": []},
+      {"effect": "FLAT_DAMAGE_STRIKE", "target": "ally", "params": {"formula": "sum_of", "of": [{"formula": "allies_with_status", "multiplier": 1, "flat": 1, "status": "Union"}], "multiplier": 3, "max": 12, "strike": "every_strike"}, "conditions": [{"type": "has_status", "params": {"status": "Union"}}]},
+      {"effect": "GUARD_NEUT", "target": "ally", "params": {}, "conditions": [{"type": "has_status", "params": {"status": "Union"}}]},
+      {"effect": "DR_PIERCE", "target": "ally", "params": {"value": 50, "strike": "every_strike"}, "conditions": [{"type": "has_status", "params": {"status": "Union"}}]}
+    ]
+  },
+  "Spd/Res Unrest": {
+    "type": "passive_b",
+    "visible": {"might": 0, "range": 0, "slaying": 0, "cooldown": 0, "grants": {}},
+    "allowed_movement_types": ["INFANTRY"],
+    "allowed_weapon_types": ["BOW", "DAGGER", "TOME", "STAFF"],
+    "is_arcane": false,
+    "is_prf": false,
+    "effects": [
+      {"effect": "STAT_DAUNT", "target": "foe", "params": {"stats": ["spd", "res"], "formula": "all_bonus_penalty_both", "multiplier": 1, "max": 7}, "conditions": [{"type": "visible_stat_check", "params": {"stat": "res", "margin": 1}}]},
+      {"effect": "DEEP_WOUNDS_IN_CBT", "target": "foe", "params": {}, "conditions": [{"type": "visible_stat_check", "params": {"stat": "res", "margin": 1}}]},
+      {"effect": "DEEP_WOUNDS_POST_CBT", "target": "foe", "params": {}, "conditions": [{"type": "visible_stat_check", "params": {"stat": "res", "margin": 1}}]},
+      {"effect": "STAT_DAUNT", "target": "foe", "params": {"stats": ["spd", "res"], "flat": 4}, "conditions": []},
+      {"effect": "FLAT_DAMAGE_STRIKE", "target": "self", "params": {"formula": "unit_cbt_res", "multiplier": 0.2, "strike": "every_strike"}, "conditions": []},
+      {"effect": "FLAT_DR_STRIKE", "target": "self", "params": {"formula": "unit_cbt_res", "multiplier": 0.2, "strike": "every_strike"}, "conditions": []},
+      {"effect": "STAT_DAUNT", "target": "enemy", "params": {"stats": ["spd", "res"], "formula": "all_bonus_penalty_both", "multiplier": 1, "max": 7}, "conditions": [{"type": "visible_stat_check", "unit": "giver", "params": {"stat": "res", "margin": 1}}]},
+      {"effect": "DEEP_WOUNDS_IN_CBT", "target": "enemy", "params": {}, "conditions": [{"type": "visible_stat_check", "unit": "giver", "params": {"stat": "res", "margin": 1}}]},
+      {"effect": "DEEP_WOUNDS_POST_CBT", "target": "enemy", "params": {}, "conditions": [{"type": "visible_stat_check", "unit": "giver", "params": {"stat": "res", "margin": 1}}]}
+    ]
+  },
+  "Stellar Brace": {
+    "type": "passive_b",
+    "visible": {"might": 0, "range": 0, "slaying": 0, "cooldown": 0, "grants": {}},
+    "allowed_movement_types": [],
+    "allowed_weapon_types": [],
+    "is_arcane": false,
+    "is_prf": true,
+    "not_modelled": ["Panic status is recorded but has no combat effect yet", "conditional stat change", "follow-up rule"],
+    "effects": [
+      {"effect": "INFLICT_VISIBLE_DEBUFF", "target": "foe", "params": {"stats": {"spd": 7, "res": 7}}, "conditions": []},
+      {"effect": "GRANT_STATUS", "target": "foe", "params": {"status": "Panic"}, "conditions": []},
+      {"effect": "GRANT_STATUS", "target": "foe", "params": {"status": "Neutralize Miracle"}, "conditions": []},
+      {"effect": "STAT_DAUNT", "target": "foe", "params": {"stats": ["atk", "spd", "res"], "flat": 5}, "conditions": []},
+      {"effect": "FLAT_DR_STRIKE", "target": "self", "params": {"flat": 7, "strike": "every_strike"}, "conditions": []},
+      {"effect": "DEF_NFU", "target": "self", "params": {}, "conditions": []},
+      {"effect": "OFF_NFU", "target": "self", "params": {}, "conditions": []},
+      {"effect": "FLAT_DAMAGE_STRIKE", "target": "self", "params": {"formula": "product_of", "of": [{"formula": "greater_of", "of": [{"formula": "foe_cbt_spd", "multiplier": 1}, {"formula": "foe_cbt_res", "multiplier": 1}]}, {"formula": "max_cooldown", "multiplier": 10, "flat": 20}], "multiplier": 0.01, "strike": "unit_special_triggers"}, "conditions": []}
+    ]
+  },
+  "True Love": {
+    "type": "passive_b",
+    "visible": {"might": 0, "range": 0, "slaying": 0, "cooldown": 0, "grants": {}},
+    "allowed_movement_types": [],
+    "allowed_weapon_types": [],
+    "is_arcane": false,
+    "is_prf": true,
+    "effects": [
+      {"effect": "STAT_DAUNT", "target": "foe", "params": {"stats": ["atk", "spd", "defense", "res"], "flat": 5}, "conditions": []},
+      {"effect": "FLASH", "target": "foe", "params": {}, "conditions": []},
+      {"effect": "STAT_DAUNT", "target": "foe", "params": {"stats": ["atk"], "formula": "foe_visible_buff", "multiplier": 1, "stat": "atk"}, "conditions": []},
+      {"effect": "STAT_DAUNT", "target": "foe", "params": {"stats": ["spd"], "formula": "foe_visible_buff", "multiplier": 1, "stat": "spd"}, "conditions": []},
+      {"effect": "STAT_DAUNT", "target": "foe", "params": {"stats": ["defense"], "formula": "foe_visible_buff", "multiplier": 1, "stat": "defense"}, "conditions": []},
+      {"effect": "STAT_DAUNT", "target": "foe", "params": {"stats": ["res"], "formula": "foe_visible_buff", "multiplier": 1, "stat": "res"}, "conditions": []},
+      {"effect": "STAT_BOOST", "target": "self", "params": {"stats": ["atk"], "formula": "foe_visible_buff", "multiplier": 1, "stat": "atk"}, "conditions": []},
+      {"effect": "STAT_BOOST", "target": "self", "params": {"stats": ["spd"], "formula": "foe_visible_buff", "multiplier": 1, "stat": "spd"}, "conditions": []},
+      {"effect": "STAT_BOOST", "target": "self", "params": {"stats": ["defense"], "formula": "foe_visible_buff", "multiplier": 1, "stat": "defense"}, "conditions": []},
+      {"effect": "STAT_BOOST", "target": "self", "params": {"stats": ["res"], "formula": "foe_visible_buff", "multiplier": 1, "stat": "res"}, "conditions": []},
+      {"effect": "STAT_DAUNT", "target": "foe", "params": {"stats": ["atk", "spd", "res"], "flat": 5}, "conditions": []},
+      {"effect": "FLAT_DAMAGE_STRIKE", "target": "self", "params": {"formula": "unit_cbt_spd", "multiplier": 0.2, "strike": "every_strike"}, "conditions": []},
+      {"effect": "FLAT_DR_STRIKE", "target": "self", "params": {"formula": "unit_cbt_spd", "multiplier": 0.2, "strike": "every_strike"}, "conditions": []},
+      {"effect": "PULSE_STRIKE", "target": "self", "params": {"flat": 2, "strike": "first_follow_up", "attacker": "unit"}, "conditions": []},
+      {"effect": "STAT_DAUNT", "target": "enemy", "range": {"rows_cols": 3}, "params": {"stats": ["atk", "spd", "defense", "res"], "flat": 5}, "conditions": []},
+      {"effect": "FLASH", "target": "enemy", "range": {"rows_cols": 3}, "params": {}, "conditions": []},
+      {"effect": "STAT_DAUNT", "target": "enemy", "range": {"rows_cols": 3}, "params": {"stats": ["atk"], "formula": "foe_visible_buff", "multiplier": 1, "stat": "atk"}, "conditions": []},
+      {"effect": "STAT_DAUNT", "target": "enemy", "range": {"rows_cols": 3}, "params": {"stats": ["spd"], "formula": "foe_visible_buff", "multiplier": 1, "stat": "spd"}, "conditions": []},
+      {"effect": "STAT_DAUNT", "target": "enemy", "range": {"rows_cols": 3}, "params": {"stats": ["defense"], "formula": "foe_visible_buff", "multiplier": 1, "stat": "defense"}, "conditions": []},
+      {"effect": "STAT_DAUNT", "target": "enemy", "range": {"rows_cols": 3}, "params": {"stats": ["res"], "formula": "foe_visible_buff", "multiplier": 1, "stat": "res"}, "conditions": []},
+      {"effect": "STAT_BOOST", "target": "ally", "range": {"rows_cols": 3, "to": "enemy"}, "params": {"stats": ["atk"], "formula": "foe_visible_buff", "multiplier": 1, "stat": "atk"}, "conditions": []},
+      {"effect": "STAT_BOOST", "target": "ally", "range": {"rows_cols": 3, "to": "enemy"}, "params": {"stats": ["spd"], "formula": "foe_visible_buff", "multiplier": 1, "stat": "spd"}, "conditions": []},
+      {"effect": "STAT_BOOST", "target": "ally", "range": {"rows_cols": 3, "to": "enemy"}, "params": {"stats": ["defense"], "formula": "foe_visible_buff", "multiplier": 1, "stat": "defense"}, "conditions": []},
+      {"effect": "STAT_BOOST", "target": "ally", "range": {"rows_cols": 3, "to": "enemy"}, "params": {"stats": ["res"], "formula": "foe_visible_buff", "multiplier": 1, "stat": "res"}, "conditions": []}
+    ]
+  },
+  "Vengeful Storm": {
+    "type": "passive_b",
+    "visible": {"might": 0, "range": 0, "slaying": 0, "cooldown": 0, "grants": {}},
+    "allowed_movement_types": [],
+    "allowed_weapon_types": [],
+    "is_arcane": false,
+    "is_prf": true,
+    "set_by_hand": ["buffs from Assist skills or a second action"],
+    "effects": [
+      {"effect": "INFLICT_VISIBLE_DEBUFF", "target": "foe", "params": {"stats": {"atk": 7, "defense": 7}}, "conditions": []},
+      {"effect": "GRANT_STATUS", "target": "foe", "params": {"status": "Exposure"}, "conditions": []},
+      {"effect": "GRANT_STATUS", "target": "foe", "params": {"status": "Sabotage"}, "conditions": []},
+      {"effect": "STAT_DAUNT", "target": "foe", "params": {"stats": ["atk", "defense"], "flat": 5}, "conditions": []},
+      {"effect": "FLAT_DAMAGE_STRIKE", "target": "self", "params": {"formula": "unit_cbt_def", "multiplier": 0.2, "strike": "every_strike"}, "conditions": []},
+      {"effect": "FLAT_DR_STRIKE", "target": "self", "params": {"formula": "unit_cbt_def", "multiplier": 0.2, "strike": "every_strike"}, "conditions": []},
+      {"effect": "PULSE_STRIKE", "target": "self", "params": {"flat": 2, "strike": "first_follow_up", "attacker": "unit"}, "conditions": []}
+    ]
+  },
+  "Vivace": {
+    "type": "passive_b",
+    "visible": {"might": 0, "range": 0, "slaying": 0, "cooldown": 0, "grants": {}},
+    "allowed_movement_types": ["INFANTRY"],
+    "allowed_weapon_types": ["SWORD", "LANCE", "AXE", "DRAGON", "BEAST"],
+    "is_arcane": false,
+    "is_prf": false,
+    "effects": [
+      {"effect": "PERC_DR_AOE", "target": "self", "params": {"flat": 80}, "conditions": []},
+      {"effect": "STAT_DAUNT", "target": "foe", "params": {"stats": ["atk", "defense", "res"], "flat": 4}, "conditions": [{"any_of": [{"type": "unit_initiates", "params": {}}, {"type": "ally_within_spaces", "params": {"check": "3_spaces", "min_allies": 1}}]}]},
+      {"effect": "OFF_GUARD", "target": "foe", "params": {}, "conditions": [{"any_of": [{"type": "unit_initiates", "params": {}}, {"type": "ally_within_spaces", "params": {"check": "3_spaces", "min_allies": 1}}]}]},
+      {"effect": "DEF_GUARD", "target": "foe", "params": {}, "conditions": [{"any_of": [{"type": "unit_initiates", "params": {}}, {"type": "ally_within_spaces", "params": {"check": "3_spaces", "min_allies": 1}}]}]},
+      {"effect": "BREATH_NEUT", "target": "foe", "params": {}, "conditions": [{"any_of": [{"type": "unit_initiates", "params": {}}, {"type": "ally_within_spaces", "params": {"check": "3_spaces", "min_allies": 1}}]}]},
+      {"effect": "GUARD_NEUT", "target": "self", "params": {}, "conditions": [{"any_of": [{"type": "unit_initiates", "params": {}}, {"type": "ally_within_spaces", "params": {"check": "3_spaces", "min_allies": 1}}]}]},
+      {"effect": "FLAT_DAMAGE_STRIKE", "target": "self", "params": {"formula": "unit_cbt_def", "multiplier": 0.2, "strike": "every_strike"}, "conditions": [{"any_of": [{"type": "unit_initiates", "params": {}}, {"type": "ally_within_spaces", "params": {"check": "3_spaces", "min_allies": 1}}]}]},
+      {"effect": "FLAT_DR_STRIKE", "target": "self", "params": {"formula": "unit_cbt_def", "multiplier": 0.2, "strike": "every_strike"}, "conditions": [{"any_of": [{"type": "unit_initiates", "params": {}}, {"type": "ally_within_spaces", "params": {"check": "3_spaces", "min_allies": 1}}]}]},
+      {"effect": "FLASH_NEUT", "target": "self", "params": {}, "conditions": [{"any_of": [{"type": "unit_initiates", "params": {}}, {"type": "ally_within_spaces", "params": {"check": "3_spaces", "min_allies": 1}}]}]}
+    ]
+  },
+  "Wild at Heart": {
+    "type": "passive_b",
+    "visible": {"might": 0, "range": 0, "slaying": 0, "cooldown": 0, "grants": {}},
+    "allowed_movement_types": [],
+    "allowed_weapon_types": ["SWORD", "LANCE", "AXE", "BOW", "DAGGER", "TOME", "DRAGON", "BEAST"],
+    "is_arcane": false,
+    "is_prf": true,
+    "effects": [
+      {"effect": "BRAVE", "target": "self", "params": {}, "conditions": []},
+      {"effect": "INFLICT_VISIBLE_DEBUFF", "target": "foe", "params": {"stats": {"spd": 7, "defense": 7}}, "conditions": []},
+      {"effect": "GRANT_STATUS", "target": "foe", "params": {"status": "Exposure"}, "conditions": []},
+      {"effect": "GRANT_STATUS", "target": "foe", "params": {"status": "Sabotage"}, "conditions": []},
+      {"effect": "STAT_DAUNT", "target": "foe", "params": {"stats": ["atk", "spd", "defense"], "flat": 5}, "conditions": []},
+      {"effect": "FLAT_DAMAGE_STRIKE", "target": "self", "params": {"formula": "unit_cbt_spd", "multiplier": 0.2, "strike": "every_strike"}, "conditions": []},
+      {"effect": "FLAT_DR_STRIKE", "target": "self", "params": {"formula": "unit_cbt_spd", "multiplier": 0.2, "strike": "every_strike"}, "conditions": []},
+      {"effect": "MIRACLE", "target": "self", "params": {"special": false}, "conditions": []}
+    ]
+  },
+  "Yune's Chirps": {
+    "type": "passive_b",
+    "visible": {"might": 0, "range": 0, "slaying": 0, "cooldown": 0, "grants": {}},
+    "allowed_movement_types": [],
+    "allowed_weapon_types": [],
+    "is_arcane": false,
+    "is_prf": true,
+    "not_modelled": ["conditional stat change"],
+    "effects": [
+      {"effect": "NEUT_HEXBLADE_STRIKE", "target": "self", "params": {}, "conditions": []},
+      {"effect": "HEXBLADE_AOE_NEUT", "target": "self", "params": {}, "conditions": []},
+      {"effect": "STAT_DAUNT", "target": "foe", "params": {"stats": ["atk", "spd", "res"], "flat": 5}, "conditions": []},
+      {"effect": "STAT_DAUNT", "target": "foe", "params": {"stats": ["spd", "res"], "formula": "foe_highest_penalty_total", "multiplier": 1}, "conditions": []},
+      {"effect": "FLAT_DR_STRIKE", "target": "self", "params": {"formula": "unit_cbt_res", "multiplier": 0.2, "strike": "every_strike"}, "conditions": []},
+      {"effect": "DR_PIERCE", "target": "self", "params": {"value": 50, "strike": "every_strike"}, "conditions": []},
+      {"effect": "MIRACLE", "target": "self", "params": {"special": false}, "conditions": []}
+    ]
+  }
+}
