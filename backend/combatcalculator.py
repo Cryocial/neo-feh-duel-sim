@@ -13,7 +13,7 @@ from .constants import (
     WeaponType,
 )
 from .effects import Effect, build_effect, EFFECT_LIST_MAP
-from .conditions import Timing, Condition, check_condition
+from .conditions import Timing, Condition, check_condition, evaluate_now
 from .jsonbootupstuff import BONUS_DATABASE, PENALTY_DATABASE
 
 UnitRole = Literal["attacker", "defender"]
@@ -38,6 +38,7 @@ class CombatantState:
     phantom_bonus: StatBlock = field(default_factory=StatBlock)
     defensive_stat: Literal["defense", "res"] | None = None
     cd_start_of_cbt: int = 0
+    hp_start_of_cbt: int = 0
     burn_taken: int = 0
     reflect_bucket: int = 0
     bonus_count: int = 0
@@ -151,7 +152,10 @@ def _distribute_effects(attacker: CombatantState, defender: CombatantState) -> N
         if own.active_ally_divine_vein:
             _distribute_from([own.active_ally_divine_vein], own, other)
         for ally in own.unit.allies:
-            _distribute_from(ally.equipped_items, own, other, ally.color, from_ally=True)
+            _distribute_from(
+                ally.equipped_items, own, other, ally.color,
+                from_ally=True, giver=_giver_state(ally),
+            )
         for e in own.unit.ally_effects:
             _add_to_bucket(own if e.applied_by == "ally" else other, replace(e))
         # Styles are a player-phase action: only the initiator's count.
@@ -160,12 +164,15 @@ def _distribute_effects(attacker: CombatantState, defender: CombatantState) -> N
             own.nb_styles += sum(s.grants_style for s in own.statuses)
 
 
-def _distribute_from(sources, own, other, source_color=None, from_ally: bool = False):
+def _distribute_from(
+    sources, own, other, source_color=None, from_ally: bool = False, giver=None
+):
     """Routes each source's effects. For the unit's own sources, target "self"
     lands on `own` and "foe" on `other`; support targets are skipped. With
     `from_ally`, the sources belong to an ally of `own`: target "ally" lands on
     `own` and "enemy" on `other`, tagged with the ally's `source_color`, and the
-    ally's own "self" / "foe" effects are skipped."""
+    ally's own "self" / "foe" effects are skipped. `giver` is that ally's state,
+    for the conditions that check the ally itself."""
     for source in sources:
         for desc in source.effects:
             match desc["target"]:
@@ -192,9 +199,23 @@ def _distribute_from(sources, own, other, source_color=None, from_ally: bool = F
                 case _:
                     raise ValueError(f"Unknown target value {desc['target']}")
             effect = build_effect(
-                desc, applied_by=applied_by, source_color=source_color
+                desc, applied_by=applied_by, source_color=source_color, giver=giver
             )
             _add_to_bucket(target, effect)
+
+
+def _giver_state(ally: Unit) -> CombatantState:
+    """A supporting ally as conditions see it: visible stats, HP and statuses.
+    It isn't fighting, so it has no combat stats."""
+    state = CombatantState(
+        unit=ally,
+        current_hp=ally.current_hp,
+        current_cooldown=ally.max_cooldown - ally.pre_charge,
+        bonus_count=sum(s.type == "bonus" for s in ally.active_statuses),
+        penalty_count=sum(s.type == "penalty" for s in ally.active_statuses),
+    )
+    state.fill_visible_stats()
+    return state
 
 
 def _owner_and_opponent(effect: Effect, holder: CombatantState, foe: CombatantState):
@@ -257,6 +278,7 @@ class CombatEngine:
                 current_cooldown=self.attacker.max_cooldown - self.attacker.pre_charge,
                 is_initiator=True,
                 style_enabled=self.attacker.style_enabled,
+                spaces_moved=self.attacker.spaces_moved,
                 active_ally_divine_vein=self.attacker_divine_vein,
                 special_type=SpecialType.NONE
                 if self.attacker.special is None
@@ -305,6 +327,8 @@ class CombatEngine:
         self._evaluate_conditions("post_strike_sequence")
 
         self._resolve_combat(strike_sequence)
+
+        self._evaluate_conditions("post_combat")
 
         self._resolve_after_combat()
 
@@ -368,12 +392,8 @@ class CombatEngine:
             state.fill_visible_stats()
 
     def _start_of_turn_conditions_pass(self, effect, owner, opponent) -> bool:
-        """Evaluates a start-of-turn effect's conditions (all must hold).
-        Handles only flat atomic conditions; AnyOf/AllOf on grants not yet supported."""
-        for cond in effect.conditions:
-            if not cond.func(owner, opponent):
-                return False
-        return True
+        """Evaluates a start-of-turn effect's conditions (all must hold)."""
+        return all(evaluate_now(cond, owner, opponent) for cond in effect.conditions)
 
     def _apply_grant(self, effect, target_state):
         """Applies a single start-of-turn effect to the target. Visible buffs and
@@ -539,8 +559,6 @@ class CombatEngine:
 
     def _resolve_aoe(self):
         """Processes effects_AoE. Only the initiator can trigger an AoE special."""
-        self._apply_special_denial()
-
         state = self.combatant_states["attacker"]
         foe_state = self.combatant_states["defender"]
 
@@ -554,13 +572,19 @@ class CombatEngine:
         trigger = next(
             (e for e in state.effects_AoE if e.type == EffectType.TRIGGER_AOE), None
         )
-        if trigger is None or state.current_cooldown > 0 or state.special_denied:
+        if trigger is None:
+            return
+
+        state.special_denied = state.special_type == SpecialType.AOE and any(
+            e.type == EffectType.TRIGGER_AOE_NEUT for e in state.effects_AoE
+        )
+        if state.special_denied or state.current_cooldown > 0:
             return
 
         has_hexblade_aoe = any(
             e.type == EffectType.HEXBLADE_AOE for e in state.effects_AoE
         ) and not any(
-            e.type == EffectType.NEUT_HEXBLADE for e in foe_state.effects_pre_combat
+            e.type == EffectType.HEXBLADE_AOE_NEUT for e in foe_state.effects_AoE
         )
         if has_hexblade_aoe:
             visible_def = min(
@@ -981,6 +1005,7 @@ class CombatEngine:
         """
         for state in self.combatant_states.values():
             state.cd_start_of_cbt = state.current_cooldown
+            state.hp_start_of_cbt = state.current_hp
 
         self._resolve_pre_combat()
 
@@ -1070,10 +1095,7 @@ class CombatEngine:
     def _apply_special_denial(self):
         """Deny a unit's special when a SPECIAL_TRIGGER_NEUT effect in its own
         list covers that special's type. The JSON key is the type's own name in
-        lowercase ("aoe", "off", "def").
-
-        AoE denial resolves before _resolve_aoe, the in-combat types before the
-        strike loop, hence the flag.
+        lowercase ("off", "def").
         """
         for state in self.combatant_states.values():
             for effect in state.effects_pre_combat:
@@ -1081,8 +1103,6 @@ class CombatEngine:
                     continue
                 state.special_denied = (
                     state.special_denied
-                    or state.special_type == SpecialType.AOE
-                    and effect.params.get("aoe", False)
                     or state.special_type == SpecialType.OFF
                     and effect.params.get("off", False)
                     or state.special_type == SpecialType.DEF
@@ -1100,7 +1120,7 @@ class CombatEngine:
             e.type == EffectType.HEXBLADE_STRIKE
             for e in striker_state.effects_pre_combat
         ) and not any(
-            e.type == EffectType.NEUT_HEXBLADE
+            e.type == EffectType.NEUT_HEXBLADE_STRIKE
             for e in target_state.effects_pre_combat
         )
 
@@ -1116,6 +1136,7 @@ class CombatEngine:
         """Fully data-driven strike processing via effects_on_strike."""
         striker_state = self.combatant_states[strike.striker]
         target_state = self.combatant_states[strike.target]
+        striker_state.strike_count += 1
 
         initial_use_count = target_state.special_use_count
 
@@ -1128,8 +1149,10 @@ class CombatEngine:
         ):
             total_pulse = 0
             for e in unit_state.effects_on_strike:
-                if e.type == EffectType.PULSE_STRIKE and self._strike_matches(
-                    strike, role, e.params
+                if (
+                    e.type == EffectType.PULSE_STRIKE
+                    and self._attacker_matches(role, e)
+                    and self._strike_matches(strike, role, e.params)
                 ):
                     pulse = self._resolve_formula(e.params, unit_state, foe_state)
                     if e.params.get("cap_cd_start_of_cbt", False):
@@ -1137,15 +1160,25 @@ class CombatEngine:
                     total_pulse += pulse
 
             total_scowl = sum(
-                self._resolve_formula(e.params, unit_state, foe_state)
+                self._resolve_formula(
+                    e.params, *_owner_and_opponent(e, unit_state, foe_state)
+                )
                 for e in unit_state.effects_on_strike
                 if e.type == EffectType.SCOWL_STRIKE
+                and self._attacker_matches(role, e)
                 and self._strike_matches(strike, role, e.params)
             )
 
-            unit_state.current_cooldown = max(
+            new_cooldown = max(
                 0, unit_state.current_cooldown - total_pulse + total_scowl
             )
+            if total_scowl:
+                # "Cannot exceed the foe's maximum Special cooldown."
+                new_cooldown = min(
+                    new_cooldown,
+                    max(unit_state.unit.max_cooldown, unit_state.current_cooldown),
+                )
+            unit_state.current_cooldown = new_cooldown
 
         striker_special_ready = (
             striker_state.special_type is not SpecialType.NONE
@@ -1178,6 +1211,7 @@ class CombatEngine:
         wta_percent = self._get_wta_percent(striker_state, target_state)
         is_effective = any(
             e.type == EffectType.EFFECTIVE
+            and self._effective_against(e, target_state)
             and self._strike_matches(
                 strike,
                 "striker",
@@ -1191,11 +1225,7 @@ class CombatEngine:
             )
             for e in striker_state.effects_on_strike
         )
-        is_neut_effective = any(
-            e.type == EffectType.NEUT_EFFECTIVE for e in target_state.effects_on_strike
-        )
-
-        if is_effective and not is_neut_effective:
+        if is_effective:
             raw_atk = math.trunc(raw_atk * 1.5)
 
         # The triangle's share of Atk is truncated toward zero on its own, then
@@ -1244,7 +1274,12 @@ class CombatEngine:
                 striker_special_used=striker_special_used,
                 target_special_used=target_special_used,
             ):
-                pierce_value = effect.params["value"] / 100.0
+                pierce_value = effect.params["value"]
+                if isinstance(pierce_value, dict):
+                    pierce_value = self._resolve_formula(
+                        pierce_value, striker_state, target_state
+                    )
+                pierce_value /= 100.0
                 pierce_mult *= 1.0 - pierce_value
 
         perc_dr = 0.0
@@ -1540,6 +1575,15 @@ class CombatEngine:
         striker_color = striker_state.unit.color
         target_color = target_state.unit.color
 
+        for own, other, sign in (
+            (striker_state, target_color, 1),
+            (target_state, striker_color, -1),
+        ):
+            if other is Color.COLORLESS and any(
+                e.type is EffectType.COLORLESS_ADVANTAGE for e in own.effects_on_strike
+            ):
+                return sign
+
         match striker_color:
             case Color.RED:
                 return (
@@ -1561,6 +1605,57 @@ class CombatEngine:
                 )
             case _:
                 return 0
+
+    @staticmethod
+    def _attacker_matches(role: StrikeRole, effect: Effect) -> bool:
+        """PULSE_STRIKE / SCOWL_STRIKE can name whose attack they wait for:
+        "before unit's first attack" is attacker "unit", "before foe's first
+        attack" is "foe", both read from the unit holding the effect. Without
+        it, either side's matching strike counts."""
+        attacker = effect.params.get("attacker")
+        if attacker is None:
+            return True
+        return (attacker == "unit") == (role == "striker")
+
+    @staticmethod
+    def _matches_unit_types(params: dict, unit: Unit) -> bool:
+        """No lists means every unit. A weapon entry may name a colour too
+        ("COLORLESS BOW")."""
+        moves = params.get("movement_types", [])
+        weapons = params.get("weapon_types", [])
+        if not moves and not weapons:
+            return True
+        return (
+            unit.movement_type.name in moves
+            or unit.weapon_type.name in weapons
+            or f"{unit.color.name} {unit.weapon_type.name}" in weapons
+        )
+
+    def _effective_against(self, effect: Effect, target_state: CombatantState) -> bool:
+        """True if an EFFECTIVE effect hits this target and none of the target's
+        NEUT_EFFECTIVE effects shield the type that makes it vulnerable."""
+        unit = target_state.unit
+        if not self._matches_unit_types(effect.params, unit):
+            return False
+        neuts = [
+            e.params
+            for e in target_state.effects_on_strike
+            if e.type is EffectType.NEUT_EFFECTIVE
+        ]
+        if any(not p.get("movement_types") and not p.get("weapon_types") for p in neuts):
+            return False
+        moves = effect.params.get("movement_types", [])
+        weapons = effect.params.get("weapon_types", [])
+        if not moves and not weapons:
+            return not neuts
+        by_move = unit.movement_type.name in moves and not any(
+            unit.movement_type.name in p.get("movement_types", []) for p in neuts
+        )
+        by_weapon = self._matches_unit_types({"weapon_types": weapons}, unit) if weapons else False
+        by_weapon = by_weapon and not any(
+            unit.weapon_type.name in p.get("weapon_types", []) for p in neuts
+        )
+        return by_move or by_weapon
 
     def _staff_full_damage(self, striker_state) -> bool:
         """True if a Wrathful-type effect makes this staff deal full (non-halved)
@@ -1611,29 +1706,55 @@ class CombatEngine:
     # ── After combat ─────────────────────────────────────────────────────────────
 
     def _resolve_after_combat(self):
-        """Processes effects_after_combat: post-combat healing/damage."""
+        """Processes effects_after_combat: post-combat healing, damage and
+        Great Talent.
+
+        A unit at 0 HP or below is dead and gets nothing after combat; its HP is
+        left as is, so overkill stays negative. The effects its side put on the
+        survivor (applied_by "foe" / "enemy") don't fire either, whatever their
+        type, unless flagged even_if_user_defeated ("if unit attacked" effects
+        such as Pain or Essence Drain), while the survivor's own still do.
+        DAMAGE_POST_CBT hits the unit holding it and floors at 1 HP.
+        """
         for role, foe_role in (("attacker", "defender"), ("defender", "attacker")):
             state = self.combatant_states[role]
             foe_state = self.combatant_states[foe_role]
+            if state.current_hp <= 0:
+                continue
+            effects = self._live_after_combat_effects(state, foe_state)
 
             heal = sum(
                 self._resolve_formula(e.params, state, foe_state)
-                for e in state.effects_after_combat
+                for e in effects
                 if e.type == EffectType.HEAL_POST_CBT
             )
             self._apply_healing(role, heal, phase="post_combat")
 
             dmg = sum(
                 self._resolve_formula(e.params, state, foe_state)
-                for e in state.effects_after_combat
+                for e in effects
                 if e.type == EffectType.DAMAGE_POST_CBT
             )
             if dmg > 0:
-                foe_state.current_hp = max(1, foe_state.current_hp - dmg)
+                state.current_hp = max(1, state.current_hp - dmg)
 
-            for e in state.effects_after_combat:
+            for e in effects:
                 if e.type == EffectType.GRANT_GREAT_TALENT_POST_CBT:
                     self._grant_great_talent(state, e.params)
+
+    def _live_after_combat_effects(
+        self, state: CombatantState, foe_state: CombatantState
+    ) -> list[Effect]:
+        """The unit's effects_after_combat, minus those a dead foe's side put on
+        it that aren't flagged even_if_user_defeated."""
+        if foe_state.current_hp > 0:
+            return state.effects_after_combat
+        return [
+            e
+            for e in state.effects_after_combat
+            if e.applied_by not in ("foe", "enemy")
+            or e.params.get("even_if_user_defeated", False)
+        ]
 
     # ── Utils ──────────────────────────────────────────────────────────────────
 
@@ -1701,6 +1822,92 @@ class CombatEngine:
                     variable = unit_state.unit.max_cooldown
                 case "num_bonus_and_penalties_on_unit":
                     variable = unit_state.bonus_count + unit_state.penalty_count
+                case "foe_bonus_count":
+                    variable = foe_state.bonus_count
+                case "unit_penalty_count":
+                    variable = unit_state.penalty_count
+                case "foe_cbt_atk" | "foe_cbt_spd" | "foe_cbt_def" | "foe_cbt_res":
+                    stat = formula.removeprefix("foe_cbt_").replace("def", "defense")
+                    variable = getattr(foe_state.combat_stats or foe_state.visible_stats, stat)
+                case (
+                    "unit_visible_atk" | "unit_visible_spd" | "unit_visible_def" | "unit_visible_res"
+                    | "foe_visible_atk" | "foe_visible_spd" | "foe_visible_def" | "foe_visible_res"
+                ):
+                    # "at start of combat": the stat screen, before combat boosts.
+                    side, _, stat = formula.split("_")
+                    state = unit_state if side == "unit" else foe_state
+                    variable = getattr(state.visible_stats, stat.replace("def", "defense"))
+                case "initiator_spaces_moved":
+                    # "whoever initiated combat"; the defender never moves.
+                    variable = max(unit_state.spaces_moved, foe_state.spaces_moved)
+                case "cd_start_of_cbt":
+                    variable = unit_state.cd_start_of_cbt
+                case "hp_lost_in_cbt":
+                    variable = max(0, unit_state.hp_start_of_cbt - unit_state.current_hp)
+                case "foe_strike_count":
+                    variable = foe_state.strike_count
+                case "unit_strike_count":
+                    variable = unit_state.strike_count
+                case "allies_with_status":
+                    variable = unit_state.unit.allies_with_status.get(params["status"], 0)
+                case "highest_bonus_total":
+                    buffs = unit_state.visible_buffs_eff or unit_state.visible_buffs
+                    own = sum(getattr(buffs, s) for s in params.get("stats", COMBAT_STATS))
+                    variable = max(own, unit_state.unit.highest_ally_bonus_total)
+                case "foe_highest_penalty_total":
+                    debuffs = foe_state.visible_debuffs_eff or foe_state.visible_debuffs
+                    own = sum(getattr(debuffs, s) for s in COMBAT_STATS)
+                    variable = max(own, foe_state.unit.highest_ally_penalty_total)
+                case "foe_visible_buff" | "foe_fringe_buff":
+                    # One stat at a time: "current bonus on each of foe's stats".
+                    buffs = foe_state.visible_buffs_eff or foe_state.visible_buffs
+                    variable = getattr(buffs, params["stat"])
+                    if formula == "foe_fringe_buff" and foe_state.unit.allies_within_2_spaces > 0:
+                        variable = max(
+                            variable,
+                            getattr(foe_state.unit.ally_bonuses_within_2_spaces, params["stat"]),
+                        )
+                case "foe_visible_debuff" | "unit_visible_debuff":
+                    state = foe_state if formula.startswith("foe") else unit_state
+                    debuffs = state.visible_debuffs_eff or state.visible_debuffs
+                    variable = getattr(debuffs, params["stat"])
+                case "foe_great_talent":
+                    variable = getattr(foe_state.great_talent_total, params["stat"])
+                case "unit_great_talent":
+                    variable = getattr(unit_state.great_talent_total, params["stat"])
+                case "visible_stat_lead":
+                    # "difference between Def stats before combat", 0 if behind.
+                    variable = max(
+                        0,
+                        getattr(unit_state.visible_stats, params["stat"])
+                        - getattr(foe_state.visible_stats, params["stat"]),
+                    )
+                case (
+                    "allies_within_1_space"
+                    | "allies_within_2_spaces"
+                    | "allies_within_3_spaces"
+                    | "allies_within_3_rows_cols"
+                ):
+                    variable = getattr(unit_state.unit, formula)
+                case (
+                    "foe_allies_within_1_space"
+                    | "foe_allies_within_2_spaces"
+                    | "foe_allies_within_3_spaces"
+                    | "foe_allies_within_3_rows_cols"
+                ):
+                    variable = getattr(foe_state.unit, formula.removeprefix("foe_"))
+                case "greater_of" | "lesser_of" | "sum_of" | "product_of":
+                    combine = {
+                        "greater_of": max,
+                        "lesser_of": min,
+                        "sum_of": sum,
+                        "product_of": math.prod,
+                    }[formula]
+                    variable = combine(
+                        self._resolve_formula(block, unit_state, foe_state)
+                        for block in params["of"]
+                    )
+                    multiplier = params.get("multiplier", 1)
                 case _:
                     raise ValueError(f"Unknown formula '{formula}' in _resolve_formula")
 
@@ -1743,6 +1950,9 @@ class CombatEngine:
         unit_ready = striker_special_ready if role == "striker" else target_special_ready
         foe_ready = target_special_ready if role == "striker" else striker_special_ready
 
+        unit_used = striker_special_used if role == "striker" else target_special_used
+        foe_used = target_special_used if role == "striker" else striker_special_used
+
         match strike_match:
             case StrikeMatch.EVERY_STRIKE:
                 return True
@@ -1781,5 +1991,9 @@ class CombatEngine:
                     or striker_special_used
                     or target_special_used
                 )
+            case StrikeMatch.UNIT_SPECIAL_READY_OR_TRIGGERED:
+                return unit_ready or unit_used
+            case StrikeMatch.FOE_SPECIAL_READY_OR_TRIGGERED:
+                return foe_ready or foe_used
             case _:
                 raise ValueError(f"{strike_match!r} has no rule in _strike_matches")
