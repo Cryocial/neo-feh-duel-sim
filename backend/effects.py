@@ -1,15 +1,28 @@
 from dataclasses import dataclass
-from typing import Literal
-from .constants import COMBAT_STATS, Color, EffectType, STRIKE_VALUES, FORMULA_NAMES
-from .conditions import Condition, build_conditions
+from typing import Literal, TYPE_CHECKING
+from .constants import (
+    COMBAT_STATS,
+    COMBINING_FORMULAS,
+    Color,
+    EffectType,
+    FORMULA_NAMES,
+    STRIKE_VALUES,
+)
+from .conditions import CONDITION_REGISTRY, Condition, build_conditions
+
+# prevents circular imports with combatcalculator.py
+if TYPE_CHECKING:
+    from .combatcalculator import CombatantState
 
 EFFECT_LIST_MAP: dict[EffectType, str] = {
     # ── AoE ──────────────────────────────────────────────────────────────
     EffectType.TRIGGER_AOE: "effects_AoE",
+    EffectType.TRIGGER_AOE_NEUT: "effects_AoE",
     EffectType.FLAT_DAMAGE_AOE: "effects_AoE",
     EffectType.FLAT_DR_AOE: "effects_AoE",
     EffectType.PERC_DR_AOE: "effects_AoE",
     EffectType.HEXBLADE_AOE: "effects_AoE",
+    EffectType.HEXBLADE_AOE_NEUT: "effects_AoE",
     EffectType.PULSE_AOE: "effects_AoE",
     # ── Combat stats ─────────────────────────────────────────────────────
     EffectType.STAT_BOOST: "effects_combat_stats",
@@ -51,7 +64,7 @@ EFFECT_LIST_MAP: dict[EffectType, str] = {
     EffectType.TWIN: "effects_pre_combat",
     EffectType.DR_PIERCE: "effects_on_strike",
     EffectType.HEXBLADE_STRIKE: "effects_pre_combat",
-    EffectType.NEUT_HEXBLADE: "effects_pre_combat",
+    EffectType.NEUT_HEXBLADE_STRIKE: "effects_pre_combat",
     EffectType.EFFECTIVE: "effects_on_strike",
     EffectType.NEUT_EFFECTIVE: "effects_on_strike",
     EffectType.SPECIAL_TRIGGER_NEUT: "effects_pre_combat",
@@ -75,6 +88,7 @@ EFFECT_LIST_MAP: dict[EffectType, str] = {
     EffectType.REDUCE_DEEP_WOUNDS_IN_CBT: "effects_on_strike",
     EffectType.TRIANGLE_ADEPT: "effects_on_strike",
     EffectType.CANCEL_AFFINITY: "effects_on_strike",
+    EffectType.COLORLESS_ADVANTAGE: "effects_on_strike",
     EffectType.STAFF_FULL_DAMAGE: "effects_on_strike",
     EffectType.MIRACLE: "effects_on_strike",
     EffectType.MIRACLE_NEUT: "effects_on_strike",
@@ -118,11 +132,60 @@ REQUIRED_PARAMS: dict[EffectType, frozenset[str]] = {
     EffectType.GRANT_GREAT_TALENT_POST_CBT: frozenset({"stats"}),
 }
 
+TIMING_ORDER = (
+    "static",
+    "post_aoe",
+    "post_combat_stats",
+    "post_strike_sequence",
+    "post_combat",
+)
+
+# The last condition pass that runs before each list is consumed. A condition
+# with a later timing would still be pending when the effect is applied, and
+# the engine has no way to honour it then, so such effects are rejected at load.
+LATEST_TIMING_BY_LIST: dict[str, str] = {
+    "effects_start_of_turn": "post_aoe",  # evaluated at once, so HP checks are fine
+    "effects_AoE": "static",
+    "effects_combat_stats": "post_aoe",
+    "effects_strike_sequence": "post_combat_stats",
+    "effects_pre_combat": "post_strike_sequence",
+    "effects_on_strike": "post_strike_sequence",
+    "effects_after_combat": "post_combat",
+}
+
+# Effects read earlier than the rest of their list.
+LATEST_TIMING_OVERRIDES: dict[EffectType, str] = {
+    EffectType.RANGE_EXTENSION: "static",   # _range_calculation, right after the static pass
+}
+
+
+def latest_condition_timing(effect_type: EffectType) -> str:
+    return LATEST_TIMING_OVERRIDES.get(
+        effect_type, LATEST_TIMING_BY_LIST[EFFECT_LIST_MAP[effect_type]]
+    )
+
+
+def _condition_timings(conditions: list[dict]):
+    for cond in conditions:
+        if "any_of" in cond:
+            yield from _condition_timings(cond["any_of"])
+        elif "all_of" in cond:
+            yield from _condition_timings(cond["all_of"])
+        elif "not" in cond:
+            yield from _condition_timings([cond["not"]])
+        elif cond.get("type") in CONDITION_REGISTRY:
+            yield CONDITION_REGISTRY[cond["type"]][0]
+
+
 def _formula_names(params: dict):
     """Every formula name in a param block, a nested flat block included."""
     yield params.get("formula", "")
     if isinstance(params.get("flat"), dict):
         yield from _formula_names(params["flat"])
+    if isinstance(params.get("value"), dict):
+        yield from _formula_names(params["value"])
+    for block in params.get("of", []):
+        yield from _formula_names(block)
 
 
 def validate_effect_desc(desc: dict) -> list[str]:
@@ -135,6 +198,17 @@ def validate_effect_desc(desc: dict) -> list[str]:
         return [f"unknown effect type {desc.get('effect')!r}"]
     if effect_type not in EFFECT_LIST_MAP:
         problems.append(f"{effect_type.value} has no EFFECT_LIST_MAP entry")
+    else:
+        limit = latest_condition_timing(effect_type)
+        too_late = sorted({
+            t for t in _condition_timings(desc.get("conditions", []))
+            if TIMING_ORDER.index(t) > TIMING_ORDER.index(limit)
+        })
+        if too_late:
+            problems.append(
+                f"{effect_type.value} is applied right after the {limit!r} pass, "
+                f"so it cannot be gated on {too_late} conditions"
+            )
     if desc.get("target") not in ("self", "foe", "ally", "enemy"):
         problems.append(f"target must be 'self', 'foe', 'ally' or 'enemy', got {desc.get('target')!r}")
     params = desc.get("params", {})
@@ -147,6 +221,22 @@ def validate_effect_desc(desc: dict) -> list[str]:
     for name in formulas:
         if name not in FORMULA_NAMES:
             problems.append(f"unknown formula {name!r}")
+    for name, key in (
+        ("allies_with_status", "status"),
+        ("foe_visible_buff", "stat"),
+        ("foe_fringe_buff", "stat"),
+        ("foe_visible_debuff", "stat"),
+        ("unit_visible_debuff", "stat"),
+        ("foe_great_talent", "stat"),
+        ("unit_great_talent", "stat"),
+        ("visible_stat_lead", "stat"),
+    ):
+        if params.get("formula") == name and key not in params:
+            problems.append(f"formula {name!r} needs a {key!r}")
+    if "attacker" in params and params["attacker"] not in ("unit", "foe"):
+        problems.append(f"attacker must be 'unit' or 'foe', got {params['attacker']!r}")
+    if params.get("formula") in COMBINING_FORMULAS and not params.get("of"):
+        problems.append(f"formula {params['formula']!r} needs a non-empty 'of' list")
     if "burn_taken" in formulas and effect_type is not EffectType.BURN_HEAL:
         problems.append(
             "burn_taken is only known once burn has landed, "
@@ -173,7 +263,12 @@ def validate_effect_desc(desc: dict) -> list[str]:
     return problems
 
 
-def build_effect(desc: dict, applied_by: str, source_color: Color | None = None) -> Effect:
+def build_effect(
+    desc: dict,
+    applied_by: str,
+    source_color: Color | None = None,
+    giver: "CombatantState | None" = None,
+) -> Effect:
     problems = validate_effect_desc(desc)
     if problems:
         raise ValueError(
@@ -183,6 +278,6 @@ def build_effect(desc: dict, applied_by: str, source_color: Color | None = None)
         type=EffectType(desc["effect"]),
         applied_by=applied_by,
         params=desc.get("params", {}),
-        conditions=build_conditions(desc.get("conditions", [])),
+        conditions=build_conditions(desc.get("conditions", []), giver),
         source_color=source_color,
     )

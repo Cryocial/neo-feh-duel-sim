@@ -99,9 +99,9 @@
           "stats": [
             "atk"
           ],
-          "formula": "bonus_count_plus_4",
+          "formula": "bonus_count",
           "multiplier": 1,
-          "min": 4,
+          "flat": 4,
           "max": 8
         },
         "conditions": []
@@ -118,9 +118,9 @@
           "stats": [
             "spd"
           ],
-          "formula": "bonus_count_plus_4",
+          "formula": "bonus_count",
           "multiplier": 1,
-          "min": 4,
+          "flat": 4,
           "max": 8
         },
         "conditions": []
@@ -137,9 +137,9 @@
           "stats": [
             "defense"
           ],
-          "formula": "bonus_count_plus_4",
+          "formula": "bonus_count",
           "multiplier": 1,
-          "min": 4,
+          "flat": 4,
           "max": 8
         },
         "conditions": []
@@ -156,9 +156,9 @@
           "stats": [
             "res"
           ],
-          "formula": "bonus_count_plus_4",
+          "formula": "bonus_count",
           "multiplier": 1,
-          "min": 4,
+          "flat": 4,
           "max": 8
         },
         "conditions": []
@@ -220,7 +220,7 @@
             "defense",
             "res"
           ],
-          "formula": "spaces_moved",
+          "formula": "initiator_spaces_moved",
           "multiplier": 2,
           "max": 8
         },
@@ -262,6 +262,15 @@
     "type": "bonus",
     "effects": [
       {
+        "effect": "FLAT_DR_STRIKE",
+        "target": "self",
+        "params": {
+          "flat": 7,
+          "strike": "first_attack"
+        },
+        "conditions": []
+      },
+      {
         "effect": "REFLEX",
         "target": "self",
         "params": {},
@@ -283,6 +292,17 @@
           "piercable": true
         },
         "conditions": []
+      },
+      {
+        "effect": "PERC_DR_AOE",
+        "target": "self",
+        "params": {
+          "formula": "visible_stat_lead",
+          "stat": "spd",
+          "multiplier": 4,
+          "max": 40
+        },
+        "conditions": []
       }
     ]
   },
@@ -293,7 +313,6 @@
         "effect": "BURN_HEAL",
         "target": "self",
         "params": {
-          "formula": "",
           "flat": 20
         },
         "conditions": []
@@ -302,9 +321,8 @@
         "effect": "FLAT_DR_STRIKE",
         "target": "self",
         "params": {
-          "formula": "",
           "flat": 10,
-          "strike": "first_sequence"
+          "strike": "first_attack"
         },
         "conditions": [
           {
@@ -316,7 +334,7 @@
         ]
       },
       {
-        "effect": "NEUT_DEEP_WOUNDS_STRIKE",
+        "effect": "NEUT_DEEP_WOUNDS_IN_CBT",
         "target": "self",
         "params": {},
         "conditions": []
@@ -332,6 +350,14 @@
         "params": {
           "formula": "unit_max_hp",
           "multiplier": 0.4
+        },
+        "conditions": []
+      },
+      {
+        "effect": "REDUCE_DEEP_WOUNDS_IN_CBT",
+        "target": "self",
+        "params": {
+          "flat": 50
         },
         "conditions": []
       }
@@ -420,5 +446,1697 @@
         "conditions": []
       }
     ]
+  },
+  "Neutralize Foe Bonuses": {
+    "type": "bonus",
+    "effects": [
+      {
+        "effect": "BONUS_NEUT",
+        "target": "foe",
+        "params": {
+          "stats": [
+            "atk",
+            "spd",
+            "defense",
+            "res"
+          ]
+        },
+        "conditions": []
+      }
+    ]
+  },
+  "Neutralize Penalties": {
+    "type": "bonus",
+    "effects": [
+      {
+        "effect": "PENALTY_NEUT",
+        "target": "self",
+        "params": {
+          "stats": [
+            "atk",
+            "spd",
+            "defense",
+            "res"
+          ]
+        },
+        "conditions": []
+      }
+    ]
+  },
+  "Special Charge +1": {
+    "type": "bonus",
+    "effects": [
+      {
+        "effect": "OFF_BREATH",
+        "target": "self",
+        "params": {},
+        "conditions": []
+      },
+      {
+        "effect": "DEF_BREATH",
+        "target": "self",
+        "params": {},
+        "conditions": []
+      }
+    ]
+  },
+  "Reduce Damage Reduction 50%": {
+    "type": "bonus",
+    "effects": [
+      {
+        "effect": "DR_PIERCE",
+        "target": "self",
+        "params": {
+          "value": 50,
+          "strike": "every_strike"
+        },
+        "conditions": []
+      }
+    ]
+  },
+  "Hinder Foe Follow-Up 10": {
+    "type": "bonus",
+    "effects": [
+      {
+        "effect": "DEF_FROZEN",
+        "target": "foe",
+        "params": {
+          "flat": 10
+        },
+        "conditions": []
+      }
+    ]
+  },
+  "Reduce AoE 80%": {
+    "type": "bonus",
+    "effects": [
+      {
+        "effect": "PERC_DR_AOE",
+        "target": "self",
+        "params": {
+          "flat": 80
+        },
+        "conditions": []
+      }
+    ]
+  },
+  "Guaranteed Follow-Up": {
+    "type": "bonus",
+    "effects": [
+      {
+        "effect": "GFU",
+        "target": "self",
+        "params": {},
+        "conditions": []
+      }
+    ]
+  },
+  "Deny Foe Follow-Up": {
+    "type": "bonus",
+    "effects": [
+      {
+        "effect": "FU_DENY",
+        "target": "foe",
+        "params": {},
+        "conditions": []
+      }
+    ]
+  },
+  "Counterattack Any Range": {
+    "type": "bonus",
+    "effects": [
+      {
+        "effect": "COUNTERATTACK",
+        "target": "self",
+        "params": {},
+        "conditions": []
+      }
+    ]
+  },
+  "Shield Flying": {
+    "type": "bonus",
+    "effects": [
+      {
+        "effect": "NEUT_EFFECTIVE",
+        "target": "self",
+        "params": {
+          "movement_types": [
+            "FLIER"
+          ],
+          "weapon_types": []
+        },
+        "conditions": []
+      }
+    ]
+  },
+  "Shield Dragon": {
+    "type": "bonus",
+    "effects": [
+      {
+        "effect": "NEUT_EFFECTIVE",
+        "target": "self",
+        "params": {
+          "movement_types": [],
+          "weapon_types": [
+            "DRAGON"
+          ]
+        },
+        "conditions": []
+      }
+    ]
+  },
+  "Null Follow-Up": {
+    "type": "bonus",
+    "effects": [
+      {
+        "effect": "DEF_NFU",
+        "target": "self",
+        "params": {},
+        "conditions": [
+          {
+            "type": "cbt_stat_check",
+            "params": {
+              "stat": "spd",
+              "margin": 1
+            }
+          }
+        ]
+      },
+      {
+        "effect": "OFF_NFU",
+        "target": "self",
+        "params": {},
+        "conditions": [
+          {
+            "type": "cbt_stat_check",
+            "params": {
+              "stat": "spd",
+              "margin": 1
+            }
+          }
+        ]
+      }
+    ]
+  },
+  "Preempt Pulse": {
+    "type": "bonus",
+    "effects": [
+      {
+        "effect": "PULSE_STRIKE",
+        "target": "self",
+        "params": {
+          "strike": "first_strike",
+          "attacker": "unit",
+          "flat": 1
+        },
+        "conditions": []
+      }
+    ]
+  },
+  "Pulse Follow": {
+    "type": "bonus",
+    "effects": [
+      {
+        "effect": "PULSE_STRIKE",
+        "target": "self",
+        "params": {
+          "strike": "first_follow_up",
+          "attacker": "unit",
+          "flat": 2
+        },
+        "conditions": []
+      }
+    ]
+  },
+  "Creation Pulse": {
+    "type": "bonus",
+    "effects": [
+      {
+        "effect": "PULSE_STRIKE",
+        "target": "self",
+        "params": {
+          "strike": "first_strike",
+          "attacker": "unit",
+          "formula": "foe_penalty_count",
+          "multiplier": 1,
+          "max": 2
+        },
+        "conditions": [
+          {
+            "type": "special_type",
+            "params": {
+              "types": [
+                "OFF"
+              ]
+            }
+          }
+        ]
+      }
+    ]
+  },
+  "Anathema": {
+    "type": "bonus",
+    "effects": [
+      {
+        "effect": "STAT_DAUNT",
+        "target": "foe",
+        "params": {
+          "stats": [
+            "spd",
+            "defense",
+            "res"
+          ],
+          "flat": 4
+        },
+        "conditions": []
+      }
+    ]
+  },
+  "Union": {
+    "type": "bonus",
+    "effects": [
+      {
+        "effect": "STAT_BOOST",
+        "target": "self",
+        "params": {
+          "stats": [
+            "atk",
+            "spd",
+            "defense",
+            "res"
+          ],
+          "formula": "allies_with_status",
+          "status": "Union",
+          "multiplier": 2,
+          "flat": 2,
+          "max": 8
+        },
+        "conditions": []
+      }
+    ]
+  },
+  "Drain Cancel": {
+    "type": "bonus",
+    "effects": [
+      {
+        "effect": "STAT_BOOST",
+        "target": "self",
+        "params": {
+          "stats": [
+            "atk",
+            "spd",
+            "defense",
+            "res"
+          ],
+          "flat": 4
+        },
+        "conditions": []
+      }
+    ],
+    "not_modelled": [
+      "protection from Essence Drain"
+    ]
+  },
+  "Draconic Hex": {
+    "type": "bonus",
+    "effects": [
+      {
+        "effect": "STAT_DAUNT",
+        "target": "foe",
+        "params": {
+          "stats": [
+            "atk",
+            "spd",
+            "defense",
+            "res"
+          ],
+          "flat": 5
+        },
+        "conditions": []
+      },
+      {
+        "effect": "STAT_DAUNT",
+        "target": "foe",
+        "params": {
+          "stats": [
+            "atk"
+          ],
+          "formula": "sum_of",
+          "of": [
+            {
+              "flat": 5
+            },
+            {
+              "formula": "foe_visible_debuff",
+              "stat": "atk",
+              "multiplier": -1,
+              "min": -1
+            }
+          ]
+        },
+        "conditions": []
+      },
+      {
+        "effect": "STAT_DAUNT",
+        "target": "foe",
+        "params": {
+          "stats": [
+            "spd"
+          ],
+          "formula": "sum_of",
+          "of": [
+            {
+              "flat": 5
+            },
+            {
+              "formula": "foe_visible_debuff",
+              "stat": "spd",
+              "multiplier": -1,
+              "min": -1
+            }
+          ]
+        },
+        "conditions": []
+      },
+      {
+        "effect": "STAT_DAUNT",
+        "target": "foe",
+        "params": {
+          "stats": [
+            "defense"
+          ],
+          "formula": "sum_of",
+          "of": [
+            {
+              "flat": 5
+            },
+            {
+              "formula": "foe_visible_debuff",
+              "stat": "defense",
+              "multiplier": -1,
+              "min": -1
+            }
+          ]
+        },
+        "conditions": []
+      },
+      {
+        "effect": "STAT_DAUNT",
+        "target": "foe",
+        "params": {
+          "stats": [
+            "res"
+          ],
+          "formula": "sum_of",
+          "of": [
+            {
+              "flat": 5
+            },
+            {
+              "formula": "foe_visible_debuff",
+              "stat": "res",
+              "multiplier": -1,
+              "min": -1
+            }
+          ]
+        },
+        "conditions": []
+      }
+    ]
+  },
+  "Hexblade": {
+    "type": "bonus",
+    "effects": [
+      {
+        "effect": "HEXBLADE_STRIKE",
+        "target": "self",
+        "params": {},
+        "conditions": []
+      },
+      {
+        "effect": "HEXBLADE_AOE",
+        "target": "self",
+        "params": {},
+        "conditions": []
+      }
+    ]
+  },
+  "Fire Emblem": {
+    "type": "bonus",
+    "effects": [
+      {
+        "effect": "NEUT_EFFECTIVE",
+        "target": "self",
+        "params": {
+          "movement_types": [
+            "INFANTRY",
+            "ARMOR",
+            "CAVALRY",
+            "FLIER"
+          ],
+          "weapon_types": []
+        },
+        "conditions": []
+      },
+      {
+        "effect": "FRINGE_BONUS",
+        "target": "self",
+        "params": {
+          "stats": [
+            "atk",
+            "spd",
+            "defense",
+            "res"
+          ]
+        },
+        "conditions": []
+      },
+      {
+        "effect": "FLAT_DR_STRIKE",
+        "target": "self",
+        "params": {
+          "flat": 10,
+          "strike": "first_attack"
+        },
+        "conditions": []
+      }
+    ]
+  },
+  "Radiant Hero": {
+    "type": "bonus",
+    "effects": [
+      {
+        "effect": "COUNTERATTACK",
+        "target": "self",
+        "params": {},
+        "conditions": []
+      },
+      {
+        "effect": "STAT_BOOST",
+        "target": "self",
+        "params": {
+          "stats": [
+            "atk",
+            "spd",
+            "defense",
+            "res"
+          ],
+          "flat": 5
+        },
+        "conditions": []
+      },
+      {
+        "effect": "FLAT_DR_STRIKE",
+        "target": "self",
+        "params": {
+          "flat": 10,
+          "strike": "first_attack"
+        },
+        "conditions": []
+      },
+      {
+        "effect": "FLAT_DAMAGE_STRIKE",
+        "target": "self",
+        "params": {
+          "formula": "max_cooldown",
+          "multiplier": 4,
+          "strike": "unit_special_triggers"
+        },
+        "conditions": []
+      }
+    ]
+  },
+  "Prof's Guidance Skill": {
+    "type": "bonus",
+    "effects": [
+      {
+        "effect": "STAT_BOOST",
+        "target": "self",
+        "params": {
+          "stats": [
+            "atk",
+            "spd",
+            "defense",
+            "res"
+          ],
+          "flat": 5
+        },
+        "conditions": []
+      },
+      {
+        "effect": "FLAT_DAMAGE_STRIKE",
+        "target": "self",
+        "params": {
+          "flat": 7,
+          "strike": "every_strike"
+        },
+        "conditions": []
+      },
+      {
+        "effect": "FLAT_DR_STRIKE",
+        "target": "self",
+        "params": {
+          "flat": 7,
+          "strike": "every_strike"
+        },
+        "conditions": []
+      }
+    ]
+  },
+  "Fell Spirit": {
+    "type": "bonus",
+    "effects": [
+      {
+        "effect": "STAT_DAUNT",
+        "target": "foe",
+        "params": {
+          "stats": [
+            "atk",
+            "spd",
+            "defense",
+            "res"
+          ],
+          "flat": 4
+        },
+        "conditions": []
+      },
+      {
+        "effect": "FLASH_NEUT",
+        "target": "self",
+        "params": {},
+        "conditions": []
+      },
+      {
+        "effect": "TWIN",
+        "target": "self",
+        "params": {
+          "value": 2
+        },
+        "conditions": []
+      },
+      {
+        "effect": "STAT_DAUNT",
+        "target": "foe",
+        "params": {
+          "stats": [
+            "atk",
+            "spd",
+            "defense",
+            "res"
+          ],
+          "flat": 2
+        },
+        "conditions": [
+          {
+            "type": "is_engaged",
+            "params": {}
+          }
+        ]
+      }
+    ]
+  },
+  "Resonance: Blades": {
+    "type": "bonus",
+    "effects": [
+      {
+        "effect": "STAT_BOOST",
+        "target": "self",
+        "params": {
+          "stats": [
+            "atk",
+            "spd"
+          ],
+          "flat": 4
+        },
+        "conditions": []
+      }
+    ]
+  },
+  "Resonance: Shields": {
+    "type": "bonus",
+    "effects": [
+      {
+        "effect": "STAT_BOOST",
+        "target": "self",
+        "params": {
+          "stats": [
+            "defense",
+            "res"
+          ],
+          "flat": 4
+        },
+        "conditions": []
+      },
+      {
+        "effect": "FU_DENY",
+        "target": "foe",
+        "params": {},
+        "conditions": [
+          {
+            "type": "first_combat_of_turn",
+            "params": {}
+          }
+        ]
+      }
+    ]
+  },
+  "Future Witness": {
+    "type": "bonus",
+    "effects": [
+      {
+        "effect": "STAT_BOOST",
+        "target": "self",
+        "params": {
+          "stats": [
+            "atk",
+            "spd",
+            "defense",
+            "res"
+          ],
+          "flat": 5
+        },
+        "conditions": []
+      },
+      {
+        "effect": "FLAT_DR_STRIKE",
+        "target": "self",
+        "params": {
+          "flat": 7,
+          "strike": "first_attack"
+        },
+        "conditions": []
+      },
+      {
+        "effect": "SCOWL_STRIKE",
+        "target": "foe",
+        "params": {
+          "flat": 1,
+          "strike": "first_strike",
+          "attacker": "unit"
+        },
+        "conditions": [
+          {
+            "type": "unit_initiates",
+            "params": {}
+          },
+          {
+            "type": "special_type",
+            "params": {
+              "types": [
+                "OFF"
+              ],
+              "target": "foe"
+            }
+          }
+        ]
+      }
+    ]
+  },
+  "Grand Strategy": {
+    "type": "bonus",
+    "effects": [
+      {
+        "effect": "STAT_BOOST",
+        "target": "self",
+        "params": {
+          "stats": [
+            "atk"
+          ],
+          "formula": "unit_visible_debuff",
+          "stat": "atk",
+          "multiplier": 2
+        },
+        "conditions": []
+      },
+      {
+        "effect": "STAT_BOOST",
+        "target": "self",
+        "params": {
+          "stats": [
+            "spd"
+          ],
+          "formula": "unit_visible_debuff",
+          "stat": "spd",
+          "multiplier": 2
+        },
+        "conditions": []
+      },
+      {
+        "effect": "STAT_BOOST",
+        "target": "self",
+        "params": {
+          "stats": [
+            "defense"
+          ],
+          "formula": "unit_visible_debuff",
+          "stat": "defense",
+          "multiplier": 2
+        },
+        "conditions": []
+      },
+      {
+        "effect": "STAT_BOOST",
+        "target": "self",
+        "params": {
+          "stats": [
+            "res"
+          ],
+          "formula": "unit_visible_debuff",
+          "stat": "res",
+          "multiplier": 2
+        },
+        "conditions": []
+      }
+    ]
+  },
+  "Magic Twin Save": {
+    "type": "bonus",
+    "effects": [
+      {
+        "effect": "NEUT_HEXBLADE_STRIKE",
+        "target": "self",
+        "params": {},
+        "conditions": [
+          {
+            "type": "foe_weapon_type",
+            "params": {
+              "types": [
+                "TOME",
+                "STAFF",
+                "DRAGON"
+              ]
+            }
+          }
+        ]
+      },
+      {
+        "effect": "HEXBLADE_AOE_NEUT",
+        "target": "self",
+        "params": {},
+        "conditions": [
+          {
+            "type": "foe_weapon_type",
+            "params": {
+              "types": [
+                "TOME",
+                "STAFF",
+                "DRAGON"
+              ]
+            }
+          }
+        ]
+      },
+      {
+        "effect": "TWIN",
+        "target": "self",
+        "params": {
+          "value": 2
+        },
+        "conditions": [
+          {
+            "type": "foe_weapon_type",
+            "params": {
+              "types": [
+                "TOME",
+                "STAFF",
+                "DRAGON"
+              ]
+            }
+          }
+        ]
+      }
+    ]
+  },
+  "Rally Spectrum": {
+    "type": "bonus",
+    "effects": [
+      {
+        "effect": "STAT_BOOST",
+        "target": "self",
+        "params": {
+          "stats": [
+            "atk",
+            "spd",
+            "defense",
+            "res"
+          ],
+          "flat": 5
+        },
+        "conditions": []
+      },
+      {
+        "effect": "PULSE_STRIKE",
+        "target": "self",
+        "params": {
+          "strike": "first_strike",
+          "attacker": "unit",
+          "flat": 1
+        },
+        "conditions": [
+          {
+            "type": "special_type",
+            "params": {
+              "types": [
+                "OFF"
+              ]
+            }
+          },
+          {
+            "any_of": [
+              {
+                "type": "special_accelerated",
+                "params": {}
+              },
+              {
+                "type": "triggers_brave",
+                "params": {}
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "effect": "PULSE_STRIKE",
+        "target": "self",
+        "params": {
+          "strike": "first_strike",
+          "attacker": "unit",
+          "flat": 2
+        },
+        "conditions": [
+          {
+            "type": "special_type",
+            "params": {
+              "types": [
+                "OFF"
+              ]
+            }
+          },
+          {
+            "not": {
+              "any_of": [
+                {
+                  "type": "special_accelerated",
+                  "params": {}
+                },
+                {
+                  "type": "triggers_brave",
+                  "params": {}
+                }
+              ]
+            }
+          }
+        ]
+      }
+    ]
+  },
+  "Relax": {
+    "type": "bonus",
+    "effects": [
+      {
+        "effect": "STAT_BOOST",
+        "target": "self",
+        "params": {
+          "stats": [
+            "atk",
+            "spd",
+            "defense",
+            "res"
+          ],
+          "flat": 4
+        },
+        "conditions": []
+      },
+      {
+        "effect": "PENALTY_NEUT",
+        "target": "self",
+        "params": {
+          "stats": [
+            "atk",
+            "spd",
+            "defense",
+            "res"
+          ]
+        },
+        "conditions": []
+      },
+      {
+        "effect": "FLAT_DR_STRIKE",
+        "target": "self",
+        "params": {
+          "flat": 7,
+          "strike": "every_strike"
+        },
+        "conditions": []
+      },
+      {
+        "effect": "FLAT_DR_AOE",
+        "target": "self",
+        "params": {
+          "flat": 7
+        },
+        "conditions": []
+      }
+    ],
+    "not_modelled": [
+      "bonus equal to allies' highest penalties"
+    ]
+  },
+  "Laws of Sacae": {
+    "type": "bonus",
+    "effects": [
+      {
+        "effect": "STAT_BOOST",
+        "target": "self",
+        "params": {
+          "stats": [
+            "atk",
+            "spd",
+            "defense",
+            "res"
+          ],
+          "formula": "sum_of",
+          "of": [
+            {
+              "formula": "allies_with_status",
+              "status": "Laws of Sacae",
+              "multiplier": 1,
+              "flat": 1,
+              "max": 3
+            }
+          ],
+          "multiplier": 2
+        },
+        "conditions": []
+      },
+      {
+        "effect": "FLAT_DAMAGE_STRIKE",
+        "target": "self",
+        "params": {
+          "formula": "sum_of",
+          "of": [
+            {
+              "formula": "allies_with_status",
+              "status": "Laws of Sacae",
+              "multiplier": 1,
+              "flat": 1,
+              "max": 3
+            }
+          ],
+          "multiplier": 3,
+          "strike": "every_strike"
+        },
+        "conditions": []
+      },
+      {
+        "effect": "FLAT_DR_STRIKE",
+        "target": "self",
+        "params": {
+          "formula": "sum_of",
+          "of": [
+            {
+              "formula": "allies_with_status",
+              "status": "Laws of Sacae",
+              "multiplier": 1,
+              "flat": 1,
+              "max": 3
+            }
+          ],
+          "multiplier": 3,
+          "strike": "every_strike"
+        },
+        "conditions": []
+      }
+    ]
+  },
+  "Time Dilation": {
+    "type": "bonus",
+    "effects": [
+      {
+        "effect": "STAT_BOOST",
+        "target": "self",
+        "params": {
+          "stats": [
+            "atk",
+            "spd",
+            "defense",
+            "res"
+          ],
+          "flat": 5
+        },
+        "conditions": []
+      },
+      {
+        "effect": "FLAT_DAMAGE_STRIKE",
+        "target": "self",
+        "params": {
+          "flat": 10,
+          "strike": "every_strike"
+        },
+        "conditions": []
+      }
+    ]
+  },
+  "Divinely Inspiring": {
+    "type": "bonus",
+    "effects": [
+      {
+        "effect": "STAT_BOOST",
+        "target": "self",
+        "params": {
+          "stats": [
+            "atk",
+            "spd",
+            "defense",
+            "res"
+          ],
+          "formula": "sum_of",
+          "of": [
+            {
+              "formula": "allies_with_status",
+              "status": "Divinely Inspiring",
+              "multiplier": 1,
+              "flat": 0,
+              "max": 2
+            }
+          ],
+          "multiplier": 3
+        },
+        "conditions": []
+      },
+      {
+        "effect": "PULSE_STRIKE",
+        "target": "self",
+        "params": {
+          "strike": "first_strike",
+          "attacker": "foe",
+          "formula": "allies_with_status",
+          "status": "Divinely Inspiring",
+          "multiplier": 1,
+          "flat": 0,
+          "max": 2
+        },
+        "conditions": []
+      },
+      {
+        "effect": "HEAL_STRIKE",
+        "target": "self",
+        "params": {
+          "formula": "sum_of",
+          "of": [
+            {
+              "formula": "allies_with_status",
+              "status": "Divinely Inspiring",
+              "multiplier": 1,
+              "flat": 0,
+              "max": 2
+            }
+          ],
+          "multiplier": 4,
+          "strike": "every_strike"
+        },
+        "conditions": []
+      }
+    ]
+  },
+  "Potent Follow": {
+    "type": "bonus",
+    "effects": [
+      {
+        "effect": "POTENT",
+        "target": "self",
+        "params": {
+          "damage_pct": 80,
+          "damage_pct_if_fu": 40
+        },
+        "conditions": [
+          {
+            "type": "potent_spd_check",
+            "params": {
+              "spd_lower": 25
+            }
+          }
+        ]
+      }
+    ]
+  },
+  "Cancel Affinity": {
+    "type": "bonus",
+    "effects": [
+      {
+        "effect": "CANCEL_AFFINITY",
+        "target": "self",
+        "params": {},
+        "conditions": []
+      }
+    ]
+  },
+  "Collapsed Star": {
+    "type": "bonus",
+    "effects": [
+      {
+        "effect": "DR_FLOOR",
+        "target": "self",
+        "params": {
+          "flat": 1,
+          "strike": "first_attack"
+        },
+        "conditions": [
+          {
+            "type": "first_combat_of_turn",
+            "params": {}
+          },
+          {
+            "type": "foe_initiates",
+            "params": {}
+          }
+        ]
+      }
+    ]
+  },
+  "Desperation": {
+    "type": "bonus",
+    "effects": [
+      {
+        "effect": "DESPERATION",
+        "target": "self",
+        "params": {},
+        "conditions": [
+          {
+            "type": "unit_initiates",
+            "params": {}
+          }
+        ]
+      }
+    ]
+  },
+  "Bulwark": {
+    "type": "bonus",
+    "effects": []
+  },
+  "Extra Movement 1": {
+    "type": "bonus",
+    "effects": []
+  },
+  "True Charge": {
+    "type": "bonus",
+    "effects": []
+  },
+  "Gallop": {
+    "type": "bonus",
+    "effects": []
+  },
+  "Null Undefended": {
+    "type": "bonus",
+    "effects": []
+  },
+  "Canto": {
+    "type": "bonus",
+    "effects": []
+  },
+  "Time's Gate": {
+    "type": "bonus",
+    "effects": []
+  },
+  "Warp To Ally": {
+    "type": "bonus",
+    "effects": []
+  },
+  "Ignore Terrain": {
+    "type": "bonus",
+    "effects": []
+  },
+  "Warp Bubble": {
+    "type": "bonus",
+    "effects": []
+  },
+  "Null Foresight Snare": {
+    "type": "bonus",
+    "effects": []
+  },
+  "Foresight Snare": {
+    "type": "bonus",
+    "effects": []
+  },
+  "Null Panic": {
+    "type": "bonus",
+    "effects": []
+  },
+  "Coax": {
+    "type": "bonus",
+    "effects": []
+  },
+  "Bonded": {
+    "type": "bonus",
+    "effects": []
+  },
+  "Range: 2 Style": {
+    "type": "bonus",
+    "effects": []
+  },
+  "Essence Drain": {
+    "type": "bonus",
+    "effects": [],
+    "not_modelled": [
+      "after-combat bonus theft"
+    ]
+  },
+  "Triangle Attack": {
+    "type": "bonus",
+    "effects": [],
+    "not_modelled": [
+      "attacking twice next to two allies who also have it"
+    ]
+  },
+  "Exposure": {
+    "type": "penalty",
+    "effects": [
+      {
+        "effect": "FLAT_DAMAGE_STRIKE",
+        "target": "foe",
+        "params": {
+          "flat": 10,
+          "strike": "every_strike"
+        },
+        "conditions": []
+      }
+    ]
+  },
+  "Discord": {
+    "type": "penalty",
+    "effects": [
+      {
+        "effect": "STAT_DAUNT",
+        "target": "self",
+        "params": {
+          "stats": [
+            "atk",
+            "spd",
+            "defense",
+            "res"
+          ],
+          "formula": "allies_within_2_spaces",
+          "multiplier": 1,
+          "flat": 2,
+          "max": 5
+        },
+        "conditions": []
+      }
+    ]
+  },
+  "Atk Shackle": {
+    "type": "penalty",
+    "effects": [
+      {
+        "effect": "STAT_DAUNT",
+        "target": "self",
+        "params": {
+          "stats": [
+            "atk"
+          ],
+          "formula": "unit_penalty_count",
+          "multiplier": 1,
+          "flat": 4,
+          "max": 8
+        },
+        "conditions": []
+      }
+    ]
+  },
+  "Spd Shackle": {
+    "type": "penalty",
+    "effects": [
+      {
+        "effect": "STAT_DAUNT",
+        "target": "self",
+        "params": {
+          "stats": [
+            "spd"
+          ],
+          "formula": "unit_penalty_count",
+          "multiplier": 1,
+          "flat": 4,
+          "max": 8
+        },
+        "conditions": []
+      }
+    ]
+  },
+  "Def Shackle": {
+    "type": "penalty",
+    "effects": [
+      {
+        "effect": "STAT_DAUNT",
+        "target": "self",
+        "params": {
+          "stats": [
+            "defense"
+          ],
+          "formula": "unit_penalty_count",
+          "multiplier": 1,
+          "flat": 4,
+          "max": 8
+        },
+        "conditions": []
+      }
+    ]
+  },
+  "Res Shackle": {
+    "type": "penalty",
+    "effects": [
+      {
+        "effect": "STAT_DAUNT",
+        "target": "self",
+        "params": {
+          "stats": [
+            "res"
+          ],
+          "formula": "unit_penalty_count",
+          "multiplier": 1,
+          "flat": 4,
+          "max": 8
+        },
+        "conditions": []
+      }
+    ]
+  },
+  "Frozen": {
+    "type": "penalty",
+    "effects": [
+      {
+        "effect": "DEF_FROZEN",
+        "target": "self",
+        "params": {
+          "formula": "greater_of",
+          "of": [
+            {
+              "flat": 0
+            },
+            {
+              "formula": "sum_of",
+              "min": -1,
+              "of": [
+                {
+                  "formula": "foe_cbt_def",
+                  "multiplier": 2
+                },
+                {
+                  "formula": "unit_cbt_def",
+                  "multiplier": -2,
+                  "min": -1
+                }
+              ]
+            }
+          ],
+          "flat": 10
+        },
+        "conditions": []
+      },
+      {
+        "effect": "OFF_FROZEN",
+        "target": "foe",
+        "params": {
+          "formula": "greater_of",
+          "of": [
+            {
+              "flat": 0
+            },
+            {
+              "formula": "sum_of",
+              "min": -1,
+              "of": [
+                {
+                  "formula": "unit_cbt_def",
+                  "multiplier": 2
+                },
+                {
+                  "formula": "foe_cbt_def",
+                  "multiplier": -2,
+                  "min": -1
+                }
+              ]
+            }
+          ],
+          "flat": 10
+        },
+        "conditions": []
+      }
+    ]
+  },
+  "Prevent Counterattacks": {
+    "type": "penalty",
+    "effects": [
+      {
+        "effect": "FLASH",
+        "target": "self",
+        "params": {},
+        "conditions": []
+      }
+    ]
+  },
+  "Neutralize Miracle": {
+    "type": "penalty",
+    "effects": [
+      {
+        "effect": "MIRACLE_NEUT",
+        "target": "foe",
+        "params": {},
+        "conditions": []
+      }
+    ]
+  },
+  "Triangle Adept": {
+    "type": "penalty",
+    "effects": [
+      {
+        "effect": "TRIANGLE_ADEPT",
+        "target": "self",
+        "params": {},
+        "conditions": []
+      }
+    ]
+  },
+  "Share Spoils+": {
+    "type": "penalty",
+    "effects": [
+      {
+        "effect": "STAT_DAUNT",
+        "target": "self",
+        "params": {
+          "stats": [
+            "atk",
+            "spd",
+            "defense",
+            "res"
+          ],
+          "flat": 5
+        },
+        "conditions": []
+      },
+      {
+        "effect": "DR_PIERCE",
+        "target": "foe",
+        "params": {
+          "value": 100,
+          "strike": "every_strike"
+        },
+        "conditions": []
+      }
+    ]
+  },
+  "Time's Grip": {
+    "type": "penalty",
+    "effects": [
+      {
+        "effect": "STAT_DAUNT",
+        "target": "self",
+        "params": {
+          "stats": [
+            "atk",
+            "spd",
+            "defense",
+            "res"
+          ],
+          "flat": 4
+        },
+        "conditions": []
+      }
+    ]
+  },
+  "Hush Spectrum": {
+    "type": "penalty",
+    "effects": [
+      {
+        "effect": "STAT_DAUNT",
+        "target": "self",
+        "params": {
+          "stats": [
+            "atk",
+            "spd",
+            "defense",
+            "res"
+          ],
+          "flat": 5
+        },
+        "conditions": []
+      },
+      {
+        "effect": "SCOWL_STRIKE",
+        "target": "self",
+        "params": {
+          "flat": 1,
+          "strike": "first_strike",
+          "attacker": "unit"
+        },
+        "conditions": [
+          {
+            "type": "special_type",
+            "params": {
+              "types": [
+                "OFF"
+              ]
+            }
+          }
+        ]
+      },
+      {
+        "effect": "PULSE_STRIKE",
+        "target": "foe",
+        "params": {
+          "flat": 1,
+          "strike": "first_strike",
+          "attacker": "foe"
+        },
+        "conditions": [
+          {
+            "type": "special_accelerated",
+            "params": {}
+          },
+          {
+            "type": "special_type",
+            "params": {
+              "types": [
+                "OFF"
+              ],
+              "target": "foe"
+            }
+          }
+        ]
+      }
+    ]
+  },
+  "Inevitable Death": {
+    "type": "penalty",
+    "effects": [
+      {
+        "effect": "STAT_DAUNT",
+        "target": "self",
+        "params": {
+          "stats": [
+            "atk",
+            "spd",
+            "defense",
+            "res"
+          ],
+          "flat": 5
+        },
+        "conditions": []
+      },
+      {
+        "effect": "FLAT_DAMAGE_STRIKE",
+        "target": "foe",
+        "params": {
+          "flat": 10,
+          "strike": "every_strike"
+        },
+        "conditions": []
+      }
+    ]
+  },
+  "Feud": {
+    "type": "penalty",
+    "effects": [
+      {
+        "effect": "FEUD",
+        "target": "self",
+        "params": {},
+        "conditions": []
+      }
+    ]
+  },
+  "Guard": {
+    "type": "penalty",
+    "effects": [
+      {
+        "effect": "OFF_GUARD",
+        "target": "self",
+        "params": {},
+        "conditions": []
+      },
+      {
+        "effect": "DEF_GUARD",
+        "target": "self",
+        "params": {},
+        "conditions": []
+      }
+    ]
+  },
+  "Deep Wounds": {
+    "type": "penalty",
+    "effects": [
+      {
+        "effect": "DEEP_WOUNDS_IN_CBT",
+        "target": "self",
+        "params": {},
+        "conditions": []
+      },
+      {
+        "effect": "DEEP_WOUNDS_POST_CBT",
+        "target": "self",
+        "params": {},
+        "conditions": []
+      }
+    ]
+  },
+  "Panic": {
+    "type": "penalty",
+    "effects": [],
+    "not_modelled": [
+      "turning bonuses into penalties"
+    ]
+  },
+  "Ploy": {
+    "type": "penalty",
+    "effects": [],
+    "not_modelled": [
+      "blocking Bonus Doubler, Treachery and Grand Strategy"
+    ]
+  },
+  "Schism": {
+    "type": "penalty",
+    "effects": [],
+    "not_modelled": [
+      "blocking Triangle Attack"
+    ]
+  },
+  "Stall": {
+    "type": "penalty",
+    "effects": []
+  },
+  "Undefended": {
+    "type": "penalty",
+    "effects": []
+  },
+  "Gravity": {
+    "type": "penalty",
+    "effects": []
+  },
+  "Isolation": {
+    "type": "penalty",
+    "effects": []
+  },
+  "Canto Control": {
+    "type": "penalty",
+    "effects": []
   }
 }

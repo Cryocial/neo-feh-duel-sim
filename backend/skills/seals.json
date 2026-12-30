@@ -1,0 +1,1161 @@
+{
+  "Atk/Def Rein 1": {
+    "type": "passive_s",
+    "visible": {"might": 0, "range": 0, "slaying": 0, "cooldown": 0, "grants": {}},
+    "allowed_movement_types": ["FLIER"],
+    "allowed_weapon_types": [],
+    "is_arcane": false,
+    "is_prf": false,
+    "effects": [
+      {"effect": "STAT_DAUNT", "target": "foe", "params": {"stats": ["atk", "defense"], "flat": 2}, "conditions": []}
+    ]
+  },
+  "Atk/Def Rein 2": {
+    "type": "passive_s",
+    "visible": {"might": 0, "range": 0, "slaying": 0, "cooldown": 0, "grants": {}},
+    "allowed_movement_types": ["FLIER"],
+    "allowed_weapon_types": [],
+    "is_arcane": false,
+    "is_prf": false,
+    "effects": [
+      {"effect": "STAT_DAUNT", "target": "foe", "params": {"stats": ["atk", "defense"], "flat": 3}, "conditions": []}
+    ]
+  },
+  "Atk/Def Rein 3": {
+    "type": "passive_s",
+    "visible": {"might": 0, "range": 0, "slaying": 0, "cooldown": 0, "grants": {}},
+    "allowed_movement_types": ["FLIER"],
+    "allowed_weapon_types": [],
+    "is_arcane": false,
+    "is_prf": false,
+    "effects": [
+      {"effect": "STAT_DAUNT", "target": "foe", "params": {"stats": ["atk", "defense"], "flat": 4}, "conditions": []}
+    ]
+  },
+  "Atk/Def Snag 1": {
+    "type": "passive_s",
+    "visible": {"might": 0, "range": 0, "slaying": 0, "cooldown": 0, "grants": {}},
+    "allowed_movement_types": ["CAVALRY", "FLIER"],
+    "allowed_weapon_types": ["SWORD", "LANCE", "AXE", "BOW", "DAGGER", "TOME", "DRAGON", "BEAST"],
+    "is_arcane": false,
+    "is_prf": false,
+    "set_by_hand": ["buffs from Assist skills or a second action"],
+    "effects": []
+  },
+  "Atk/Def Snag 2": {
+    "type": "passive_s",
+    "visible": {"might": 0, "range": 0, "slaying": 0, "cooldown": 0, "grants": {}},
+    "allowed_movement_types": ["CAVALRY", "FLIER"],
+    "allowed_weapon_types": ["SWORD", "LANCE", "AXE", "BOW", "DAGGER", "TOME", "DRAGON", "BEAST"],
+    "is_arcane": false,
+    "is_prf": false,
+    "set_by_hand": ["buffs from Assist skills or a second action"],
+    "effects": []
+  },
+  "Atk/Def Snag 3": {
+    "type": "passive_s",
+    "visible": {"might": 0, "range": 0, "slaying": 0, "cooldown": 0, "grants": {}},
+    "allowed_movement_types": ["CAVALRY", "FLIER"],
+    "allowed_weapon_types": ["SWORD", "LANCE", "AXE", "BOW", "DAGGER", "TOME", "DRAGON", "BEAST"],
+    "is_arcane": false,
+    "is_prf": false,
+    "set_by_hand": ["buffs from Assist skills or a second action"],
+    "effects": []
+  },
+  "Atk/Def Tempo 1": {
+    "type": "passive_s",
+    "visible": {"might": 0, "range": 0, "slaying": 0, "cooldown": 0, "grants": {}},
+    "allowed_movement_types": ["INFANTRY"],
+    "allowed_weapon_types": [],
+    "is_arcane": false,
+    "is_prf": false,
+    "effects": [
+      {"effect": "STAT_DAUNT", "target": "foe", "params": {"stats": ["atk", "defense"], "flat": 1}, "conditions": []},
+      {"effect": "BREATH_NEUT", "target": "foe", "params": {}, "conditions": []},
+      {"effect": "GUARD_NEUT", "target": "self", "params": {}, "conditions": []}
+    ]
+  },
+  "Atk/Def Tempo 2": {
+    "type": "passive_s",
+    "visible": {"might": 0, "range": 0, "slaying": 0, "cooldown": 0, "grants": {}},
+    "allowed_movement_types": ["INFANTRY"],
+    "allowed_weapon_types": [],
+    "is_arcane": false,
+    "is_prf": false,
+    "effects": [
+      {"effect": "STAT_DAUNT", "target": "foe", "params": {"stats": ["atk", "defense"], "flat": 2}, "conditions": []},
+      {"effect": "BREATH_NEUT", "target": "foe", "params": {}, "conditions": []},
+      {"effect": "GUARD_NEUT", "target": "self", "params": {}, "conditions": []}
+    ]
+  },
+  "Atk/Def Tempo 3": {
+    "type": "passive_s",
+    "visible": {"might": 0, "range": 0, "slaying": 0, "cooldown": 0, "grants": {}},
+    "allowed_movement_types": ["INFANTRY"],
+    "allowed_weapon_types": [],
+    "is_arcane": false,
+    "is_prf": false,
+    "effects": [
+      {"effect": "STAT_DAUNT", "target": "foe", "params": {"stats": ["atk", "defense"], "flat": 3}, "conditions": []},
+      {"effect": "BREATH_NEUT", "target": "foe", "params": {}, "conditions": []},
+      {"effect": "GUARD_NEUT", "target": "self", "params": {}, "conditions": []}
+    ]
+  },
+  "Atk/Res Tempo 1": {
+    "type": "passive_s",
+    "visible": {"might": 0, "range": 0, "slaying": 0, "cooldown": 0, "grants": {}},
+    "allowed_movement_types": ["INFANTRY"],
+    "allowed_weapon_types": [],
+    "is_arcane": false,
+    "is_prf": false,
+    "effects": [
+      {"effect": "STAT_DAUNT", "target": "foe", "params": {"stats": ["atk", "res"], "flat": 1}, "conditions": []},
+      {"effect": "BREATH_NEUT", "target": "foe", "params": {}, "conditions": []},
+      {"effect": "GUARD_NEUT", "target": "self", "params": {}, "conditions": []}
+    ]
+  },
+  "Atk/Res Tempo 2": {
+    "type": "passive_s",
+    "visible": {"might": 0, "range": 0, "slaying": 0, "cooldown": 0, "grants": {}},
+    "allowed_movement_types": ["INFANTRY"],
+    "allowed_weapon_types": [],
+    "is_arcane": false,
+    "is_prf": false,
+    "effects": [
+      {"effect": "STAT_DAUNT", "target": "foe", "params": {"stats": ["atk", "res"], "flat": 2}, "conditions": []},
+      {"effect": "BREATH_NEUT", "target": "foe", "params": {}, "conditions": []},
+      {"effect": "GUARD_NEUT", "target": "self", "params": {}, "conditions": []}
+    ]
+  },
+  "Atk/Res Tempo 3": {
+    "type": "passive_s",
+    "visible": {"might": 0, "range": 0, "slaying": 0, "cooldown": 0, "grants": {}},
+    "allowed_movement_types": ["INFANTRY"],
+    "allowed_weapon_types": [],
+    "is_arcane": false,
+    "is_prf": false,
+    "effects": [
+      {"effect": "STAT_DAUNT", "target": "foe", "params": {"stats": ["atk", "res"], "flat": 3}, "conditions": []},
+      {"effect": "BREATH_NEUT", "target": "foe", "params": {}, "conditions": []},
+      {"effect": "GUARD_NEUT", "target": "self", "params": {}, "conditions": []}
+    ]
+  },
+  "Atk/Spd Link 1": {
+    "type": "passive_s",
+    "visible": {"might": 0, "range": 0, "slaying": 0, "cooldown": 0, "grants": {}},
+    "allowed_movement_types": [],
+    "allowed_weapon_types": ["SWORD", "LANCE", "AXE", "BOW", "DAGGER", "TOME", "DRAGON", "BEAST"],
+    "is_arcane": false,
+    "is_prf": false,
+    "set_by_hand": ["buffs from Assist skills or a second action"],
+    "effects": []
+  },
+  "Atk/Spd Link 2": {
+    "type": "passive_s",
+    "visible": {"might": 0, "range": 0, "slaying": 0, "cooldown": 0, "grants": {}},
+    "allowed_movement_types": [],
+    "allowed_weapon_types": ["SWORD", "LANCE", "AXE", "BOW", "DAGGER", "TOME", "DRAGON", "BEAST"],
+    "is_arcane": false,
+    "is_prf": false,
+    "set_by_hand": ["buffs from Assist skills or a second action"],
+    "effects": []
+  },
+  "Atk/Spd Link 3": {
+    "type": "passive_s",
+    "visible": {"might": 0, "range": 0, "slaying": 0, "cooldown": 0, "grants": {}},
+    "allowed_movement_types": [],
+    "allowed_weapon_types": ["SWORD", "LANCE", "AXE", "BOW", "DAGGER", "TOME", "DRAGON", "BEAST"],
+    "is_arcane": false,
+    "is_prf": false,
+    "set_by_hand": ["buffs from Assist skills or a second action"],
+    "effects": []
+  },
+  "Blue Skies 1": {
+    "type": "passive_s",
+    "visible": {"might": 0, "range": 0, "slaying": 0, "cooldown": 0, "grants": {}},
+    "allowed_movement_types": ["CAVALRY", "FLIER"],
+    "allowed_weapon_types": ["SWORD", "LANCE", "AXE"],
+    "is_arcane": false,
+    "is_prf": false,
+    "effects": [
+      {"effect": "STAT_BOOST", "target": "self", "params": {"stats": ["atk", "spd"], "flat": 2}, "conditions": [{"any_of": [{"type": "unit_initiates", "params": {}}, {"type": "ally_within_spaces", "params": {"check": "2_spaces", "min_allies": 1}}]}]},
+      {"effect": "FLAT_DAMAGE_STRIKE", "target": "self", "params": {"formula": "allies_within_3_rows_cols", "multiplier": 1, "max": 2, "strike": "every_strike"}, "conditions": [{"any_of": [{"type": "unit_initiates", "params": {}}, {"type": "ally_within_spaces", "params": {"check": "2_spaces", "min_allies": 1}}]}]},
+      {"effect": "FLAT_DR_STRIKE", "target": "self", "params": {"formula": "allies_within_3_rows_cols", "multiplier": 1, "max": 2, "strike": "first_attack"}, "conditions": [{"any_of": [{"type": "unit_initiates", "params": {}}, {"type": "ally_within_spaces", "params": {"check": "2_spaces", "min_allies": 1}}]}]}
+    ]
+  },
+  "Blue Skies 2": {
+    "type": "passive_s",
+    "visible": {"might": 0, "range": 0, "slaying": 0, "cooldown": 0, "grants": {}},
+    "allowed_movement_types": ["CAVALRY", "FLIER"],
+    "allowed_weapon_types": ["SWORD", "LANCE", "AXE"],
+    "is_arcane": false,
+    "is_prf": false,
+    "effects": [
+      {"effect": "STAT_BOOST", "target": "self", "params": {"stats": ["atk", "spd"], "flat": 4}, "conditions": [{"any_of": [{"type": "unit_initiates", "params": {}}, {"type": "ally_within_spaces", "params": {"check": "2_spaces", "min_allies": 1}}]}]},
+      {"effect": "FLAT_DAMAGE_STRIKE", "target": "self", "params": {"formula": "allies_within_3_rows_cols", "multiplier": 2, "max": 4, "strike": "every_strike"}, "conditions": [{"any_of": [{"type": "unit_initiates", "params": {}}, {"type": "ally_within_spaces", "params": {"check": "2_spaces", "min_allies": 1}}]}]},
+      {"effect": "FLAT_DR_STRIKE", "target": "self", "params": {"formula": "allies_within_3_rows_cols", "multiplier": 2, "max": 4, "strike": "first_attack"}, "conditions": [{"any_of": [{"type": "unit_initiates", "params": {}}, {"type": "ally_within_spaces", "params": {"check": "2_spaces", "min_allies": 1}}]}]}
+    ]
+  },
+  "Blue Skies 3": {
+    "type": "passive_s",
+    "visible": {"might": 0, "range": 0, "slaying": 0, "cooldown": 0, "grants": {}},
+    "allowed_movement_types": ["CAVALRY", "FLIER"],
+    "allowed_weapon_types": ["SWORD", "LANCE", "AXE"],
+    "is_arcane": false,
+    "is_prf": false,
+    "effects": [
+      {"effect": "STAT_BOOST", "target": "self", "params": {"stats": ["atk", "spd"], "flat": 6}, "conditions": [{"any_of": [{"type": "unit_initiates", "params": {}}, {"type": "ally_within_spaces", "params": {"check": "2_spaces", "min_allies": 1}}]}]},
+      {"effect": "FLAT_DAMAGE_STRIKE", "target": "self", "params": {"formula": "allies_within_3_rows_cols", "multiplier": 2, "max": 6, "strike": "every_strike"}, "conditions": [{"any_of": [{"type": "unit_initiates", "params": {}}, {"type": "ally_within_spaces", "params": {"check": "2_spaces", "min_allies": 1}}]}]},
+      {"effect": "FLAT_DR_STRIKE", "target": "self", "params": {"formula": "allies_within_3_rows_cols", "multiplier": 2, "max": 6, "strike": "first_attack"}, "conditions": [{"any_of": [{"type": "unit_initiates", "params": {}}, {"type": "ally_within_spaces", "params": {"check": "2_spaces", "min_allies": 1}}]}]}
+    ]
+  },
+  "Close Shot": {
+    "type": "passive_s",
+    "visible": {"might": 0, "range": 0, "slaying": 0, "cooldown": 0, "grants": {}},
+    "allowed_movement_types": [],
+    "allowed_weapon_types": ["BOW", "DAGGER"],
+    "is_arcane": false,
+    "is_prf": false,
+    "effects": [
+      {"effect": "COUNTERATTACK", "target": "self", "params": {}, "conditions": []}
+    ]
+  },
+  "Close Transcend": {
+    "type": "passive_s",
+    "visible": {"might": 0, "range": 0, "slaying": 0, "cooldown": 0, "grants": {}},
+    "allowed_movement_types": [],
+    "allowed_weapon_types": ["TOME", "STAFF"],
+    "is_arcane": false,
+    "is_prf": false,
+    "effects": [
+      {"effect": "COUNTERATTACK", "target": "self", "params": {}, "conditions": []}
+    ]
+  },
+  "Def/Res Clash 1": {
+    "type": "passive_s",
+    "visible": {"might": 0, "range": 0, "slaying": 0, "cooldown": 0, "grants": {}},
+    "allowed_movement_types": ["INFANTRY", "CAVALRY", "FLIER"],
+    "allowed_weapon_types": ["SWORD", "LANCE", "AXE", "DRAGON", "BEAST"],
+    "is_arcane": false,
+    "is_prf": false,
+    "effects": [
+      {"effect": "STAT_BOOST", "target": "self", "params": {"stats": ["defense", "res"], "formula": "sum_of", "of": [{"formula": "initiator_spaces_moved", "multiplier": 1, "max": 1}], "flat": 1}, "conditions": [{"type": "spaces_moved", "params": {"min_spaces": 1}}]}
+    ]
+  },
+  "Def/Res Clash 2": {
+    "type": "passive_s",
+    "visible": {"might": 0, "range": 0, "slaying": 0, "cooldown": 0, "grants": {}},
+    "allowed_movement_types": ["INFANTRY", "CAVALRY", "FLIER"],
+    "allowed_weapon_types": ["SWORD", "LANCE", "AXE", "DRAGON", "BEAST"],
+    "is_arcane": false,
+    "is_prf": false,
+    "effects": [
+      {"effect": "STAT_BOOST", "target": "self", "params": {"stats": ["defense", "res"], "formula": "sum_of", "of": [{"formula": "initiator_spaces_moved", "multiplier": 1, "max": 2}], "flat": 3}, "conditions": [{"type": "spaces_moved", "params": {"min_spaces": 1}}]}
+    ]
+  },
+  "Def/Res Clash 3": {
+    "type": "passive_s",
+    "visible": {"might": 0, "range": 0, "slaying": 0, "cooldown": 0, "grants": {}},
+    "allowed_movement_types": ["INFANTRY", "CAVALRY", "FLIER"],
+    "allowed_weapon_types": ["SWORD", "LANCE", "AXE", "DRAGON", "BEAST"],
+    "is_arcane": false,
+    "is_prf": false,
+    "effects": [
+      {"effect": "STAT_BOOST", "target": "self", "params": {"stats": ["defense", "res"], "formula": "sum_of", "of": [{"formula": "initiator_spaces_moved", "multiplier": 1, "max": 3}], "flat": 5}, "conditions": [{"type": "spaces_moved", "params": {"min_spaces": 1}}]}
+    ]
+  },
+  "Def/Res Finish 1": {
+    "type": "passive_s",
+    "visible": {"might": 0, "range": 0, "slaying": 0, "cooldown": 0, "grants": {}},
+    "allowed_movement_types": ["INFANTRY"],
+    "allowed_weapon_types": [],
+    "is_arcane": false,
+    "is_prf": false,
+    "effects": [
+      {"effect": "STAT_BOOST", "target": "self", "params": {"stats": ["defense", "res"], "flat": 2}, "conditions": [{"type": "ally_within_spaces", "params": {"check": "3_spaces", "min_allies": 1}}]},
+      {"effect": "FLAT_DAMAGE_STRIKE", "target": "self", "params": {"flat": 1, "strike": "unit_special_ready_or_triggered"}, "conditions": [{"type": "ally_within_spaces", "params": {"check": "3_spaces", "min_allies": 1}}]}
+    ]
+  },
+  "Def/Res Finish 2": {
+    "type": "passive_s",
+    "visible": {"might": 0, "range": 0, "slaying": 0, "cooldown": 0, "grants": {}},
+    "allowed_movement_types": ["INFANTRY"],
+    "allowed_weapon_types": [],
+    "is_arcane": false,
+    "is_prf": false,
+    "effects": [
+      {"effect": "STAT_BOOST", "target": "self", "params": {"stats": ["defense", "res"], "flat": 4}, "conditions": [{"type": "ally_within_spaces", "params": {"check": "3_spaces", "min_allies": 1}}]},
+      {"effect": "FLAT_DAMAGE_STRIKE", "target": "self", "params": {"flat": 3, "strike": "unit_special_ready_or_triggered"}, "conditions": [{"type": "ally_within_spaces", "params": {"check": "3_spaces", "min_allies": 1}}]}
+    ]
+  },
+  "Def/Res Finish 3": {
+    "type": "passive_s",
+    "visible": {"might": 0, "range": 0, "slaying": 0, "cooldown": 0, "grants": {}},
+    "allowed_movement_types": ["INFANTRY"],
+    "allowed_weapon_types": [],
+    "is_arcane": false,
+    "is_prf": false,
+    "effects": [
+      {"effect": "STAT_BOOST", "target": "self", "params": {"stats": ["defense", "res"], "flat": 6}, "conditions": [{"type": "ally_within_spaces", "params": {"check": "3_spaces", "min_allies": 1}}]},
+      {"effect": "FLAT_DAMAGE_STRIKE", "target": "self", "params": {"flat": 5, "strike": "unit_special_ready_or_triggered"}, "conditions": [{"type": "ally_within_spaces", "params": {"check": "3_spaces", "min_allies": 1}}]}
+    ]
+  },
+  "Def/Res Link 1": {
+    "type": "passive_s",
+    "visible": {"might": 0, "range": 0, "slaying": 0, "cooldown": 0, "grants": {}},
+    "allowed_movement_types": [],
+    "allowed_weapon_types": ["SWORD", "LANCE", "AXE", "BOW", "DAGGER", "TOME", "DRAGON", "BEAST"],
+    "is_arcane": false,
+    "is_prf": false,
+    "set_by_hand": ["buffs from Assist skills or a second action"],
+    "effects": []
+  },
+  "Def/Res Link 2": {
+    "type": "passive_s",
+    "visible": {"might": 0, "range": 0, "slaying": 0, "cooldown": 0, "grants": {}},
+    "allowed_movement_types": [],
+    "allowed_weapon_types": ["SWORD", "LANCE", "AXE", "BOW", "DAGGER", "TOME", "DRAGON", "BEAST"],
+    "is_arcane": false,
+    "is_prf": false,
+    "set_by_hand": ["buffs from Assist skills or a second action"],
+    "effects": []
+  },
+  "Def/Res Link 3": {
+    "type": "passive_s",
+    "visible": {"might": 0, "range": 0, "slaying": 0, "cooldown": 0, "grants": {}},
+    "allowed_movement_types": [],
+    "allowed_weapon_types": ["SWORD", "LANCE", "AXE", "BOW", "DAGGER", "TOME", "DRAGON", "BEAST"],
+    "is_arcane": false,
+    "is_prf": false,
+    "set_by_hand": ["buffs from Assist skills or a second action"],
+    "effects": []
+  },
+  "Dive-Bomb 1": {
+    "type": "passive_s",
+    "visible": {"might": 0, "range": 0, "slaying": 0, "cooldown": 0, "grants": {}},
+    "allowed_movement_types": ["FLIER"],
+    "allowed_weapon_types": ["SWORD", "LANCE", "AXE", "DRAGON", "BEAST"],
+    "is_arcane": false,
+    "is_prf": false,
+    "effects": [
+      {"effect": "DESPERATION", "target": "self", "params": {}, "conditions": [{"type": "hp_above_pct", "params": {"threshold": 100, "target": "self"}}, {"type": "hp_above_pct", "params": {"threshold": 100, "target": "foe"}}, {"type": "unit_initiates", "params": {}}]}
+    ]
+  },
+  "Dive-Bomb 2": {
+    "type": "passive_s",
+    "visible": {"might": 0, "range": 0, "slaying": 0, "cooldown": 0, "grants": {}},
+    "allowed_movement_types": ["FLIER"],
+    "allowed_weapon_types": ["SWORD", "LANCE", "AXE", "DRAGON", "BEAST"],
+    "is_arcane": false,
+    "is_prf": false,
+    "effects": [
+      {"effect": "DESPERATION", "target": "self", "params": {}, "conditions": [{"type": "hp_above_pct", "params": {"threshold": 90, "target": "self"}}, {"type": "hp_above_pct", "params": {"threshold": 90, "target": "foe"}}, {"type": "unit_initiates", "params": {}}]}
+    ]
+  },
+  "Dive-Bomb 3": {
+    "type": "passive_s",
+    "visible": {"might": 0, "range": 0, "slaying": 0, "cooldown": 0, "grants": {}},
+    "allowed_movement_types": ["FLIER"],
+    "allowed_weapon_types": ["SWORD", "LANCE", "AXE", "DRAGON", "BEAST"],
+    "is_arcane": false,
+    "is_prf": false,
+    "effects": [
+      {"effect": "DESPERATION", "target": "self", "params": {}, "conditions": [{"type": "hp_above_pct", "params": {"threshold": 80, "target": "self"}}, {"type": "hp_above_pct", "params": {"threshold": 80, "target": "foe"}}, {"type": "unit_initiates", "params": {}}]}
+    ]
+  },
+  "Dull Close 1": {
+    "type": "passive_s",
+    "visible": {"might": 0, "range": 0, "slaying": 0, "cooldown": 0, "grants": {}},
+    "allowed_movement_types": [],
+    "allowed_weapon_types": ["SWORD", "LANCE", "AXE", "DRAGON", "BEAST"],
+    "is_arcane": false,
+    "is_prf": false,
+    "effects": [
+      {"effect": "BONUS_NEUT", "target": "foe", "params": {"stats": ["atk", "spd", "defense", "res"]}, "conditions": [{"type": "hp_above_pct", "params": {"threshold": 100, "target": "self"}}, {"type": "foe_weapon_type", "params": {"types": ["SWORD", "LANCE", "AXE", "DRAGON", "BEAST"]}}]}
+    ]
+  },
+  "Dull Close 2": {
+    "type": "passive_s",
+    "visible": {"might": 0, "range": 0, "slaying": 0, "cooldown": 0, "grants": {}},
+    "allowed_movement_types": [],
+    "allowed_weapon_types": ["SWORD", "LANCE", "AXE", "DRAGON", "BEAST"],
+    "is_arcane": false,
+    "is_prf": false,
+    "effects": [
+      {"effect": "BONUS_NEUT", "target": "foe", "params": {"stats": ["atk", "spd", "defense", "res"]}, "conditions": [{"type": "hp_above_pct", "params": {"threshold": 50, "target": "self"}}, {"type": "foe_weapon_type", "params": {"types": ["SWORD", "LANCE", "AXE", "DRAGON", "BEAST"]}}]}
+    ]
+  },
+  "Dull Close 3": {
+    "type": "passive_s",
+    "visible": {"might": 0, "range": 0, "slaying": 0, "cooldown": 0, "grants": {}},
+    "allowed_movement_types": [],
+    "allowed_weapon_types": ["SWORD", "LANCE", "AXE", "DRAGON", "BEAST"],
+    "is_arcane": false,
+    "is_prf": false,
+    "effects": [
+      {"effect": "BONUS_NEUT", "target": "foe", "params": {"stats": ["atk", "spd", "defense", "res"]}, "conditions": [{"type": "foe_weapon_type", "params": {"types": ["SWORD", "LANCE", "AXE", "DRAGON", "BEAST"]}}]}
+    ]
+  },
+  "Dull Ranged 1": {
+    "type": "passive_s",
+    "visible": {"might": 0, "range": 0, "slaying": 0, "cooldown": 0, "grants": {}},
+    "allowed_movement_types": [],
+    "allowed_weapon_types": [],
+    "is_arcane": false,
+    "is_prf": false,
+    "effects": [
+      {"effect": "BONUS_NEUT", "target": "foe", "params": {"stats": ["atk", "spd", "defense", "res"]}, "conditions": [{"type": "hp_above_pct", "params": {"threshold": 100, "target": "self"}}, {"type": "foe_weapon_type", "params": {"types": ["BOW", "DAGGER", "TOME", "STAFF"]}}]}
+    ]
+  },
+  "Dull Ranged 2": {
+    "type": "passive_s",
+    "visible": {"might": 0, "range": 0, "slaying": 0, "cooldown": 0, "grants": {}},
+    "allowed_movement_types": [],
+    "allowed_weapon_types": [],
+    "is_arcane": false,
+    "is_prf": false,
+    "effects": [
+      {"effect": "BONUS_NEUT", "target": "foe", "params": {"stats": ["atk", "spd", "defense", "res"]}, "conditions": [{"type": "hp_above_pct", "params": {"threshold": 50, "target": "self"}}, {"type": "foe_weapon_type", "params": {"types": ["BOW", "DAGGER", "TOME", "STAFF"]}}]}
+    ]
+  },
+  "Dull Ranged 3": {
+    "type": "passive_s",
+    "visible": {"might": 0, "range": 0, "slaying": 0, "cooldown": 0, "grants": {}},
+    "allowed_movement_types": [],
+    "allowed_weapon_types": [],
+    "is_arcane": false,
+    "is_prf": false,
+    "effects": [
+      {"effect": "BONUS_NEUT", "target": "foe", "params": {"stats": ["atk", "spd", "defense", "res"]}, "conditions": [{"type": "foe_weapon_type", "params": {"types": ["BOW", "DAGGER", "TOME", "STAFF"]}}]}
+    ]
+  },
+  "Guard Bearing 1": {
+    "type": "passive_s",
+    "visible": {"might": 0, "range": 0, "slaying": 0, "cooldown": 0, "grants": {}},
+    "allowed_movement_types": ["FLIER"],
+    "allowed_weapon_types": ["SWORD", "LANCE", "AXE"],
+    "is_arcane": false,
+    "is_prf": false,
+    "effects": [
+      {"effect": "PERC_DR_STRIKE", "target": "self", "params": {"piercable": true, "flat": 30, "strike": "first_attack"}, "conditions": [{"type": "first_combat_of_turn", "params": {}}, {"type": "foe_initiates", "params": {}}]}
+    ]
+  },
+  "Guard Bearing 2": {
+    "type": "passive_s",
+    "visible": {"might": 0, "range": 0, "slaying": 0, "cooldown": 0, "grants": {}},
+    "allowed_movement_types": ["FLIER"],
+    "allowed_weapon_types": ["SWORD", "LANCE", "AXE"],
+    "is_arcane": false,
+    "is_prf": false,
+    "effects": [
+      {"effect": "PERC_DR_STRIKE", "target": "self", "params": {"piercable": true, "flat": 40, "strike": "first_attack"}, "conditions": [{"type": "first_combat_of_turn", "params": {}}, {"type": "foe_initiates", "params": {}}]}
+    ]
+  },
+  "Guard Bearing 3": {
+    "type": "passive_s",
+    "visible": {"might": 0, "range": 0, "slaying": 0, "cooldown": 0, "grants": {}},
+    "allowed_movement_types": ["FLIER"],
+    "allowed_weapon_types": ["SWORD", "LANCE", "AXE"],
+    "is_arcane": false,
+    "is_prf": false,
+    "effects": [
+      {"effect": "PERC_DR_STRIKE", "target": "self", "params": {"piercable": true, "flat": 50, "strike": "first_attack"}, "conditions": [{"type": "first_combat_of_turn", "params": {}}, {"type": "foe_initiates", "params": {}}]}
+    ]
+  },
+  "Lull Atk/Def 1": {
+    "type": "passive_s",
+    "visible": {"might": 0, "range": 0, "slaying": 0, "cooldown": 0, "grants": {}},
+    "allowed_movement_types": ["INFANTRY", "CAVALRY"],
+    "allowed_weapon_types": [],
+    "is_arcane": false,
+    "is_prf": false,
+    "effects": [
+      {"effect": "STAT_DAUNT", "target": "foe", "params": {"stats": ["atk", "defense"], "flat": 1}, "conditions": []},
+      {"effect": "BONUS_NEUT", "target": "foe", "params": {"stats": ["atk", "defense"]}, "conditions": []}
+    ]
+  },
+  "Lull Atk/Def 2": {
+    "type": "passive_s",
+    "visible": {"might": 0, "range": 0, "slaying": 0, "cooldown": 0, "grants": {}},
+    "allowed_movement_types": ["INFANTRY", "CAVALRY"],
+    "allowed_weapon_types": [],
+    "is_arcane": false,
+    "is_prf": false,
+    "effects": [
+      {"effect": "STAT_DAUNT", "target": "foe", "params": {"stats": ["atk", "defense"], "flat": 2}, "conditions": []},
+      {"effect": "BONUS_NEUT", "target": "foe", "params": {"stats": ["atk", "defense"]}, "conditions": []}
+    ]
+  },
+  "Lull Atk/Def 3": {
+    "type": "passive_s",
+    "visible": {"might": 0, "range": 0, "slaying": 0, "cooldown": 0, "grants": {}},
+    "allowed_movement_types": ["INFANTRY", "CAVALRY"],
+    "allowed_weapon_types": [],
+    "is_arcane": false,
+    "is_prf": false,
+    "effects": [
+      {"effect": "STAT_DAUNT", "target": "foe", "params": {"stats": ["atk", "defense"], "flat": 3}, "conditions": []},
+      {"effect": "BONUS_NEUT", "target": "foe", "params": {"stats": ["atk", "defense"]}, "conditions": []}
+    ]
+  },
+  "Lull Atk/Res 1": {
+    "type": "passive_s",
+    "visible": {"might": 0, "range": 0, "slaying": 0, "cooldown": 0, "grants": {}},
+    "allowed_movement_types": ["INFANTRY", "CAVALRY"],
+    "allowed_weapon_types": [],
+    "is_arcane": false,
+    "is_prf": false,
+    "effects": [
+      {"effect": "STAT_DAUNT", "target": "foe", "params": {"stats": ["atk", "res"], "flat": 1}, "conditions": []},
+      {"effect": "BONUS_NEUT", "target": "foe", "params": {"stats": ["atk", "res"]}, "conditions": []}
+    ]
+  },
+  "Lull Atk/Res 2": {
+    "type": "passive_s",
+    "visible": {"might": 0, "range": 0, "slaying": 0, "cooldown": 0, "grants": {}},
+    "allowed_movement_types": ["INFANTRY", "CAVALRY"],
+    "allowed_weapon_types": [],
+    "is_arcane": false,
+    "is_prf": false,
+    "effects": [
+      {"effect": "STAT_DAUNT", "target": "foe", "params": {"stats": ["atk", "res"], "flat": 2}, "conditions": []},
+      {"effect": "BONUS_NEUT", "target": "foe", "params": {"stats": ["atk", "res"]}, "conditions": []}
+    ]
+  },
+  "Lull Atk/Res 3": {
+    "type": "passive_s",
+    "visible": {"might": 0, "range": 0, "slaying": 0, "cooldown": 0, "grants": {}},
+    "allowed_movement_types": ["INFANTRY", "CAVALRY"],
+    "allowed_weapon_types": [],
+    "is_arcane": false,
+    "is_prf": false,
+    "effects": [
+      {"effect": "STAT_DAUNT", "target": "foe", "params": {"stats": ["atk", "res"], "flat": 3}, "conditions": []},
+      {"effect": "BONUS_NEUT", "target": "foe", "params": {"stats": ["atk", "res"]}, "conditions": []}
+    ]
+  },
+  "Potent 1": {
+    "type": "passive_s",
+    "visible": {"might": 0, "range": 0, "slaying": 0, "cooldown": 0, "grants": {}},
+    "allowed_movement_types": ["INFANTRY", "CAVALRY", "FLIER"],
+    "allowed_weapon_types": ["SWORD", "LANCE", "AXE", "BEAST"],
+    "is_arcane": false,
+    "is_prf": false,
+    "effects": [
+      {"effect": "POTENT", "target": "self", "params": {"damage_pct": 50, "damage_pct_if_fu": 10}, "conditions": [{"type": "potent_spd_check", "params": {"spd_lower": 25}}]}
+    ]
+  },
+  "Potent 2": {
+    "type": "passive_s",
+    "visible": {"might": 0, "range": 0, "slaying": 0, "cooldown": 0, "grants": {}},
+    "allowed_movement_types": ["INFANTRY", "CAVALRY", "FLIER"],
+    "allowed_weapon_types": ["SWORD", "LANCE", "AXE", "BEAST"],
+    "is_arcane": false,
+    "is_prf": false,
+    "effects": [
+      {"effect": "PERC_DR_STRIKE", "target": "self", "params": {"piercable": true, "flat": 10, "strike": "every_strike"}, "conditions": []},
+      {"effect": "PERC_DR_AOE", "target": "self", "params": {"flat": 10}, "conditions": []},
+      {"effect": "POTENT", "target": "self", "params": {"damage_pct": 60, "damage_pct_if_fu": 20}, "conditions": [{"type": "potent_spd_check", "params": {"spd_lower": 25}}]}
+    ]
+  },
+  "Potent 3": {
+    "type": "passive_s",
+    "visible": {"might": 0, "range": 0, "slaying": 0, "cooldown": 0, "grants": {}},
+    "allowed_movement_types": ["INFANTRY", "CAVALRY", "FLIER"],
+    "allowed_weapon_types": ["SWORD", "LANCE", "AXE", "BEAST"],
+    "is_arcane": false,
+    "is_prf": false,
+    "effects": [
+      {"effect": "PERC_DR_STRIKE", "target": "self", "params": {"piercable": true, "flat": 20, "strike": "every_strike"}, "conditions": []},
+      {"effect": "PERC_DR_AOE", "target": "self", "params": {"flat": 20}, "conditions": []},
+      {"effect": "POTENT", "target": "self", "params": {"damage_pct": 70, "damage_pct_if_fu": 30}, "conditions": [{"type": "potent_spd_check", "params": {"spd_lower": 25}}]}
+    ]
+  },
+  "Resonance 1": {
+    "type": "passive_s",
+    "visible": {"might": 0, "range": 0, "slaying": 0, "cooldown": 0, "grants": {}},
+    "allowed_movement_types": [],
+    "allowed_weapon_types": ["TOME", "STAFF"],
+    "is_arcane": false,
+    "is_prf": false,
+    "effects": [
+      {"effect": "BURN_DAMAGE", "target": "self", "params": {"formula": "sum_of", "of": [{"formula": "unit_max_hp", "multiplier": 1, "flat": -20}], "multiplier": 0.2}, "conditions": []},
+      {"effect": "FLAT_DAMAGE_STRIKE", "target": "self", "params": {"formula": "hp_lost_in_cbt", "multiplier": 2, "max": 12, "min": 6, "strike": "every_strike"}, "conditions": []}
+    ]
+  },
+  "Resonance 2": {
+    "type": "passive_s",
+    "visible": {"might": 0, "range": 0, "slaying": 0, "cooldown": 0, "grants": {}},
+    "allowed_movement_types": [],
+    "allowed_weapon_types": ["TOME", "STAFF"],
+    "is_arcane": false,
+    "is_prf": false,
+    "effects": [
+      {"effect": "BURN_DAMAGE", "target": "self", "params": {"formula": "sum_of", "of": [{"formula": "unit_max_hp", "multiplier": 1, "flat": -20}], "multiplier": 0.2}, "conditions": []},
+      {"effect": "FLAT_DAMAGE_STRIKE", "target": "self", "params": {"formula": "hp_lost_in_cbt", "multiplier": 2, "max": 12, "min": 6, "strike": "every_strike"}, "conditions": []},
+      {"effect": "DR_PIERCE", "target": "self", "params": {"value": {"formula": "hp_lost_in_cbt", "multiplier": 4, "max": 24, "min": 12}, "strike": "every_strike"}, "conditions": []}
+    ]
+  },
+  "Resonance 3": {
+    "type": "passive_s",
+    "visible": {"might": 0, "range": 0, "slaying": 0, "cooldown": 0, "grants": {}},
+    "allowed_movement_types": [],
+    "allowed_weapon_types": ["TOME", "STAFF"],
+    "is_arcane": false,
+    "is_prf": false,
+    "effects": [
+      {"effect": "BURN_DAMAGE", "target": "self", "params": {"formula": "sum_of", "of": [{"formula": "unit_max_hp", "multiplier": 1, "flat": -20}], "multiplier": 0.2}, "conditions": []},
+      {"effect": "FLAT_DAMAGE_STRIKE", "target": "self", "params": {"formula": "hp_lost_in_cbt", "multiplier": 2, "max": 12, "min": 6, "strike": "every_strike"}, "conditions": []},
+      {"effect": "DR_PIERCE", "target": "self", "params": {"value": {"formula": "hp_lost_in_cbt", "multiplier": 7, "max": 42, "min": 21}, "strike": "every_strike"}, "conditions": []}
+    ]
+  },
+  "Rouse Atk/Res 1": {
+    "type": "passive_s",
+    "visible": {"might": 0, "range": 0, "slaying": 0, "cooldown": 0, "grants": {}},
+    "allowed_movement_types": ["INFANTRY", "CAVALRY"],
+    "allowed_weapon_types": [],
+    "is_arcane": false,
+    "is_prf": false,
+    "effects": [
+      {"effect": "GRANT_VISIBLE_BUFF", "target": "self", "params": {"stats": {"atk": 2, "res": 2}}, "conditions": [{"not": {"type": "ally_within_spaces", "params": {"check": "1_space", "min_allies": 1}}}]}
+    ]
+  },
+  "Rouse Atk/Res 2": {
+    "type": "passive_s",
+    "visible": {"might": 0, "range": 0, "slaying": 0, "cooldown": 0, "grants": {}},
+    "allowed_movement_types": ["INFANTRY", "CAVALRY"],
+    "allowed_weapon_types": [],
+    "is_arcane": false,
+    "is_prf": false,
+    "effects": [
+      {"effect": "GRANT_VISIBLE_BUFF", "target": "self", "params": {"stats": {"atk": 4, "res": 4}}, "conditions": [{"not": {"type": "ally_within_spaces", "params": {"check": "1_space", "min_allies": 1}}}]}
+    ]
+  },
+  "Rouse Atk/Res 3": {
+    "type": "passive_s",
+    "visible": {"might": 0, "range": 0, "slaying": 0, "cooldown": 0, "grants": {}},
+    "allowed_movement_types": ["INFANTRY", "CAVALRY"],
+    "allowed_weapon_types": [],
+    "is_arcane": false,
+    "is_prf": false,
+    "effects": [
+      {"effect": "GRANT_VISIBLE_BUFF", "target": "self", "params": {"stats": {"atk": 6, "res": 6}}, "conditions": [{"not": {"type": "ally_within_spaces", "params": {"check": "1_space", "min_allies": 1}}}]}
+    ]
+  },
+  "S/D Far Trace 1": {
+    "type": "passive_s",
+    "visible": {"might": 0, "range": 0, "slaying": 0, "cooldown": 0, "grants": {}},
+    "allowed_movement_types": ["CAVALRY", "FLIER"],
+    "allowed_weapon_types": ["BOW", "DAGGER", "TOME", "STAFF"],
+    "is_arcane": false,
+    "is_prf": false,
+    "effects": [
+      {"effect": "STAT_DAUNT", "target": "foe", "params": {"stats": ["spd", "defense"], "flat": 1}, "conditions": []}
+    ]
+  },
+  "S/D Far Trace 2": {
+    "type": "passive_s",
+    "visible": {"might": 0, "range": 0, "slaying": 0, "cooldown": 0, "grants": {}},
+    "allowed_movement_types": ["CAVALRY", "FLIER"],
+    "allowed_weapon_types": ["BOW", "DAGGER", "TOME", "STAFF"],
+    "is_arcane": false,
+    "is_prf": false,
+    "effects": [
+      {"effect": "STAT_DAUNT", "target": "foe", "params": {"stats": ["spd", "defense"], "flat": 2}, "conditions": []}
+    ]
+  },
+  "S/D Far Trace 3": {
+    "type": "passive_s",
+    "visible": {"might": 0, "range": 0, "slaying": 0, "cooldown": 0, "grants": {}},
+    "allowed_movement_types": ["CAVALRY", "FLIER"],
+    "allowed_weapon_types": ["BOW", "DAGGER", "TOME", "STAFF"],
+    "is_arcane": false,
+    "is_prf": false,
+    "effects": [
+      {"effect": "STAT_DAUNT", "target": "foe", "params": {"stats": ["spd", "defense"], "flat": 3}, "conditions": []}
+    ]
+  },
+  "S/D Near Trace 1": {
+    "type": "passive_s",
+    "visible": {"might": 0, "range": 0, "slaying": 0, "cooldown": 0, "grants": {}},
+    "allowed_movement_types": ["CAVALRY", "FLIER"],
+    "allowed_weapon_types": ["SWORD", "LANCE", "AXE", "DRAGON", "BEAST"],
+    "is_arcane": false,
+    "is_prf": false,
+    "effects": [
+      {"effect": "STAT_DAUNT", "target": "foe", "params": {"stats": ["spd", "defense"], "flat": 1}, "conditions": []}
+    ]
+  },
+  "S/D Near Trace 2": {
+    "type": "passive_s",
+    "visible": {"might": 0, "range": 0, "slaying": 0, "cooldown": 0, "grants": {}},
+    "allowed_movement_types": ["CAVALRY", "FLIER"],
+    "allowed_weapon_types": ["SWORD", "LANCE", "AXE", "DRAGON", "BEAST"],
+    "is_arcane": false,
+    "is_prf": false,
+    "effects": [
+      {"effect": "STAT_DAUNT", "target": "foe", "params": {"stats": ["spd", "defense"], "flat": 2}, "conditions": []}
+    ]
+  },
+  "S/D Near Trace 3": {
+    "type": "passive_s",
+    "visible": {"might": 0, "range": 0, "slaying": 0, "cooldown": 0, "grants": {}},
+    "allowed_movement_types": ["CAVALRY", "FLIER"],
+    "allowed_weapon_types": ["SWORD", "LANCE", "AXE", "DRAGON", "BEAST"],
+    "is_arcane": false,
+    "is_prf": false,
+    "effects": [
+      {"effect": "STAT_DAUNT", "target": "foe", "params": {"stats": ["spd", "defense"], "flat": 3}, "conditions": []}
+    ]
+  },
+  "Shadow Shift 1": {
+    "type": "passive_s",
+    "visible": {"might": 0, "range": 0, "slaying": 0, "cooldown": 0, "grants": {}},
+    "allowed_movement_types": ["CAVALRY", "FLIER"],
+    "allowed_weapon_types": [],
+    "is_arcane": false,
+    "is_prf": false,
+    "effects": []
+  },
+  "Shadow Shift 2": {
+    "type": "passive_s",
+    "visible": {"might": 0, "range": 0, "slaying": 0, "cooldown": 0, "grants": {}},
+    "allowed_movement_types": ["CAVALRY", "FLIER"],
+    "allowed_weapon_types": [],
+    "is_arcane": false,
+    "is_prf": false,
+    "effects": []
+  },
+  "Shadow Shift 3": {
+    "type": "passive_s",
+    "visible": {"might": 0, "range": 0, "slaying": 0, "cooldown": 0, "grants": {}},
+    "allowed_movement_types": ["CAVALRY", "FLIER"],
+    "allowed_weapon_types": [],
+    "is_arcane": false,
+    "is_prf": false,
+    "effects": []
+  },
+  "Shadow Shove 1": {
+    "type": "passive_s",
+    "visible": {"might": 0, "range": 0, "slaying": 0, "cooldown": 0, "grants": {}},
+    "allowed_movement_types": ["CAVALRY", "FLIER"],
+    "allowed_weapon_types": [],
+    "is_arcane": false,
+    "is_prf": false,
+    "effects": []
+  },
+  "Shadow Shove 2": {
+    "type": "passive_s",
+    "visible": {"might": 0, "range": 0, "slaying": 0, "cooldown": 0, "grants": {}},
+    "allowed_movement_types": ["CAVALRY", "FLIER"],
+    "allowed_weapon_types": [],
+    "is_arcane": false,
+    "is_prf": false,
+    "effects": []
+  },
+  "Shadow Shove 3": {
+    "type": "passive_s",
+    "visible": {"might": 0, "range": 0, "slaying": 0, "cooldown": 0, "grants": {}},
+    "allowed_movement_types": ["CAVALRY", "FLIER"],
+    "allowed_weapon_types": [],
+    "is_arcane": false,
+    "is_prf": false,
+    "effects": []
+  },
+  "Speedtaker 1": {
+    "type": "passive_s",
+    "visible": {"might": 0, "range": 0, "slaying": 0, "cooldown": 0, "grants": {}},
+    "allowed_movement_types": ["INFANTRY", "FLIER"],
+    "allowed_weapon_types": ["SWORD", "LANCE", "AXE", "BOW", "DAGGER", "BEAST"],
+    "is_arcane": false,
+    "is_prf": false,
+    "effects": [
+      {"effect": "GRANT_GREAT_TALENT", "target": "self", "params": {"stats": {"spd": 1}, "max": 5}, "conditions": []},
+      {"effect": "GRANT_GREAT_TALENT_POST_CBT", "target": "self", "params": {"stats": {"spd": 1}, "max": 5}, "conditions": [{"type": "unit_attacked", "params": {}}]},
+      {"effect": "FLAT_DAMAGE_STRIKE", "target": "self", "params": {"formula": "unit_cbt_spd", "multiplier": 0.05, "strike": "every_strike"}, "conditions": []}
+    ]
+  },
+  "Speedtaker 2": {
+    "type": "passive_s",
+    "visible": {"might": 0, "range": 0, "slaying": 0, "cooldown": 0, "grants": {}},
+    "allowed_movement_types": ["INFANTRY", "FLIER"],
+    "allowed_weapon_types": ["SWORD", "LANCE", "AXE", "BOW", "DAGGER", "BEAST"],
+    "is_arcane": false,
+    "is_prf": false,
+    "effects": [
+      {"effect": "GRANT_GREAT_TALENT", "target": "self", "params": {"stats": {"spd": 1}, "max": 10}, "conditions": []},
+      {"effect": "GRANT_GREAT_TALENT_POST_CBT", "target": "self", "params": {"stats": {"spd": 2}, "max": 10}, "conditions": [{"type": "unit_attacked", "params": {}}]},
+      {"effect": "FLAT_DAMAGE_STRIKE", "target": "self", "params": {"formula": "unit_cbt_spd", "multiplier": 0.1, "strike": "every_strike"}, "conditions": []}
+    ]
+  },
+  "Speedtaker 3": {
+    "type": "passive_s",
+    "visible": {"might": 0, "range": 0, "slaying": 0, "cooldown": 0, "grants": {}},
+    "allowed_movement_types": ["INFANTRY", "FLIER"],
+    "allowed_weapon_types": ["SWORD", "LANCE", "AXE", "BOW", "DAGGER", "BEAST"],
+    "is_arcane": false,
+    "is_prf": false,
+    "effects": [
+      {"effect": "GRANT_GREAT_TALENT", "target": "self", "params": {"stats": {"spd": 1}, "max": 15}, "conditions": []},
+      {"effect": "GRANT_GREAT_TALENT_POST_CBT", "target": "self", "params": {"stats": {"spd": 3}, "max": 15}, "conditions": [{"type": "unit_attacked", "params": {}}]},
+      {"effect": "FLAT_DAMAGE_STRIKE", "target": "self", "params": {"formula": "unit_cbt_spd", "multiplier": 0.15, "strike": "every_strike"}, "conditions": []}
+    ]
+  },
+  "Squad Ace CW 1": {
+    "type": "passive_s",
+    "visible": {"might": 0, "range": 0, "slaying": 0, "cooldown": 0, "grants": {"hp": 4, "atk": 2, "spd": 2}},
+    "allowed_movement_types": [],
+    "allowed_weapon_types": [],
+    "is_arcane": false,
+    "is_prf": false,
+    "effects": []
+  },
+  "Squad Ace CW 2": {
+    "type": "passive_s",
+    "visible": {"might": 0, "range": 0, "slaying": 0, "cooldown": 0, "grants": {"hp": 5, "atk": 3, "spd": 3}},
+    "allowed_movement_types": [],
+    "allowed_weapon_types": [],
+    "is_arcane": false,
+    "is_prf": false,
+    "effects": []
+  },
+  "Squad Ace CW 3": {
+    "type": "passive_s",
+    "visible": {"might": 0, "range": 0, "slaying": 0, "cooldown": 0, "grants": {"hp": 6, "atk": 4, "spd": 4}},
+    "allowed_movement_types": [],
+    "allowed_weapon_types": [],
+    "is_arcane": false,
+    "is_prf": false,
+    "effects": []
+  },
+  "Squad Ace CX 1": {
+    "type": "passive_s",
+    "visible": {"might": 0, "range": 0, "slaying": 0, "cooldown": 0, "grants": {"hp": 4, "atk": 2, "defense": 2}},
+    "allowed_movement_types": [],
+    "allowed_weapon_types": [],
+    "is_arcane": false,
+    "is_prf": false,
+    "effects": []
+  },
+  "Squad Ace CX 2": {
+    "type": "passive_s",
+    "visible": {"might": 0, "range": 0, "slaying": 0, "cooldown": 0, "grants": {"hp": 5, "atk": 3, "defense": 3}},
+    "allowed_movement_types": [],
+    "allowed_weapon_types": [],
+    "is_arcane": false,
+    "is_prf": false,
+    "effects": []
+  },
+  "Squad Ace CX 3": {
+    "type": "passive_s",
+    "visible": {"might": 0, "range": 0, "slaying": 0, "cooldown": 0, "grants": {"hp": 6, "atk": 4, "defense": 4}},
+    "allowed_movement_types": [],
+    "allowed_weapon_types": [],
+    "is_arcane": false,
+    "is_prf": false,
+    "effects": []
+  },
+  "Squad Ace CY 1": {
+    "type": "passive_s",
+    "visible": {"might": 0, "range": 0, "slaying": 0, "cooldown": 0, "grants": {"hp": 4, "atk": 2, "res": 2}},
+    "allowed_movement_types": [],
+    "allowed_weapon_types": [],
+    "is_arcane": false,
+    "is_prf": false,
+    "effects": []
+  },
+  "Squad Ace CY 2": {
+    "type": "passive_s",
+    "visible": {"might": 0, "range": 0, "slaying": 0, "cooldown": 0, "grants": {"hp": 5, "atk": 3, "res": 3}},
+    "allowed_movement_types": [],
+    "allowed_weapon_types": [],
+    "is_arcane": false,
+    "is_prf": false,
+    "effects": []
+  },
+  "Squad Ace CY 3": {
+    "type": "passive_s",
+    "visible": {"might": 0, "range": 0, "slaying": 0, "cooldown": 0, "grants": {"hp": 6, "atk": 4, "res": 4}},
+    "allowed_movement_types": [],
+    "allowed_weapon_types": [],
+    "is_arcane": false,
+    "is_prf": false,
+    "effects": []
+  },
+  "Squad Ace CZ 1": {
+    "type": "passive_s",
+    "visible": {"might": 0, "range": 0, "slaying": 0, "cooldown": 0, "grants": {"hp": 4, "spd": 2, "defense": 2}},
+    "allowed_movement_types": [],
+    "allowed_weapon_types": [],
+    "is_arcane": false,
+    "is_prf": false,
+    "effects": []
+  },
+  "Squad Ace CZ 2": {
+    "type": "passive_s",
+    "visible": {"might": 0, "range": 0, "slaying": 0, "cooldown": 0, "grants": {"hp": 5, "spd": 3, "defense": 3}},
+    "allowed_movement_types": [],
+    "allowed_weapon_types": [],
+    "is_arcane": false,
+    "is_prf": false,
+    "effects": []
+  },
+  "Squad Ace CZ 3": {
+    "type": "passive_s",
+    "visible": {"might": 0, "range": 0, "slaying": 0, "cooldown": 0, "grants": {"hp": 6, "spd": 4, "defense": 4}},
+    "allowed_movement_types": [],
+    "allowed_weapon_types": [],
+    "is_arcane": false,
+    "is_prf": false,
+    "effects": []
+  },
+  "Squad Ace DA 1": {
+    "type": "passive_s",
+    "visible": {"might": 0, "range": 0, "slaying": 0, "cooldown": 0, "grants": {"hp": 4, "spd": 2, "res": 2}},
+    "allowed_movement_types": [],
+    "allowed_weapon_types": [],
+    "is_arcane": false,
+    "is_prf": false,
+    "effects": []
+  },
+  "Squad Ace DA 2": {
+    "type": "passive_s",
+    "visible": {"might": 0, "range": 0, "slaying": 0, "cooldown": 0, "grants": {"hp": 5, "spd": 3, "res": 3}},
+    "allowed_movement_types": [],
+    "allowed_weapon_types": [],
+    "is_arcane": false,
+    "is_prf": false,
+    "effects": []
+  },
+  "Squad Ace DA 3": {
+    "type": "passive_s",
+    "visible": {"might": 0, "range": 0, "slaying": 0, "cooldown": 0, "grants": {"hp": 6, "spd": 4, "res": 4}},
+    "allowed_movement_types": [],
+    "allowed_weapon_types": [],
+    "is_arcane": false,
+    "is_prf": false,
+    "effects": []
+  },
+  "Squad Ace DB 1": {
+    "type": "passive_s",
+    "visible": {"might": 0, "range": 0, "slaying": 0, "cooldown": 0, "grants": {"hp": 4, "defense": 2, "res": 2}},
+    "allowed_movement_types": [],
+    "allowed_weapon_types": [],
+    "is_arcane": false,
+    "is_prf": false,
+    "effects": []
+  },
+  "Squad Ace DB 2": {
+    "type": "passive_s",
+    "visible": {"might": 0, "range": 0, "slaying": 0, "cooldown": 0, "grants": {"hp": 5, "defense": 3, "res": 3}},
+    "allowed_movement_types": [],
+    "allowed_weapon_types": [],
+    "is_arcane": false,
+    "is_prf": false,
+    "effects": []
+  },
+  "Squad Ace DB 3": {
+    "type": "passive_s",
+    "visible": {"might": 0, "range": 0, "slaying": 0, "cooldown": 0, "grants": {"hp": 6, "defense": 4, "res": 4}},
+    "allowed_movement_types": [],
+    "allowed_weapon_types": [],
+    "is_arcane": false,
+    "is_prf": false,
+    "effects": []
+  },
+  "Squad Ace DC 1": {
+    "type": "passive_s",
+    "visible": {"might": 0, "range": 0, "slaying": 0, "cooldown": 0, "grants": {"atk": 2, "spd": 2, "defense": 2}},
+    "allowed_movement_types": [],
+    "allowed_weapon_types": [],
+    "is_arcane": false,
+    "is_prf": false,
+    "effects": []
+  },
+  "Squad Ace DC 2": {
+    "type": "passive_s",
+    "visible": {"might": 0, "range": 0, "slaying": 0, "cooldown": 0, "grants": {"atk": 3, "spd": 3, "defense": 3}},
+    "allowed_movement_types": [],
+    "allowed_weapon_types": [],
+    "is_arcane": false,
+    "is_prf": false,
+    "effects": []
+  },
+  "Squad Ace DC 3": {
+    "type": "passive_s",
+    "visible": {"might": 0, "range": 0, "slaying": 0, "cooldown": 0, "grants": {"atk": 4, "spd": 4, "defense": 4}},
+    "allowed_movement_types": [],
+    "allowed_weapon_types": [],
+    "is_arcane": false,
+    "is_prf": false,
+    "effects": []
+  },
+  "Squad Ace DD 1": {
+    "type": "passive_s",
+    "visible": {"might": 0, "range": 0, "slaying": 0, "cooldown": 0, "grants": {"atk": 2, "spd": 2, "res": 2}},
+    "allowed_movement_types": [],
+    "allowed_weapon_types": [],
+    "is_arcane": false,
+    "is_prf": false,
+    "effects": []
+  },
+  "Squad Ace DD 2": {
+    "type": "passive_s",
+    "visible": {"might": 0, "range": 0, "slaying": 0, "cooldown": 0, "grants": {"atk": 3, "spd": 3, "res": 3}},
+    "allowed_movement_types": [],
+    "allowed_weapon_types": [],
+    "is_arcane": false,
+    "is_prf": false,
+    "effects": []
+  },
+  "Squad Ace DD 3": {
+    "type": "passive_s",
+    "visible": {"might": 0, "range": 0, "slaying": 0, "cooldown": 0, "grants": {"atk": 4, "spd": 4, "res": 4}},
+    "allowed_movement_types": [],
+    "allowed_weapon_types": [],
+    "is_arcane": false,
+    "is_prf": false,
+    "effects": []
+  },
+  "Squad Ace DE 1": {
+    "type": "passive_s",
+    "visible": {"might": 0, "range": 0, "slaying": 0, "cooldown": 0, "grants": {"atk": 2, "defense": 2, "res": 2}},
+    "allowed_movement_types": [],
+    "allowed_weapon_types": [],
+    "is_arcane": false,
+    "is_prf": false,
+    "effects": []
+  },
+  "Squad Ace DE 2": {
+    "type": "passive_s",
+    "visible": {"might": 0, "range": 0, "slaying": 0, "cooldown": 0, "grants": {"atk": 3, "defense": 3, "res": 3}},
+    "allowed_movement_types": [],
+    "allowed_weapon_types": [],
+    "is_arcane": false,
+    "is_prf": false,
+    "effects": []
+  },
+  "Squad Ace DE 3": {
+    "type": "passive_s",
+    "visible": {"might": 0, "range": 0, "slaying": 0, "cooldown": 0, "grants": {"atk": 4, "defense": 4, "res": 4}},
+    "allowed_movement_types": [],
+    "allowed_weapon_types": [],
+    "is_arcane": false,
+    "is_prf": false,
+    "effects": []
+  },
+  "Squad Ace DF 1": {
+    "type": "passive_s",
+    "visible": {"might": 0, "range": 0, "slaying": 0, "cooldown": 0, "grants": {"spd": 2, "defense": 2, "res": 2}},
+    "allowed_movement_types": [],
+    "allowed_weapon_types": [],
+    "is_arcane": false,
+    "is_prf": false,
+    "effects": []
+  },
+  "Squad Ace DF 2": {
+    "type": "passive_s",
+    "visible": {"might": 0, "range": 0, "slaying": 0, "cooldown": 0, "grants": {"spd": 3, "defense": 3, "res": 3}},
+    "allowed_movement_types": [],
+    "allowed_weapon_types": [],
+    "is_arcane": false,
+    "is_prf": false,
+    "effects": []
+  },
+  "Squad Ace DF 3": {
+    "type": "passive_s",
+    "visible": {"might": 0, "range": 0, "slaying": 0, "cooldown": 0, "grants": {"spd": 4, "defense": 4, "res": 4}},
+    "allowed_movement_types": [],
+    "allowed_weapon_types": [],
+    "is_arcane": false,
+    "is_prf": false,
+    "effects": []
+  },
+  "Squad Ace DG 1": {
+    "type": "passive_s",
+    "visible": {"might": 0, "range": 0, "slaying": 0, "cooldown": 0, "grants": {"hp": 4, "atk": 2, "spd": 2}},
+    "allowed_movement_types": [],
+    "allowed_weapon_types": [],
+    "is_arcane": false,
+    "is_prf": false,
+    "effects": []
+  },
+  "Squad Ace DG 2": {
+    "type": "passive_s",
+    "visible": {"might": 0, "range": 0, "slaying": 0, "cooldown": 0, "grants": {"hp": 5, "atk": 3, "spd": 3}},
+    "allowed_movement_types": [],
+    "allowed_weapon_types": [],
+    "is_arcane": false,
+    "is_prf": false,
+    "effects": []
+  },
+  "Squad Ace DG 3": {
+    "type": "passive_s",
+    "visible": {"might": 0, "range": 0, "slaying": 0, "cooldown": 0, "grants": {"hp": 6, "atk": 4, "spd": 4}},
+    "allowed_movement_types": [],
+    "allowed_weapon_types": [],
+    "is_arcane": false,
+    "is_prf": false,
+    "effects": []
+  },
+  "Squad Ace DH 1": {
+    "type": "passive_s",
+    "visible": {"might": 0, "range": 0, "slaying": 0, "cooldown": 0, "grants": {"hp": 4, "atk": 2, "defense": 2}},
+    "allowed_movement_types": [],
+    "allowed_weapon_types": [],
+    "is_arcane": false,
+    "is_prf": false,
+    "effects": []
+  },
+  "Squad Ace DH 2": {
+    "type": "passive_s",
+    "visible": {"might": 0, "range": 0, "slaying": 0, "cooldown": 0, "grants": {"hp": 5, "atk": 3, "defense": 3}},
+    "allowed_movement_types": [],
+    "allowed_weapon_types": [],
+    "is_arcane": false,
+    "is_prf": false,
+    "effects": []
+  },
+  "Squad Ace DH 3": {
+    "type": "passive_s",
+    "visible": {"might": 0, "range": 0, "slaying": 0, "cooldown": 0, "grants": {"hp": 6, "atk": 4, "defense": 4}},
+    "allowed_movement_types": [],
+    "allowed_weapon_types": [],
+    "is_arcane": false,
+    "is_prf": false,
+    "effects": []
+  },
+  "Wyvern Flight 1": {
+    "type": "passive_s",
+    "visible": {"might": 0, "range": 0, "slaying": 0, "cooldown": 0, "grants": {}},
+    "allowed_movement_types": ["FLIER"],
+    "allowed_weapon_types": ["SWORD", "LANCE", "AXE"],
+    "is_arcane": false,
+    "is_prf": false,
+    "effects": [
+      {"effect": "STAT_DAUNT", "target": "foe", "params": {"stats": ["atk", "defense"], "formula": "visible_stat_lead", "multiplier": 0.3, "stat": "defense", "max": 3}, "conditions": [{"type": "visible_stat_check", "params": {"stat": "spd", "margin": -10}}]}
+    ]
+  },
+  "Wyvern Flight 2": {
+    "type": "passive_s",
+    "visible": {"might": 0, "range": 0, "slaying": 0, "cooldown": 0, "grants": {}},
+    "allowed_movement_types": ["FLIER"],
+    "allowed_weapon_types": ["SWORD", "LANCE", "AXE"],
+    "is_arcane": false,
+    "is_prf": false,
+    "effects": [
+      {"effect": "STAT_DAUNT", "target": "foe", "params": {"stats": ["atk", "defense"], "formula": "visible_stat_lead", "multiplier": 0.4, "stat": "defense", "max": 5}, "conditions": [{"type": "visible_stat_check", "params": {"stat": "spd", "margin": -10}}]}
+    ]
+  },
+  "Wyvern Flight 3": {
+    "type": "passive_s",
+    "visible": {"might": 0, "range": 0, "slaying": 0, "cooldown": 0, "grants": {}},
+    "allowed_movement_types": ["FLIER"],
+    "allowed_weapon_types": ["SWORD", "LANCE", "AXE"],
+    "is_arcane": false,
+    "is_prf": false,
+    "effects": [
+      {"effect": "STAT_DAUNT", "target": "foe", "params": {"stats": ["atk", "defense"], "formula": "visible_stat_lead", "multiplier": 0.5, "stat": "defense", "max": 7}, "conditions": [{"type": "visible_stat_check", "params": {"stat": "spd", "margin": -10}}]}
+    ]
+  }
+}

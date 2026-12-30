@@ -4,6 +4,8 @@ from .build import StatBlock, Skill, Status, DivineVein
 from .constants import MovementType, WeaponType, SpecialType
 
 SKILL_DATABASE: dict[str, Skill] = {}
+# Seals share names with A/B/C skills (Atk/Def Tempo 3), so they live apart.
+SEAL_DATABASE: dict[str, Skill] = {}
 BONUS_DATABASE: dict[str, Status] = {}
 PENALTY_DATABASE: dict[str, Status] = {}
 DIVINE_VEINS_DATABASE: dict[str, DivineVein] = {}
@@ -26,12 +28,12 @@ def _load_statuses(path: str) -> None:
             PENALTY_DATABASE[name] = status
 
 
-def _load_skills(path: str) -> None:
+def _load_skills(path: str, database: dict[str, Skill] = SKILL_DATABASE) -> None:
     with open(path, encoding="utf-8") as f:
         data = json.load(f)
     for name, entry in data.items():
         visible = entry.get("visible", {})
-        SKILL_DATABASE[name] = Skill(
+        database[name] = Skill(
             name=name,
             slot=entry["type"],
             might=visible.get("might", 0),
@@ -82,6 +84,14 @@ def _initialize_databases() -> None:
             loader(path)
         except FileNotFoundError:
             print(f"{filename} not found.")
+
+    # One file per slot under backend/skills/.
+    folder = os.path.join(base, "skills")
+    if os.path.isdir(folder):
+        for filename in sorted(os.listdir(folder)):
+            if filename.endswith(".json"):
+                database = SEAL_DATABASE if filename == "seals.json" else SKILL_DATABASE
+                _load_skills(os.path.join(folder, filename), database)
 
 
 _initialize_databases()
