@@ -151,7 +151,10 @@ def _distribute_effects(attacker: CombatantState, defender: CombatantState) -> N
         if own.active_ally_divine_vein:
             _distribute_from([own.active_ally_divine_vein], own, other)
         for ally in own.unit.allies:
-            _distribute_from(ally.equipped_items, own, other, ally.color, from_ally=True)
+            _distribute_from(
+                ally.equipped_items, own, other, ally.color,
+                from_ally=True, giver=_giver_state(ally),
+            )
         for e in own.unit.ally_effects:
             _add_to_bucket(own if e.applied_by == "ally" else other, replace(e))
         # Styles are a player-phase action: only the initiator's count.
@@ -160,12 +163,15 @@ def _distribute_effects(attacker: CombatantState, defender: CombatantState) -> N
             own.nb_styles += sum(s.grants_style for s in own.statuses)
 
 
-def _distribute_from(sources, own, other, source_color=None, from_ally: bool = False):
+def _distribute_from(
+    sources, own, other, source_color=None, from_ally: bool = False, giver=None
+):
     """Routes each source's effects. For the unit's own sources, target "self"
     lands on `own` and "foe" on `other`; support targets are skipped. With
     `from_ally`, the sources belong to an ally of `own`: target "ally" lands on
     `own` and "enemy" on `other`, tagged with the ally's `source_color`, and the
-    ally's own "self" / "foe" effects are skipped."""
+    ally's own "self" / "foe" effects are skipped. `giver` is that ally's state,
+    for the conditions that check the ally itself and the skill's range."""
     for source in sources:
         for desc in source.effects:
             match desc["target"]:
@@ -192,9 +198,40 @@ def _distribute_from(sources, own, other, source_color=None, from_ally: bool = F
                 case _:
                     raise ValueError(f"Unknown target value {desc['target']}")
             effect = build_effect(
-                desc, applied_by=applied_by, source_color=source_color
+                desc, applied_by=applied_by, source_color=source_color, giver=giver
             )
-            _add_to_bucket(target, effect)
+            reach = desc.get("range", {})
+            measured_to = own if reach.get("to", desc["target"]) == "ally" else other
+            if giver is None or _in_range(reach, giver.unit, measured_to.unit):
+                _add_to_bucket(target, effect)
+
+
+def _in_range(reach: dict, giver: Unit, target: Unit) -> bool:
+    """Whether an ally's effect reaches its target: "within 3 spaces of unit" is
+    {"spaces": 3}, "within 3 rows or 3 columns centered on unit" {"rows_cols": 3},
+    and some skills ask for both. No reach means anywhere on the map. A support the user added without placing
+    both units counts as in range."""
+    if giver.position is None or target.position is None:
+        return True
+    columns = abs(giver.position[0] - target.position[0])
+    rows = abs(giver.position[1] - target.position[1])
+    if "spaces" in reach and columns + rows > reach["spaces"]:
+        return False
+    return "rows_cols" not in reach or min(columns, rows) <= reach["rows_cols"] // 2
+
+
+def _giver_state(ally: Unit) -> CombatantState:
+    """A supporting ally as conditions see it: visible stats, HP and statuses.
+    It isn't fighting, so it has no combat stats."""
+    state = CombatantState(
+        unit=ally,
+        current_hp=ally.current_hp,
+        current_cooldown=ally.max_cooldown - ally.pre_charge,
+        bonus_count=sum(s.type == "bonus" for s in ally.active_statuses),
+        penalty_count=sum(s.type == "penalty" for s in ally.active_statuses),
+    )
+    state.fill_visible_stats()
+    return state
 
 
 def _owner_and_opponent(effect: Effect, holder: CombatantState, foe: CombatantState):
