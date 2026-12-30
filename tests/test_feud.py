@@ -29,6 +29,7 @@ takes 6 off what I deal.
 from backend.build import Unit, Skill, StatBlock, Status
 from backend.constants import MovementType, WeaponType, Color
 from backend.combatcalculator import CombatEngine
+from backend.effects import build_effect
 
 
 def make_unit(name, color=Color.COLORLESS, hp=50, atk=40, spd=10, defense=20, res=20):
@@ -63,6 +64,13 @@ def drive_atk():
 def crux_atk():
     return skill("Atk Crux", [{
         "effect": "STAT_DAUNT", "target": "enemy",
+        "params": {"stats": ["atk"], "flat": 6}, "conditions": [],
+    }])
+
+
+def own_atk_boost():
+    return skill("Own Atk boost", [{
+        "effect": "STAT_BOOST", "target": "self",
         "params": {"stats": ["atk"], "flat": 6}, "conditions": [],
     }])
 
@@ -145,10 +153,7 @@ def test_feud_disables_every_ally_of_a_listed_colour_foe():
 def test_feud_leaves_the_foes_own_skills_alone():
     """'Excluding foe in combat': its own boost is not an ally's."""
     defender = supported(Color.BLUE)
-    defender.c_slot = skill("Own Atk boost", [{
-        "effect": "STAT_BOOST", "target": "self",
-        "params": {"stats": ["atk"], "flat": 6}, "conditions": [],
-    }])
+    defender.c_slot = own_atk_boost()
 
     result = CombatEngine(with_feud(["BLUE"]), defender).simulate()
 
@@ -186,6 +191,55 @@ def test_feud_debuff_disables_allies_of_every_colour():
     result = CombatEngine(make_unit("A"), defender).simulate()
 
     assert taken(result) == 5
+
+
+# ── who an ally's skills reach ───────────────────────────────────────────────
+
+
+def test_an_allys_own_effects_stay_with_the_ally():
+    """Only the "ally" / "enemy" effects of a supporting unit's kit apply."""
+    defender = make_unit("D", hp=100, atk=25)
+    defender.allies.append(ally(Color.BLUE, own_atk_boost()))
+
+    assert taken(CombatEngine(make_unit("A"), defender).simulate()) == 5
+
+
+def test_a_drive_or_crux_does_nothing_in_its_holders_own_combat():
+    for support in (drive_atk(), crux_atk()):
+        attacker = make_unit("A")
+        attacker.c_slot = support
+
+        result = CombatEngine(attacker, supported(Color.COLORLESS)).simulate()
+
+        assert (dealt(result), taken(result)) == (20, 5)
+
+
+def test_a_start_of_turn_grant_to_allies_does_not_reach_the_foe():
+    attacker = make_unit("A")
+    attacker.c_slot = skill("Hone Atk", [{
+        "effect": "GRANT_VISIBLE_BUFF", "target": "ally",
+        "params": {"stats": {"atk": 6}}, "conditions": [],
+    }])
+
+    result = CombatEngine(attacker, supported(Color.COLORLESS)).simulate()
+
+    assert (dealt(result), taken(result)) == (20, 5)
+
+
+# ── preset supports ──────────────────────────────────────────────────────────
+
+
+def test_feud_treats_a_preset_support_like_an_ally_of_its_colour():
+    defender = make_unit("D", color=Color.GREEN, hp=100, atk=25)
+    defender.ally_effects.append(
+        build_effect(drive_atk().effects[0], applied_by="ally", source_color=Color.BLUE)
+    )
+
+    kept = CombatEngine(with_feud(["RED"]), defender).simulate()
+    stripped = CombatEngine(with_feud(["BLUE"]), defender).simulate()
+
+    assert taken(kept) == 11
+    assert taken(stripped) == 5
 
 
 # ── the worked example: both sides carry Colorless Feud ──────────────────────
